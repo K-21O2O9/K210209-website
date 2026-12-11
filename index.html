@@ -2062,10 +2062,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                     <div style="color:#999;font-size:.8rem;text-transform:uppercase;letter-spacing:1px;">Total accounts</div>
                     <div id="adminUserCountValue" style="color:#f59e0b;font-size:2.35rem;font-weight:800;margin-top:6px;">--</div>
                 </div>
-                <div style="background:#090909;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:20px;">
-                    <div style="color:#999;font-size:.8rem;text-transform:uppercase;letter-spacing:1px;">Created in last 24h</div>
-                    <div id="adminNewUsers24h" style="color:#fff;font-size:2.35rem;font-weight:800;margin-top:6px;">—</div>
-                </div>
             </div>
             <div style="margin-top:16px;">
                 <input id="adminUserSearchInput" class="form-input" type="search" placeholder="Search accounts by email…" oninput="filterAdminUserCards()" autocomplete="off" />
@@ -3143,13 +3139,6 @@ async function loadAdminUserList(silent = false) {
         if (adminUserCountValue) adminUserCountValue.textContent = users.length.toLocaleString();
 
         const now = Date.now();
-        const recentCount = users.filter(u => {
-            const created = u.created_at ? Date.parse(u.created_at) : NaN;
-            return Number.isFinite(created) && now - created <= 24 * 60 * 60 * 1000 && created <= now;
-        }).length;
-        const recentNode = document.getElementById("adminNewUsers24h");
-        if (recentNode) recentNode.textContent = users.some(u => u.created_at) ? recentCount.toLocaleString() : "—";
-
         if (!users.length) {
             adminListContainer.innerHTML = "<div style='padding:20px;color:#aaa;text-align:center;'>No registered accounts found.</div>";
         } else {
@@ -3160,10 +3149,6 @@ async function loadAdminUserList(silent = false) {
                 const userIsAdmin = isAdmin(u.id);
                 const badgeColor = userIsAdmin ? "#ff3b3b" : "#f59e0b";
                 const badgeText = userIsAdmin ? "Staff" : "Player";
-                const created = u.created_at ? new Date(u.created_at) : null;
-                const createdLabel = created && !Number.isNaN(created.getTime())
-                    ? created.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })
-                    : "Registration date unavailable";
                 html += `
                 <div data-admin-user-card data-email="${escapeHTML(email)}" data-name="${escapeHTML(name)}" style="background:linear-gradient(145deg,#161616,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-left:3px solid ${badgeColor};border-radius:16px;padding:19px;box-shadow:0 4px 20px rgba(0,0,0,.35);">
                     <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;">
@@ -3171,7 +3156,6 @@ async function loadAdminUserList(silent = false) {
                         <span style="font-size:.72rem;font-weight:800;color:${badgeColor};background:rgba(255,255,255,.05);padding:5px 9px;border-radius:8px;">${badgeText}</span>
                     </div>
                     <p style="color:#ddd;font-size:.93rem;margin-bottom:12px;overflow-wrap:anywhere;">✉ ${escapeHTML(email || "No email returned")}</p>
-                    <p style="color:#888;font-size:.8rem;margin-bottom:12px;">Joined: ${escapeHTML(createdLabel)}</p>
                     <div style="background:#050505;padding:9px 11px;border-radius:9px;font: .72rem monospace;color:#777;overflow-wrap:anywhere;">ID: ${escapeHTML(String(u.id || ""))}</div>
                     <button onclick="openAdminModal('${escapeHTML(String(u.id || ""))}','${escapeHTML(name).replace(/'/g,"&#39;")}')" style="margin-top:13px;width:100%;padding:11px;background:transparent;border:1px solid rgba(255,255,255,.15);color:#ddd;border-radius:10px;cursor:pointer;">Moderate Player</button>
                 </div>`;
@@ -3182,7 +3166,7 @@ async function loadAdminUserList(silent = false) {
         adminListContainer.dataset.loaded = "true";
         filterAdminUserCards();
         if (liveStatus) { liveStatus.textContent = "● Live · Connected"; liveStatus.style.color = "#4ade80"; }
-        if (lastUpdated) lastUpdated.textContent = "Last updated: " + new Date().toLocaleTimeString();
+        if (lastUpdated) { lastUpdated.textContent = "Last updated: " + new Date().toLocaleTimeString(); lastUpdated.dataset.value = lastUpdated.textContent; }
     } catch (error) {
         console.error("Admin account monitor refresh failed:", error);
         if (liveStatus) { liveStatus.textContent = "● Update failed"; liveStatus.style.color = "#ff7777"; }
