@@ -2048,10 +2048,29 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
         <h2 class="section-title" style="text-align: center;">Admin <span>Database</span></h2>
         <p class="section-sub" style="text-align: center;">Confidential overview of all registered K210209 Ecosystem users.</p>
 
-        <!-- Total Sign-In Counter -->
-        <div style="max-width: 900px; margin: 0 auto 30px auto; background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(245,158,11,0.02)); border: 1px solid rgba(245,158,11,0.3); border-radius: 20px; padding: 25px 30px; text-align: center;">
-            <div style="color: #a3a3a3; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">Total Registered Sign-Ins</div>
-            <div id="adminUserCountValue" style="color: #f59e0b; font-size: 2.5rem; font-weight: 800;">--</div>
+        <!-- Private live account monitor: rendered only inside the master-admin view -->
+        <div class="account-container admin-db-container" style="margin-bottom:30px;border-color:rgba(245,158,11,.3);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px;">
+                <div>
+                    <h3 style="color:#f59e0b;font-size:1.5rem;margin-bottom:5px;">Live User Monitor</h3>
+                    <p style="color:#888;font-size:.9rem;">Private account overview · automatic refresh every 15 seconds</p>
+                </div>
+                <div id="adminLiveStatus" style="font-size:.82rem;color:#4ade80;">● Connecting…</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+                <div style="background:#090909;border:1px solid rgba(245,158,11,.22);border-radius:14px;padding:20px;">
+                    <div style="color:#999;font-size:.8rem;text-transform:uppercase;letter-spacing:1px;">Total accounts</div>
+                    <div id="adminUserCountValue" style="color:#f59e0b;font-size:2.35rem;font-weight:800;margin-top:6px;">--</div>
+                </div>
+                <div style="background:#090909;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:20px;">
+                    <div style="color:#999;font-size:.8rem;text-transform:uppercase;letter-spacing:1px;">Created in last 24h</div>
+                    <div id="adminNewUsers24h" style="color:#fff;font-size:2.35rem;font-weight:800;margin-top:6px;">—</div>
+                </div>
+            </div>
+            <div style="margin-top:16px;">
+                <input id="adminUserSearchInput" class="form-input" type="search" placeholder="Search accounts by email…" oninput="filterAdminUserCards()" autocomplete="off" />
+            </div>
+            <div id="adminLastUpdated" style="color:#777;font-size:.8rem;margin-top:10px;">Waiting for first update…</div>
         </div>
 
         <!-- Pending Game Idea Submissions -->
@@ -2652,12 +2671,26 @@ function switchView(viewName, pushState = true) {
         scrollToBottom();
     }
     
-    // Safety for admin menu
-    if(viewName === 'admin' && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) {
-        loadAdminUserList();
-    } else if (viewName === 'admin') {
-        if (pushState) history.replaceState({ view: 'home' }, '', '#home');
-        switchView('home', false); 
+    // Admin-only live monitor. Stop polling immediately when leaving the admin view.
+    if (viewName === 'admin' && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) {
+        if (adminRefreshTimer) clearInterval(adminRefreshTimer);
+        loadAdminUserList(false);
+        adminRefreshTimer = setInterval(() => {
+            const adminView = document.getElementById("view-admin");
+            if (adminView && adminView.style.display === "block" && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) {
+                loadAdminUserList(true);
+            } else {
+                clearInterval(adminRefreshTimer);
+                adminRefreshTimer = null;
+            }
+        }, 15000);
+    } else {
+        if (adminRefreshTimer) clearInterval(adminRefreshTimer);
+        adminRefreshTimer = null;
+        if (viewName === 'admin') {
+            if (pushState) history.replaceState({ view: 'home' }, '', '#home');
+            switchView('home', false);
+        }
     }
     
     // Safety re-check for Game Shelf
@@ -3075,39 +3108,91 @@ async function handleAuthChange(user) {
 }
 
 // 1.5 ADMIN USER LIST LOGIC
-async function loadAdminUserList() {
+let adminRefreshTimer = null;
+let adminRefreshInFlight = false;
+
+function filterAdminUserCards() {
+    const input = document.getElementById("adminUserSearchInput");
+    const query = (input?.value || "").trim().toLowerCase();
+    document.querySelectorAll("#adminUserList [data-admin-user-card]").forEach(card => {
+        const email = (card.getAttribute("data-email") || "").toLowerCase();
+        const name = (card.getAttribute("data-name") || "").toLowerCase();
+        card.style.display = (!query || email.includes(query) || name.includes(query)) ? "" : "none";
+    });
+}
+
+async function loadAdminUserList(silent = false) {
+    if (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id) || adminRefreshInFlight) return;
     const adminListContainer = document.getElementById("adminUserList");
     const adminUserCountValue = document.getElementById("adminUserCountValue");
-    adminListContainer.innerHTML = "<div style='text-align:center; padding: 40px;'><span style='color:#f59e0b; font-size: 1.5rem;'>⟳</span><br><br><span style='color:#a3a3a3;'>Decrypting player database...</span></div>";
-    loadPendingGameIdeas();
-    const { data, error } = await supabaseClient.rpc('get_all_user_emails');
-    
-    if (error) { adminListContainer.innerHTML = `<div style='color:#ff3b3b; padding: 20px; border: 1px solid rgba(255,59,59,0.3); background: rgba(255,0,0,0.05); border-radius: 16px;'><b>System Error:</b> ${error.message}</div>`; if(adminUserCountValue) adminUserCountValue.textContent = "--"; return; }
-    if (adminUserCountValue) adminUserCountValue.textContent = data ? data.length : 0;
-    if (!data || data.length === 0) { adminListContainer.innerHTML = "<div style='padding: 20px; color: #a3a3a3; text-align: center; border: 1px dashed rgba(255,255,255,0.1); border-radius: 16px;'>No registered users found in the ecosystem.</div>"; return; }
+    const liveStatus = document.getElementById("adminLiveStatus");
+    const lastUpdated = document.getElementById("adminLastUpdated");
+    if (!adminListContainer) return;
 
-    let html = `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-top: 15px; padding-bottom: 20px;">`;
-    data.forEach(u => {
-        const isUserAdmin = isAdmin(u.email);
-        const badgeColor = isUserAdmin ? "#ff3b3b" : "#f59e0b";
-        const badgeText = isUserAdmin ? "Staff" : "Player";
-        const badgeBg = isUserAdmin ? "rgba(255, 59, 59, 0.1)" : "rgba(245, 158, 11, 0.1)";
-        const safeNameForJS = escapeHTML(u.name || 'Anonymous').replace(/'/g, "\\'");
-        html += `
-        <div style="background: linear-gradient(145deg, #161616, #0d0d0d); border: 1px solid rgba(255,255,255,0.04); border-left: 3px solid ${badgeColor}; border-radius: 18px; padding: 22px; transition: 0.3s; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-                <h4 style="color: white; font-size: 1.25rem; margin: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%;">${escapeHTML(u.name || 'Anonymous')}</h4>
-                <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; background: ${badgeBg}; color: ${badgeColor}; padding: 4px 10px; border-radius: 8px;">${badgeText}</span>
-            </div>
-            <p style="color: #a3a3a3; font-size: 0.95rem; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; word-break: break-all;"><span style="opacity: 0.5;">✉️</span> ${escapeHTML(u.email)}</p>
-            <div style="background: #050505; padding: 10px 12px; border-radius: 10px; font-family: monospace; font-size: 0.75rem; color: #666; border: 1px solid rgba(255,255,255,0.03); display: flex; justify-content: space-between; align-items: center;">
-                <span>ID:</span><span style="color: #888;">${u.id}</span>
-            </div>
-            <button onclick="openAdminModal('${u.id}', '${safeNameForJS}')" style="margin-top: 15px; width: 100%; padding: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.15); color: #d4d4d4; border-radius: 12px; cursor: pointer; transition: 0.3s; font-weight: 600;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">Moderate Player</button>
-        </div>`;
-    });
-    html += `</div>`;
-    adminListContainer.innerHTML = html;
+    adminRefreshInFlight = true;
+    if (!silent && !adminListContainer.dataset.loaded) {
+        adminListContainer.innerHTML = "<div style='text-align:center;padding:35px;color:#aaa;'>Loading registered accounts…</div>";
+    }
+    if (!silent) loadPendingGameIdeas();
+
+    try {
+        // Reuse the existing database RPC. No public user-table query or browser service key is introduced.
+        const { data, error } = await supabaseClient.rpc("get_all_user_emails");
+        if (error) throw error;
+        const users = Array.isArray(data) ? data : [];
+        if (adminUserCountValue) adminUserCountValue.textContent = users.length.toLocaleString();
+
+        const now = Date.now();
+        const recentCount = users.filter(u => {
+            const created = u.created_at ? Date.parse(u.created_at) : NaN;
+            return Number.isFinite(created) && now - created <= 24 * 60 * 60 * 1000 && created <= now;
+        }).length;
+        const recentNode = document.getElementById("adminNewUsers24h");
+        if (recentNode) recentNode.textContent = users.some(u => u.created_at) ? recentCount.toLocaleString() : "—";
+
+        if (!users.length) {
+            adminListContainer.innerHTML = "<div style='padding:20px;color:#aaa;text-align:center;'>No registered accounts found.</div>";
+        } else {
+            let html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin-top:15px;padding-bottom:20px;">';
+            users.forEach(u => {
+                const email = String(u.email || "");
+                const name = String(u.name || "Anonymous");
+                const userIsAdmin = isAdmin(u.id);
+                const badgeColor = userIsAdmin ? "#ff3b3b" : "#f59e0b";
+                const badgeText = userIsAdmin ? "Staff" : "Player";
+                const created = u.created_at ? new Date(u.created_at) : null;
+                const createdLabel = created && !Number.isNaN(created.getTime())
+                    ? created.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })
+                    : "Registration date unavailable";
+                html += `
+                <div data-admin-user-card data-email="${escapeHTML(email)}" data-name="${escapeHTML(name)}" style="background:linear-gradient(145deg,#161616,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-left:3px solid ${badgeColor};border-radius:16px;padding:19px;box-shadow:0 4px 20px rgba(0,0,0,.35);">
+                    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;">
+                        <h4 style="color:white;font-size:1.1rem;overflow-wrap:anywhere;">${escapeHTML(name)}</h4>
+                        <span style="font-size:.72rem;font-weight:800;color:${badgeColor};background:rgba(255,255,255,.05);padding:5px 9px;border-radius:8px;">${badgeText}</span>
+                    </div>
+                    <p style="color:#ddd;font-size:.93rem;margin-bottom:12px;overflow-wrap:anywhere;">✉ ${escapeHTML(email || "No email returned")}</p>
+                    <p style="color:#888;font-size:.8rem;margin-bottom:12px;">Joined: ${escapeHTML(createdLabel)}</p>
+                    <div style="background:#050505;padding:9px 11px;border-radius:9px;font: .72rem monospace;color:#777;overflow-wrap:anywhere;">ID: ${escapeHTML(String(u.id || ""))}</div>
+                    <button onclick="openAdminModal('${escapeHTML(String(u.id || ""))}','${escapeHTML(name).replace(/'/g,"&#39;")}')" style="margin-top:13px;width:100%;padding:11px;background:transparent;border:1px solid rgba(255,255,255,.15);color:#ddd;border-radius:10px;cursor:pointer;">Moderate Player</button>
+                </div>`;
+            });
+            html += "</div>";
+            adminListContainer.innerHTML = html;
+        }
+        adminListContainer.dataset.loaded = "true";
+        filterAdminUserCards();
+        if (liveStatus) { liveStatus.textContent = "● Live · Connected"; liveStatus.style.color = "#4ade80"; }
+        if (lastUpdated) lastUpdated.textContent = "Last updated: " + new Date().toLocaleTimeString();
+    } catch (error) {
+        console.error("Admin account monitor refresh failed:", error);
+        if (liveStatus) { liveStatus.textContent = "● Update failed"; liveStatus.style.color = "#ff7777"; }
+        if (!adminListContainer.dataset.loaded) {
+            adminListContainer.innerHTML = "<div style='padding:20px;color:#ff7777;'>Could not load account data. Check the admin database function and permissions.</div>";
+        }
+        if (lastUpdated) lastUpdated.textContent = "Last successful update: " + (lastUpdated.dataset.value || "Not yet updated");
+    } finally {
+        adminRefreshInFlight = false;
+    }
 }
 
 // 1.6 GAME IDEAS LOGIC (Public submission, admin-approved display)
