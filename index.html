@@ -1865,7 +1865,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                     <p>Relaxing and soothing experience</p>
                     <div style="display:flex;gap:12px;flex-wrap:wrap;">
                         <a href="beta/Soniko.html" class="download-btn" target="_blank" rel="noopener noreferrer">▶ Play</a>
-                        <button class="download-btn" type="button" onclick="alert('A calm and relaxing game')">About</button>
+                        <button class="download-btn" type="button" onclick="openSonikoGuide()">About</button>
                     </div>
                 </div>
             </div>
@@ -2752,6 +2752,20 @@ function setModalContent(title, subtitle, bodyHTML) {
     document.getElementById("modalTitle").innerHTML = title;
     document.getElementById("modalSubtitle").innerHTML = subtitle;
     document.getElementById("guideBody").innerHTML = bodyHTML;
+}
+
+function openSonikoGuide() {
+    document.getElementById("guideModal").style.display = "block";
+    const content = `
+        <div>
+            <b>SONIKO</b><br><br>
+            A calm and relaxing game.<br><br>
+            <span style="color:#ff7b7b;">K210209♤ STUDIOS · Beta Experience</span>
+            <div style="margin-top:24px;">
+                <button class="download-btn" type="button" onclick="closeGuide()">← Back</button>
+            </div>
+        </div>`;
+    setModalContent("SONIKO", "K210209♤ STUDIOS | Beta Experience", content);
 }
 
 function openPageCraftGuide() {
