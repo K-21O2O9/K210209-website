@@ -2050,26 +2050,18 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
         <!-- Private live account monitor: rendered only inside the master-admin view -->
         <div class="account-container admin-db-container" style="margin-bottom:30px;border-color:rgba(245,158,11,.3);">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px;">
-                <div>
-                    <h3 style="color:#f59e0b;font-size:1.5rem;margin-bottom:5px;">Live User Monitor</h3>
-                    <p style="color:#888;font-size:.9rem;">Private account overview · automatic refresh every 15 seconds</p>
-                </div>
-                <div id="adminLiveStatus" style="font-size:.82rem;color:#4ade80;">● Connecting…</div>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
-                <div style="background:#090909;border:1px solid rgba(245,158,11,.22);border-radius:14px;padding:20px;">
-                    <div style="color:#999;font-size:.8rem;text-transform:uppercase;letter-spacing:1px;">Total accounts</div>
-                    <div id="adminUserCountValue" style="color:#f59e0b;font-size:2.35rem;font-weight:800;margin-top:6px;">--</div>
-                </div>
-            </div>
-            <div style="margin-top:16px;">
-                <input id="adminUserSearchInput" class="form-input" type="search" placeholder="Search accounts by email…" oninput="filterAdminUserCards()" autocomplete="off" />
-            </div>
-            <div id="adminLastUpdated" style="color:#777;font-size:.8rem;margin-top:10px;">Waiting for first update…</div>
-        </div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;"><div><h3 style="color:#f59e0b;font-size:1.5rem;margin-bottom:5px;">Site Activity Monitor</h3><p style="color:#888;font-size:.9rem;">Live visitors · signed-in members and guests shown separately</p></div><div id="adminLiveStatus" style="font-size:.82rem;color:#4ade80;">● Connecting…</div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;">
+<div style="background:#090909;border:1px solid rgba(245,158,11,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Total accounts</div><div id="adminUserCountValue" style="color:#f59e0b;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
+<div style="background:#090909;border:1px solid rgba(74,222,128,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Total online</div><div id="adminOnlineTotal" style="color:#4ade80;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
+<div style="background:#090909;border:1px solid rgba(96,165,250,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Online members</div><div id="adminOnlineMembers" style="color:#60a5fa;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
+<div style="background:#090909;border:1px solid rgba(192,132,252,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Online guests</div><div id="adminOnlineGuests" style="color:#c084fc;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div></div>
+<h4 style="color:#eee;margin:20px 0 10px;">Currently online visitors</h4><p style="color:#777;font-size:.82rem;margin-bottom:12px;">Signed-in members show their account email. Guests are anonymous visitors and have no account email.</p>
+<div id="adminOnlineList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;"><div style="color:#888;padding:12px;">Waiting for live visitor data…</div></div>
+<div id="adminLastUpdated" style="color:#777;font-size:.8rem;margin-top:12px;">Waiting for first update…</div>
+<div style="margin-top:18px;"><input id="adminUserSearchInput" class="form-input" type="search" placeholder="Search registered accounts by email…" oninput="filterAdminUserCards()" autocomplete="off" /></div></div>
 
-        <!-- Pending Game Idea Submissions -->
+<!-- Pending Game Idea Submissions -->
         <div class="account-container admin-db-container" style="margin-bottom: 30px;">
             <h3 style="color: #f59e0b; font-size: 1.5rem; margin-bottom: 20px;">Pending Game Idea Submissions</h3>
             <div id="adminPendingIdeasList" style="max-height: 50vh; overflow-y: auto; padding-right: 15px;">
@@ -2667,19 +2659,16 @@ function switchView(viewName, pushState = true) {
         scrollToBottom();
     }
     
-    // Admin-only live monitor. Stop polling immediately when leaving the admin view.
+    // Account totals remain in the admin panel; online presence streams in real time.
     if (viewName === 'admin' && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) {
         if (adminRefreshTimer) clearInterval(adminRefreshTimer);
         loadAdminUserList(false);
         adminRefreshTimer = setInterval(() => {
             const adminView = document.getElementById("view-admin");
-            if (adminView && adminView.style.display === "block" && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) {
-                loadAdminUserList(true);
-            } else {
-                clearInterval(adminRefreshTimer);
-                adminRefreshTimer = null;
-            }
-        }, 15000);
+            if (adminView && adminView.style.display === "block" && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) loadAdminUserList(true);
+            else { clearInterval(adminRefreshTimer); adminRefreshTimer = null; }
+        }, 60000);
+        renderAdminPresence();
     } else {
         if (adminRefreshTimer) clearInterval(adminRefreshTimer);
         adminRefreshTimer = null;
@@ -2948,6 +2937,7 @@ async function signOutAndReload() {
 
 async function updateAuthUI(user) {
     GLOBAL_USER = user;
+    startSitePresence(user).catch(err => console.error('Presence startup failed:', err));
     if (await checkGlobalBan()) return; 
 
     const loggedOutState = document.getElementById("loggedOutState");
@@ -3119,64 +3109,103 @@ function filterAdminUserCards() {
 
 async function loadAdminUserList(silent = false) {
     if (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id) || adminRefreshInFlight) return;
-    const adminListContainer = document.getElementById("adminUserList");
-    const adminUserCountValue = document.getElementById("adminUserCountValue");
-    const liveStatus = document.getElementById("adminLiveStatus");
-    const lastUpdated = document.getElementById("adminLastUpdated");
-    if (!adminListContainer) return;
-
+    const list = document.getElementById("adminUserList");
+    const count = document.getElementById("adminUserCountValue");
+    if (!list) return;
     adminRefreshInFlight = true;
-    if (!silent && !adminListContainer.dataset.loaded) {
-        adminListContainer.innerHTML = "<div style='text-align:center;padding:35px;color:#aaa;'>Loading registered accounts…</div>";
-    }
+    if (!silent && !list.dataset.loaded) list.innerHTML = "<div style='text-align:center;padding:35px;color:#aaa;'>Loading registered accounts…</div>";
     if (!silent) loadPendingGameIdeas();
-
     try {
-        // Reuse the existing database RPC. No public user-table query or browser service key is introduced.
         const { data, error } = await supabaseClient.rpc("get_all_user_emails");
         if (error) throw error;
         const users = Array.isArray(data) ? data : [];
-        if (adminUserCountValue) adminUserCountValue.textContent = users.length.toLocaleString();
-
-        const now = Date.now();
-        if (!users.length) {
-            adminListContainer.innerHTML = "<div style='padding:20px;color:#aaa;text-align:center;'>No registered accounts found.</div>";
-        } else {
+        window.adminPresenceUsersById = Object.fromEntries(users.map(u => [String(u.id), u]));
+        if (count) count.textContent = users.length.toLocaleString();
+        if (!users.length) list.innerHTML = "<div style='padding:20px;color:#aaa;text-align:center;'>No registered accounts found.</div>";
+        else {
             let html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin-top:15px;padding-bottom:20px;">';
             users.forEach(u => {
-                const email = String(u.email || "");
-                const name = String(u.name || "Anonymous");
-                const userIsAdmin = isAdmin(u.id);
-                const badgeColor = userIsAdmin ? "#ff3b3b" : "#f59e0b";
-                const badgeText = userIsAdmin ? "Staff" : "Player";
-                html += `
-                <div data-admin-user-card data-email="${escapeHTML(email)}" data-name="${escapeHTML(name)}" style="background:linear-gradient(145deg,#161616,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-left:3px solid ${badgeColor};border-radius:16px;padding:19px;box-shadow:0 4px 20px rgba(0,0,0,.35);">
-                    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;">
-                        <h4 style="color:white;font-size:1.1rem;overflow-wrap:anywhere;">${escapeHTML(name)}</h4>
-                        <span style="font-size:.72rem;font-weight:800;color:${badgeColor};background:rgba(255,255,255,.05);padding:5px 9px;border-radius:8px;">${badgeText}</span>
-                    </div>
-                    <p style="color:#ddd;font-size:.93rem;margin-bottom:12px;overflow-wrap:anywhere;">✉ ${escapeHTML(email || "No email returned")}</p>
-                    <div style="background:#050505;padding:9px 11px;border-radius:9px;font: .72rem monospace;color:#777;overflow-wrap:anywhere;">ID: ${escapeHTML(String(u.id || ""))}</div>
-                    <button onclick="openAdminModal('${escapeHTML(String(u.id || ""))}','${escapeHTML(name).replace(/'/g,"&#39;")}')" style="margin-top:13px;width:100%;padding:11px;background:transparent;border:1px solid rgba(255,255,255,.15);color:#ddd;border-radius:10px;cursor:pointer;">Moderate Player</button>
-                </div>`;
+                const email = String(u.email || ""), name = String(u.name || "Anonymous");
+                const staff = isAdmin(u.id), color = staff ? "#ff3b3b" : "#f59e0b";
+                html += `<div data-admin-user-card data-email="${escapeHTML(email)}" data-name="${escapeHTML(name)}" style="background:linear-gradient(145deg,#161616,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-left:3px solid ${color};border-radius:16px;padding:19px;">
+                <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;"><h4 style="color:white;font-size:1.1rem;overflow-wrap:anywhere;">${escapeHTML(name)}</h4><span style="font-size:.72rem;font-weight:800;color:${color};">${staff ? "Staff" : "Player"}</span></div>
+                <p style="color:#ddd;font-size:.93rem;margin-bottom:12px;overflow-wrap:anywhere;">✉ ${escapeHTML(email || "No email returned")}</p>
+                <div style="background:#050505;padding:9px 11px;border-radius:9px;font:.72rem monospace;color:#777;overflow-wrap:anywhere;">ID: ${escapeHTML(String(u.id || ""))}</div>
+                <button onclick="openAdminModal('${escapeHTML(String(u.id || ""))}','${escapeHTML(name).replace(/'/g,"&#39;")}')" style="margin-top:13px;width:100%;padding:11px;background:transparent;border:1px solid rgba(255,255,255,.15);color:#ddd;border-radius:10px;cursor:pointer;">Moderate Player</button></div>`;
             });
-            html += "</div>";
-            adminListContainer.innerHTML = html;
+            list.innerHTML = html + "</div>";
         }
-        adminListContainer.dataset.loaded = "true";
-        filterAdminUserCards();
-        if (liveStatus) { liveStatus.textContent = "● Live · Connected"; liveStatus.style.color = "#4ade80"; }
-        if (lastUpdated) { lastUpdated.textContent = "Last updated: " + new Date().toLocaleTimeString(); lastUpdated.dataset.value = lastUpdated.textContent; }
+        list.dataset.loaded = "true"; filterAdminUserCards(); renderAdminPresence();
     } catch (error) {
         console.error("Admin account monitor refresh failed:", error);
-        if (liveStatus) { liveStatus.textContent = "● Update failed"; liveStatus.style.color = "#ff7777"; }
-        if (!adminListContainer.dataset.loaded) {
-            adminListContainer.innerHTML = "<div style='padding:20px;color:#ff7777;'>Could not load account data. Check the admin database function and permissions.</div>";
+        const status = document.getElementById("adminLiveStatus");
+        if (status) { status.textContent = "● Account data unavailable"; status.style.color = "#ff7777"; }
+        if (!list.dataset.loaded) list.innerHTML = "<div style='padding:20px;color:#ff7777;'>Could not load registered accounts. Check admin database permissions.</div>";
+    } finally { adminRefreshInFlight = false; }
+}
+
+let sitePresenceChannel = null;
+let sitePresenceSessionId = null;
+window.adminPresenceUsersById = {};
+window.adminPresenceState = {};
+
+function getSitePresenceSessionId() {
+    if (sitePresenceSessionId) return sitePresenceSessionId;
+    try {
+        sitePresenceSessionId = sessionStorage.getItem("k210209_presence_session");
+        if (!sitePresenceSessionId) {
+            sitePresenceSessionId = (crypto.randomUUID ? crypto.randomUUID() : "v-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+            sessionStorage.setItem("k210209_presence_session", sitePresenceSessionId);
         }
-        if (lastUpdated) lastUpdated.textContent = "Last successful update: " + (lastUpdated.dataset.value || "Not yet updated");
-    } finally {
-        adminRefreshInFlight = false;
+    } catch (_) { sitePresenceSessionId = "v-" + Date.now() + "-" + Math.random().toString(36).slice(2); }
+    return sitePresenceSessionId;
+}
+
+async function startSitePresence(user) {
+    const sessionId = getSitePresenceSessionId();
+    const userId = user && user.id ? user.id : null;
+    if (sitePresenceChannel && sitePresenceChannel.state === "joined") {
+        const state = sitePresenceChannel.presenceState();
+        const own = Object.values(state).flat().find(p => p.session_id === sessionId);
+        if (own && own.user_id === userId) return;
+        await sitePresenceChannel.untrack();
     }
+    if (sitePresenceChannel) { await supabaseClient.removeChannel(sitePresenceChannel); sitePresenceChannel = null; }
+    sitePresenceChannel = supabaseClient.channel("k210209:site-presence", { config: { presence: { key: sessionId }, private: true } });
+    sitePresenceChannel.on("presence", { event: "sync" }, () => { window.adminPresenceState = sitePresenceChannel.presenceState(); renderAdminPresence(); })
+      .on("presence", { event: "join" }, () => { window.adminPresenceState = sitePresenceChannel.presenceState(); renderAdminPresence(); })
+      .on("presence", { event: "leave" }, () => { window.adminPresenceState = sitePresenceChannel.presenceState(); renderAdminPresence(); })
+      .subscribe(async status => {
+        if (status === "SUBSCRIBED") {
+            const { error } = await sitePresenceChannel.track({ session_id: sessionId, user_id: userId, visitor_type: userId ? "member" : "guest" });
+            if (error) console.error("Presence tracking failed:", error);
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            const el = document.getElementById("adminLiveStatus");
+            if (el && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) { el.textContent = "● Presence connection error"; el.style.color = "#ff7777"; }
+            console.error("Presence channel status:", status);
+        }
+      });
+}
+
+function renderAdminPresence() {
+    const list = document.getElementById("adminOnlineList");
+    if (!list || !GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id)) return;
+    const visitors = Array.from(new Map(Object.values(window.adminPresenceState || {}).flat().filter(p => p && p.session_id).map(p => [p.session_id,p])).values());
+    const members = visitors.filter(p => p.user_id), guests = visitors.filter(p => !p.user_id);
+    const put = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n.toLocaleString(); };
+    put("adminOnlineTotal",visitors.length); put("adminOnlineMembers",members.length); put("adminOnlineGuests",guests.length);
+    if (!visitors.length) list.innerHTML = "<div style='color:#888;padding:12px;'>No visitors currently online.</div>";
+    else list.innerHTML = visitors.map(p => {
+        if (!p.user_id) return '<div style="background:#101010;border:1px solid rgba(192,132,252,.25);border-radius:11px;padding:13px;"><div style="color:#c084fc;font-size:.72rem;font-weight:800;">GUEST VISITOR</div><div style="color:#ddd;margin-top:5px;">Not signed in</div><div style="color:#777;font-size:.72rem;margin-top:5px;">Anonymous session</div></div>';
+        const u = window.adminPresenceUsersById[String(p.user_id)];
+        const email = u && u.email ? escapeHTML(String(u.email)) : "Member account";
+        const name = u && u.name ? escapeHTML(String(u.name)) : "Registered member";
+        return '<div style="background:#101010;border:1px solid rgba(96,165,250,.25);border-radius:11px;padding:13px;"><div style="color:#60a5fa;font-size:.72rem;font-weight:800;">SIGNED-IN MEMBER</div><div style="color:#fff;margin-top:5px;overflow-wrap:anywhere;">'+name+'</div><div style="color:#bbb;font-size:.83rem;margin-top:4px;overflow-wrap:anywhere;">✉ '+email+'</div></div>';
+    }).join("");
+    const status = document.getElementById("adminLiveStatus");
+    if (status) { status.textContent = "● Live · Presence synced"; status.style.color = "#4ade80"; }
+    const updated = document.getElementById("adminLastUpdated");
+    if (updated) updated.textContent = "Live visitor list · " + new Date().toLocaleTimeString();
 }
 
 // 1.6 GAME IDEAS LOGIC (Public submission, admin-approved display)
