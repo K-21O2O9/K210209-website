@@ -2062,6 +2062,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
             <p>Welcome to K210209♤ Studios.</p>
             <p style="margin-bottom:20px;">By creating, maintaining, or continuing to use a K210209♤ Studios account, you confirm that you have read, understood, and agreed to the terms below.</p>
 <p style="margin:14px 0;padding:14px 16px;border:1px solid rgba(255,59,59,.3);border-radius:12px;background:rgba(255,0,0,.06);">The updated <a href="legal.html" target="_blank" rel="noopener noreferrer" style="color:#ff6868;font-weight:700;">Legal &amp; Policies Hub</a> contains the current website Terms of Use, Privacy Notice, copyright scope, third-party notices, disclaimers, and the licence and legal documents for each project. Project-specific notices apply to each repository. Third-party assets remain governed by their own rights and licences.</p>
+            <h3>Updated ownership and copyright rules</h3>
+            <p>Unless you have prior written permission from the relevant rights holder or applicable law expressly allows it, you must not copy, re-upload, redistribute, modify, rebrand, sell, commercially exploit, or claim authorship of original K210209 Studios creations. This includes original source code, games, levels, designs, artwork, animations, graphics, text, and documentation. Public access to a GitHub repository or hosted demo does not grant reuse permission. Third-party materials remain subject to their own licences, and legal exceptions that cannot be restricted remain unaffected. Read the full <a href="legal.html#terms" target="_blank" rel="noopener noreferrer" style="color:#ff6868;font-weight:700;">updated Terms of Use</a>.</p>
+            <p id="termsSaveError" style="display:none;color:#ff7777;margin-top:12px;">Your acceptance could not be saved. Please check your connection and try again.</p>
             <p>
 K210209♤ STUDIOS<br>
 <br>
@@ -2960,18 +2963,44 @@ function toggleAppFolder(folderName) {
 }
 
 // 1.2 TERMS & CONDITIONS LOGIC
+// Increment this value whenever users must review and accept a materially updated agreement.
+const CURRENT_TERMS_VERSION = "2026-12-11-copyright-protection-v2";
+
 async function acceptTerms() {
     if (!GLOBAL_USER) return;
     const btn = document.getElementById('acceptTermsBtn');
-    btn.innerText = "Saving Agreement..."; btn.disabled = true;
-    localStorage.setItem('termsAccepted_' + GLOBAL_USER.id, 'true');
-    const { data, error } = await supabaseClient.auth.updateUser({ data: { terms_accepted: true } });
-    if (error) console.warn("Could not sync terms to cloud, but saved locally: " + error.message);
-    document.getElementById("termsModal").style.display = "none";
-    GLOBAL_USER.user_metadata = GLOBAL_USER.user_metadata || {};
-    GLOBAL_USER.user_metadata.terms_accepted = true;
-    updateAuthUI(data?.user || GLOBAL_USER);
-    btn.innerText = "I Agree"; btn.disabled = false;
+    btn.innerText = "Saving Agreement...";
+    btn.disabled = true;
+
+    try {
+        const acceptedAt = new Date().toISOString();
+        const { data, error } = await supabaseClient.auth.updateUser({
+            data: {
+                terms_accepted: true,
+                terms_version: CURRENT_TERMS_VERSION,
+                terms_accepted_at: acceptedAt
+            }
+        });
+        if (error) throw error;
+
+        // Store a version, not a permanent boolean, so future revisions trigger a new prompt.
+        localStorage.setItem('termsAccepted_' + GLOBAL_USER.id, CURRENT_TERMS_VERSION);
+        GLOBAL_USER.user_metadata = GLOBAL_USER.user_metadata || {};
+        GLOBAL_USER.user_metadata.terms_accepted = true;
+        GLOBAL_USER.user_metadata.terms_version = CURRENT_TERMS_VERSION;
+        GLOBAL_USER.user_metadata.terms_accepted_at = acceptedAt;
+        document.getElementById("termsModal").style.display = "none";
+        updateAuthUI(data?.user || GLOBAL_USER);
+    } catch (err) {
+        console.error("Could not save terms acceptance:", err);
+        btn.innerText = "Please try again";
+        btn.disabled = false;
+        const notice = document.getElementById("termsSaveError");
+        if (notice) notice.style.display = "block";
+        return;
+    }
+    btn.innerText = "I Agree";
+    btn.disabled = false;
 }
 
 async function declineTerms() {
@@ -2984,12 +3013,18 @@ async function declineTerms() {
 async function handleAuthChange(user) {
     if (user) {
         const meta = user.user_metadata || {};
-        const localAccepted = localStorage.getItem('termsAccepted_' + user.id) === 'true';
-        if (meta.terms_accepted === true || localAccepted) {
+        const localVersion = localStorage.getItem('termsAccepted_' + user.id);
+        const hasAcceptedCurrentVersion =
+            meta.terms_version === CURRENT_TERMS_VERSION ||
+            localVersion === CURRENT_TERMS_VERSION;
+
+        if (hasAcceptedCurrentVersion) {
             document.getElementById("termsModal").style.display = "none";
             updateAuthUI(user);
         } else {
-            GLOBAL_USER = user; 
+            // Old boolean-only acceptances are intentionally not enough:
+            // every existing account must review this new version once.
+            GLOBAL_USER = user;
             document.getElementById("termsModal").style.display = "flex";
         }
     } else {
