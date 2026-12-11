@@ -2663,15 +2663,23 @@ function switchView(viewName, pushState = true) {
     if (viewName === 'admin' && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) {
         if (adminRefreshTimer) clearInterval(adminRefreshTimer);
         loadAdminUserList(false);
+        loadAdminPresence();
+        if (adminPresenceTimer) clearInterval(adminPresenceTimer);
+        adminPresenceTimer = setInterval(() => {
+            const adminView = document.getElementById("view-admin");
+            if (adminView && adminView.style.display === "block" && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) loadAdminPresence();
+            else { clearInterval(adminPresenceTimer); adminPresenceTimer = null; }
+        }, 10000);
         adminRefreshTimer = setInterval(() => {
             const adminView = document.getElementById("view-admin");
             if (adminView && adminView.style.display === "block" && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) loadAdminUserList(true);
             else { clearInterval(adminRefreshTimer); adminRefreshTimer = null; }
         }, 60000);
-        renderAdminPresence();
     } else {
         if (adminRefreshTimer) clearInterval(adminRefreshTimer);
         adminRefreshTimer = null;
+        if (adminPresenceTimer) clearInterval(adminPresenceTimer);
+        adminPresenceTimer = null;
         if (viewName === 'admin') {
             if (pushState) history.replaceState({ view: 'home' }, '', '#home');
             switchView('home', false);
@@ -2937,7 +2945,7 @@ async function signOutAndReload() {
 
 async function updateAuthUI(user) {
     GLOBAL_USER = user;
-    startSitePresence(user).catch(err => console.error('Presence startup failed:', err));
+    startSitePresence();
     if (await checkGlobalBan()) return; 
 
     const loggedOutState = document.getElementById("loggedOutState");
@@ -3071,6 +3079,7 @@ async function declineTerms() {
 }
 
 async function handleAuthChange(user) {
+    startSitePresence(); // Includes guests and users awaiting terms acceptance.
     if (user) {
         const meta = user.user_metadata || {};
         const localVersion = localStorage.getItem('termsAccepted_' + user.id);
@@ -3144,10 +3153,10 @@ async function loadAdminUserList(silent = false) {
     } finally { adminRefreshInFlight = false; }
 }
 
-let sitePresenceChannel = null;
 let sitePresenceSessionId = null;
-window.adminPresenceUsersById = {};
-window.adminPresenceState = {};
+let sitePresenceTimer = null;
+let adminPresenceTimer = null;
+window.adminPresenceState = [];
 
 function getSitePresenceSessionId() {
     if (sitePresenceSessionId) return sitePresenceSessionId;
@@ -3161,51 +3170,49 @@ function getSitePresenceSessionId() {
     return sitePresenceSessionId;
 }
 
-async function startSitePresence(user) {
-    const sessionId = getSitePresenceSessionId();
-    const userId = user && user.id ? user.id : null;
-    if (sitePresenceChannel && sitePresenceChannel.state === "joined") {
-        const state = sitePresenceChannel.presenceState();
-        const own = Object.values(state).flat().find(p => p.session_id === sessionId);
-        if (own && own.user_id === userId) return;
-        await sitePresenceChannel.untrack();
+async function pingSitePresence() {
+    const { error } = await supabaseClient.rpc("site_presence_ping", { p_session_id: getSitePresenceSessionId() });
+    if (error) console.warn("Site visitor heartbeat failed:", error.message);
+}
+
+function startSitePresence() {
+    if (sitePresenceTimer) return;
+    pingSitePresence();
+    sitePresenceTimer = setInterval(pingSitePresence, 25000);
+}
+
+async function loadAdminPresence() {
+    if (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id)) return;
+    const status = document.getElementById("adminLiveStatus");
+    try {
+        const { data, error } = await supabaseClient.rpc("get_site_presence");
+        if (error) throw error;
+        window.adminPresenceState = Array.isArray(data) ? data : [];
+        renderAdminPresence();
+    } catch (error) {
+        console.error("Online visitor monitor refresh failed:", error);
+        if (status) { status.textContent = "● Online data unavailable"; status.style.color = "#ff7777"; }
     }
-    if (sitePresenceChannel) { await supabaseClient.removeChannel(sitePresenceChannel); sitePresenceChannel = null; }
-    sitePresenceChannel = supabaseClient.channel("k210209:site-presence", { config: { presence: { key: sessionId }, private: true } });
-    sitePresenceChannel.on("presence", { event: "sync" }, () => { window.adminPresenceState = sitePresenceChannel.presenceState(); renderAdminPresence(); })
-      .on("presence", { event: "join" }, () => { window.adminPresenceState = sitePresenceChannel.presenceState(); renderAdminPresence(); })
-      .on("presence", { event: "leave" }, () => { window.adminPresenceState = sitePresenceChannel.presenceState(); renderAdminPresence(); })
-      .subscribe(async status => {
-        if (status === "SUBSCRIBED") {
-            const { error } = await sitePresenceChannel.track({ session_id: sessionId, user_id: userId, visitor_type: userId ? "member" : "guest" });
-            if (error) console.error("Presence tracking failed:", error);
-        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-            const el = document.getElementById("adminLiveStatus");
-            if (el && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) { el.textContent = "● Presence connection error"; el.style.color = "#ff7777"; }
-            console.error("Presence channel status:", status);
-        }
-      });
 }
 
 function renderAdminPresence() {
     const list = document.getElementById("adminOnlineList");
     if (!list || !GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id)) return;
-    const visitors = Array.from(new Map(Object.values(window.adminPresenceState || {}).flat().filter(p => p && p.session_id).map(p => [p.session_id,p])).values());
+    const visitors = Array.isArray(window.adminPresenceState) ? window.adminPresenceState : [];
     const members = visitors.filter(p => p.user_id), guests = visitors.filter(p => !p.user_id);
-    const put = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n.toLocaleString(); };
+    const put = (id,n) => { const el = document.getElementById(id); if (el) el.textContent = n.toLocaleString(); };
     put("adminOnlineTotal",visitors.length); put("adminOnlineMembers",members.length); put("adminOnlineGuests",guests.length);
     if (!visitors.length) list.innerHTML = "<div style='color:#888;padding:12px;'>No visitors currently online.</div>";
     else list.innerHTML = visitors.map(p => {
         if (!p.user_id) return '<div style="background:#101010;border:1px solid rgba(192,132,252,.25);border-radius:11px;padding:13px;"><div style="color:#c084fc;font-size:.72rem;font-weight:800;">GUEST VISITOR</div><div style="color:#ddd;margin-top:5px;">Not signed in</div><div style="color:#777;font-size:.72rem;margin-top:5px;">Anonymous session</div></div>';
-        const u = window.adminPresenceUsersById[String(p.user_id)];
-        const email = u && u.email ? escapeHTML(String(u.email)) : "Member account";
-        const name = u && u.name ? escapeHTML(String(u.name)) : "Registered member";
+        const email = p.email ? escapeHTML(String(p.email)) : "Member account";
+        const name = p.name ? escapeHTML(String(p.name)) : "Registered member";
         return '<div style="background:#101010;border:1px solid rgba(96,165,250,.25);border-radius:11px;padding:13px;"><div style="color:#60a5fa;font-size:.72rem;font-weight:800;">SIGNED-IN MEMBER</div><div style="color:#fff;margin-top:5px;overflow-wrap:anywhere;">'+name+'</div><div style="color:#bbb;font-size:.83rem;margin-top:4px;overflow-wrap:anywhere;">✉ '+email+'</div></div>';
     }).join("");
     const status = document.getElementById("adminLiveStatus");
-    if (status) { status.textContent = "● Live · Presence synced"; status.style.color = "#4ade80"; }
+    if (status) { status.textContent = "● Live · Updated automatically"; status.style.color = "#4ade80"; }
     const updated = document.getElementById("adminLastUpdated");
-    if (updated) updated.textContent = "Live visitor list · " + new Date().toLocaleTimeString();
+    if (updated) updated.textContent = "Online visitors refreshed · " + new Date().toLocaleTimeString();
 }
 
 // 1.6 GAME IDEAS LOGIC (Public submission, admin-approved display)
