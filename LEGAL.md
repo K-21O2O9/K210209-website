@@ -10,6 +10,12 @@ See [legal.html](legal.html) for the visitor-facing Terms of Use, Privacy Notice
 
 The repository's `LICENSE` applies only to original website materials that the project author owns or is authorised to license. It does not apply to third-party code, fonts, icons, images, audio, or other assets. Public GitHub access does not place original materials in the public domain, and GitHub's platform terms continue to apply.
 
+## Ownership, copying and unauthorised use
+
+Unless the relevant rights holder gives prior written permission or applicable law expressly allows it, no licence is granted to copy, reproduce, republish, mirror, extract, adapt, modify, translate, create derivative works from, distribute, sell, sublicense, or commercially exploit original K210209 Studios website or project materials. Public availability on GitHub, or permission to view or play a hosted demonstration, is not permission to reuse or redistribute original work. Do not claim authorship of another person's work or remove copyright notices.
+
+This restriction applies only to material the relevant rights holder owns or is authorised to license. It does not override third-party licences, GitHub's platform terms, statutory exceptions, or rights that cannot lawfully be restricted. Permission requests should be made in writing through the contact route on the website.
+
 ## Current website data features identified in source
 
 The website source includes:
