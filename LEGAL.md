@@ -1,7 +1,7 @@
 # K210209 Studios Website — Legal and Policy Notes
 
 **Website repository:** K-21O2O9/K210209-website  
-**Brand:** K210209 Studios  
+**Brand:** K210209 Studios (a publishing brand/project name, not a claim of registered-company status or a separate legal person)  
 **Last updated:** 11 December 2026
 
 See [legal.html](legal.html) for the visitor-facing Terms of Use, Privacy Notice, Copyright & Licensing statement, Third-party Notices, Disclaimer, and links to the legal documents for the 14 associated projects.
