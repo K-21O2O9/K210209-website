@@ -25,6 +25,25 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Keep mobile tap feedback clean: no browser blue flash or selection tint. */
+    button, a, [role="button"] {
+      -webkit-tap-highlight-color: transparent;
+      tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    button:focus, button:focus-visible,
+    a:focus, a:focus-visible,
+    [role="button"]:focus, [role="button"]:focus-visible {
+      outline: 2px solid rgba(239, 51, 64, 0.75);
+      outline-offset: 3px;
+    }
+
+    button:active, a:active, [role="button"]:active {
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -140,7 +159,9 @@
       padding: 6px 10px;
       border-radius: 6px;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
       min-width: 34px;
       min-height: 32px;
       display: inline-flex;
@@ -429,7 +450,9 @@
       font-weight: 700;
       letter-spacing: 0.12em;
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     .menu-btn.primary {
