@@ -1338,6 +1338,28 @@ footer p{
     .shelf-scroll-area { padding: 30px 20px 0 20px; }
 }
 </style>
+
+
+<!-- K210209 typography consistency: keep every interactive label on the studio font -->
+<style id="site-font-consistency">
+  /* Body text already uses Pixelify Sans; native controls need an explicit font. */
+  button,
+  input,
+  select,
+  textarea,
+  optgroup,
+  option,
+  a,
+  summary,
+  [role="button"],
+  .btn,
+  .download-btn,
+  .shelf-btn,
+  .app-library-tab {
+    font-family: 'Pixelify Sans', sans-serif !important;
+  }
+</style>
+
 </head>
 
 <body>
