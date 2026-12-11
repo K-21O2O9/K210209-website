@@ -1405,6 +1405,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     <a href="javascript:void(0)" onclick="switchView('devlog')">Dev Log</a>
     <a href="javascript:void(0)" onclick="switchView('games')">Games</a>
     <a href="javascript:void(0)" onclick="switchView('apps')">Apps</a> 
+    <a href="javascript:void(0)" onclick="switchView('beta')">Beta</a>
     <a href="javascript:void(0)" onclick="switchView('rules')">Rules</a>
     <a href="javascript:void(0)" onclick="switchView('forum')">Customer Care</a>
     
@@ -1843,6 +1844,31 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                 </div>
             </div>
 
+        </div>
+    </section>
+</div>
+
+<!-- =======================================================
+     BETA: EXPERIMENTAL PROJECTS
+======================================================== -->
+<div id="view-beta" style="display: none;">
+    <section id="beta">
+        <h2 class="section-title">Beta <span>Projects</span></h2>
+        <p class="section-sub">Experimental games and early experiences from K210209♤ Studios.</p>
+        <div class="games-grid">
+            <div class="game-card">
+                <div class="game-banner" style="background:linear-gradient(135deg,#4a0710,#a71929,#090909);">
+                    SONIKO
+                </div>
+                <div class="game-info">
+                    <h3>SONIKO</h3>
+                    <p>Relaxing and soothing experience</p>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                        <a href="beta/Soniko.html" class="download-btn" target="_blank" rel="noopener noreferrer">▶ Play</a>
+                        <button class="download-btn" type="button" onclick="alert('A calm and relaxing game')">About</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 </div>
@@ -2610,7 +2636,8 @@ function switchView(viewName, pushState = true) {
     document.getElementById("view-profile").style.display = "none"; 
     document.getElementById("view-rules").style.display = "none"; 
     document.getElementById("view-forum").style.display = "none"; 
-    document.getElementById("view-admin").style.display = "none"; 
+    document.getElementById("view-admin").style.display = "none";
+    document.getElementById("view-beta").style.display = "none"; 
     
     document.getElementById("view-" + viewName).style.display = "block";
     
