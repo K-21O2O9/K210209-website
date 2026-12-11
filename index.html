@@ -3198,8 +3198,13 @@ async function loadAdminPresence() {
 function renderAdminPresence() {
     const list = document.getElementById("adminOnlineList");
     if (!list || !GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id)) return;
-    const visitors = Array.isArray(window.adminPresenceState) ? window.adminPresenceState : [];
-    const members = visitors.filter(p => p.user_id), guests = visitors.filter(p => !p.user_id);
+    const sessions = Array.isArray(window.adminPresenceState) ? window.adminPresenceState : [];
+    // Count a signed-in account once even if it has multiple tabs/devices open.
+    const memberMap = new Map();
+    const guests = [];
+    sessions.forEach(p => { if (p.user_id) memberMap.set(String(p.user_id), p); else guests.push(p); });
+    const members = Array.from(memberMap.values());
+    const visitors = [...members, ...guests];
     const put = (id,n) => { const el = document.getElementById(id); if (el) el.textContent = n.toLocaleString(); };
     put("adminOnlineTotal",visitors.length); put("adminOnlineMembers",members.length); put("adminOnlineGuests",guests.length);
     if (!visitors.length) list.innerHTML = "<div style='color:#888;padding:12px;'>No visitors currently online.</div>";
