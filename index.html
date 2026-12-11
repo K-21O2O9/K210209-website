@@ -1360,6 +1360,33 @@ footer p{
   }
 </style>
 
+<style id="interaction-polish">
+/* Unified interaction polish: remove the browser's blue tap/selection flash. */
+html { -webkit-tap-highlight-color: transparent; }
+body, button, a, input, select, textarea, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+button, a, [role="button"], .btn, .download-btn, .shelf-btn, .app-library-tab, .menu-icon {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:active, a:active, [role="button"]:active, .btn:active, .download-btn:active,
+.shelf-btn:active, .app-library-tab:active {
+  -webkit-tap-highlight-color: transparent;
+  background-color: transparent;
+}
+button:focus:not(:focus-visible), a:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) {
+  outline: none;
+}
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid rgba(255,59,59,.85);
+  outline-offset: 3px;
+}
+::selection { background: rgba(255,45,45,.32); color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  button, a, [role="button"] { transition-timing-function: cubic-bezier(.2,.75,.25,1); }
+}
+</style>
 </head>
 
 <body>
