@@ -595,6 +595,7 @@
           <button id="btn-touch-mode" class="menu-btn">TOUCH CONTROLS: AUTO</button>
           <button id="btn-fullscreen-menu" class="menu-btn">DISPLAY: FULLSCREEN</button>
           <button id="btn-sound-menu" class="menu-btn">AUDIO: ON</button>
+          <button id="btn-back-beta" class="menu-btn">← BACK TO BETA</button>
         </div>
 
         <div class="controls-hint">
@@ -1382,6 +1383,10 @@
           jumpEl.addEventListener('mousedown', onJumpDown);
           jumpEl.addEventListener('mouseup', onJumpUp);
           jumpEl.addEventListener('mouseleave', onJumpUp);
+
+          document.getElementById('btn-back-beta').addEventListener('click', () => {
+            window.location.href = '../index.html#beta';
+          });
 
           document.getElementById('btn-play').addEventListener('click', () => {
             this.sound.init();
