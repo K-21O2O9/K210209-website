@@ -371,42 +371,43 @@ section{
     display: inline-block;
 }
 
-/* App Folders (clickable category folders for Apps section) */
-.app-folders-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 24px;
-    margin-bottom: 20px;
+/* Studio Apps — immersive category navigator */
+.app-library { max-width:1180px; margin:34px auto 0; }
+.app-library-head { display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:22px; flex-wrap:wrap; }
+.app-library-kicker { color:#ff5555; font-size:.78rem; letter-spacing:2.5px; font-weight:800; text-transform:uppercase; margin-bottom:8px; }
+.app-library-heading { font-size:clamp(1.55rem,3vw,2.25rem); font-weight:800; }
+.app-library-note { color:#888; font-size:.92rem; margin-top:7px; }
+.app-library-count { color:#aaa; font-size:.85rem; border:1px solid rgba(255,255,255,.1); background:#101010; padding:9px 13px; border-radius:999px; }
+.app-library-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:8px; border:1px solid rgba(255,255,255,.08); border-radius:20px; background:rgba(12,12,12,.88); box-shadow:0 18px 55px rgba(0,0,0,.28); }
+.app-library-tab { position:relative; display:flex; align-items:center; gap:13px; min-width:0; padding:17px 18px; text-align:left; border:1px solid transparent; border-radius:14px; color:#aaa; background:transparent; font:inherit; cursor:pointer; transition:background .25s,border-color .25s,color .25s,transform .25s; }
+.app-library-tab:hover { background:rgba(255,255,255,.045); color:white; transform:translateY(-1px); }
+.app-library-tab[aria-selected="true"] { color:white; border-color:rgba(255,65,65,.35); background:linear-gradient(120deg,rgba(120,0,0,.28),rgba(255,255,255,.035)); box-shadow:inset 0 0 24px rgba(255,0,0,.055); }
+.app-library-tab[aria-selected="true"]::after { content:""; position:absolute; left:18px; right:18px; bottom:-9px; height:2px; background:#ff3838; box-shadow:0 0 12px rgba(255,40,40,.7); }
+.app-library-tab-icon { width:42px; height:42px; display:grid; place-items:center; flex:0 0 42px; border-radius:12px; font-size:1.35rem; background:rgba(255,255,255,.055); }
+.app-library-tab[aria-selected="true"] .app-library-tab-icon { background:rgba(255,45,45,.14); }
+.app-library-tab-copy { min-width:0; }
+.app-library-tab-title { display:block; font-weight:800; color:inherit; font-size:1rem; }
+.app-library-tab-meta { display:block; color:#777; font-size:.78rem; margin-top:4px; }
+.app-library-stage { position:relative; margin-top:24px; min-height:230px; }
+.app-library-panel { display:none; }
+.app-library-panel.active { display:block; animation:appPanelEnter .38s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes appPanelEnter { from { opacity:0; transform:translateY(12px); filter:blur(3px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
+.app-library-panel > h3 { font-size:1.65rem; margin:8px 0 20px; color:white; }
+.app-library-panel .app-subcategory { margin-top:26px; }
+.app-library-panel .games-grid { gap:20px; }
+.app-library-panel .game-card { height:100%; }
+.app-library-panel .game-card:hover { transform:translateY(-4px); }
+.app-library-panel .empty-state { margin-top:5px; }
+@media(max-width:650px) {
+ .app-library { margin-top:22px; }
+ .app-library-nav { grid-template-columns:1fr; gap:6px; padding:6px; }
+ .app-library-tab { padding:12px 13px; }
+ .app-library-tab[aria-selected="true"]::after { left:13px; right:13px; bottom:-7px; }
+ .app-library-stage { margin-top:17px; }
+ .app-library-panel > h3 { font-size:1.4rem; }
 }
-.app-folder {
-    background: linear-gradient(180deg, #111, #0a0a0a);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 20px;
-    padding: 30px 20px;
-    text-align: center;
-    cursor: pointer;
-    transition: 0.3s;
-    user-select: none;
-}
-.app-folder:hover {
-    transform: translateY(-6px);
-    border-color: rgba(255,0,0,0.35);
-    box-shadow: 0 0 25px rgba(255,0,0,0.15);
-}
-.app-folder.active {
-    border-color: #ff2d2d;
-    background: linear-gradient(180deg, #1a0000, #0a0a0a);
-}
-.app-folder-icon {
-    font-size: 3rem;
-    margin-bottom: 14px;
-    transition: 0.3s;
-}
-.app-folder-label {
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: #f0f0f0;
+@media(prefers-reduced-motion:reduce) {
+ .app-library-tab,.app-library-panel.active { animation:none!important; transition:none!important; }
 }
 
 /* =========================================
@@ -1554,24 +1555,31 @@ footer p{
         <!-- Logged in state for Apps -->
         <div id="appsLoggedIn" style="display: none;">
 
-            <!-- APP FOLDERS -->
-            <div class="app-folders-grid">
-                <div class="app-folder" id="folder-btn-educational" onclick="toggleAppFolder('educational')">
-                    <div class="app-folder-icon">📁</div>
-                    <div class="app-folder-label">Educational</div>
+            <!-- APP LIBRARY NAVIGATION -->
+            <div class="app-library">
+                <div class="app-library-head">
+                    <div>
+                        <div class="app-library-kicker">THE COLLECTION</div>
+                        <div class="app-library-heading">Explore the studio library</div>
+                        <p class="app-library-note">Choose a collection to discover its applications.</p>
+                    </div>
+                    <span class="app-library-count">3 collections</span>
                 </div>
-                <div class="app-folder" id="folder-btn-entertainment" onclick="toggleAppFolder('entertainment')">
-                    <div class="app-folder-icon">📁</div>
-                    <div class="app-folder-label">Entertainment</div>
+                <div class="app-library-nav" role="tablist" aria-label="Application collections">
+                    <button class="app-library-tab" id="folder-btn-educational" type="button" role="tab" aria-selected="true" aria-controls="folder-content-educational" onclick="toggleAppFolder('educational')">
+                        <span class="app-library-tab-icon" aria-hidden="true">✦</span><span class="app-library-tab-copy"><span class="app-library-tab-title">Educational</span><span class="app-library-tab-meta">Learning & simulations</span></span>
+                    </button>
+                    <button class="app-library-tab" id="folder-btn-entertainment" type="button" role="tab" aria-selected="false" aria-controls="folder-content-entertainment" onclick="toggleAppFolder('entertainment')">
+                        <span class="app-library-tab-icon" aria-hidden="true">◈</span><span class="app-library-tab-copy"><span class="app-library-tab-title">Entertainment</span><span class="app-library-tab-meta">Audio & experiences</span></span>
+                    </button>
+                    <button class="app-library-tab" id="folder-btn-utility" type="button" role="tab" aria-selected="false" aria-controls="folder-content-utility" onclick="toggleAppFolder('utility')">
+                        <span class="app-library-tab-icon" aria-hidden="true">⌘</span><span class="app-library-tab-copy"><span class="app-library-tab-title">Utility</span><span class="app-library-tab-meta">Tools for everyday work</span></span>
+                    </button>
                 </div>
-                <div class="app-folder" id="folder-btn-utility" onclick="toggleAppFolder('utility')">
-                    <div class="app-folder-icon">📁</div>
-                    <div class="app-folder-label">Utility</div>
-                </div>
-            </div>
+                <div class="app-library-stage">
 
             <!-- EDUCATIONAL CATEGORY -->
-            <div class="app-category app-folder-content" id="folder-content-educational" style="display:none;">
+            <div class="app-category app-library-panel app-folder-content active" id="folder-content-educational" role="tabpanel" aria-labelledby="folder-btn-educational">
                 <h3>Educational</h3>
                 
                 <div class="app-subcategory">
@@ -1740,7 +1748,7 @@ footer p{
             </div>
 
             <!-- ENTERTAINMENT CATEGORY -->
-            <div class="app-category app-folder-content" id="folder-content-entertainment" style="display:none;">
+            <div class="app-category app-library-panel app-folder-content" id="folder-content-entertainment" role="tabpanel" aria-labelledby="folder-btn-entertainment">
                 <h3>Entertainment</h3>
                 <div class="games-grid">
                     <div class="game-card">
@@ -1759,7 +1767,7 @@ footer p{
             </div>
 
             <!-- UTILITY CATEGORY -->
-            <div class="app-category app-folder-content" id="folder-content-utility" style="display:none;">
+            <div class="app-category app-library-panel app-folder-content" id="folder-content-utility" role="tabpanel" aria-labelledby="folder-btn-utility">
                 <h3>Utility</h3>
                 <div class="games-grid">
                     <div class="game-card">
@@ -1775,6 +1783,7 @@ footer p{
                             </div>
                         </div>
                     </div>
+                </div>
                 </div>
             </div>
 
@@ -2875,31 +2884,22 @@ async function updateAuthUI(user) {
     }
 }
 
-// Toggle the Apps category folders (Educational / Entertainment / Utility)
+// Switch application collections without the old open/close folder jump.
 function toggleAppFolder(folderName) {
-    const content = document.getElementById("folder-content-" + folderName);
-    const btn = document.getElementById("folder-btn-" + folderName);
-    if (!content || !btn) return;
-
-    const isOpen = content.style.display === "block";
-
-    // Close all folder contents and reset all folder buttons
-    document.querySelectorAll(".app-folder-content").forEach(el => {
-        el.style.display = "none";
+    const allowed = ["educational", "entertainment", "utility"];
+    if (!allowed.includes(folderName)) return;
+    document.querySelectorAll(".app-library-panel").forEach(panel => {
+        const selected = panel.id === "folder-content-" + folderName;
+        panel.classList.toggle("active", selected);
+        panel.hidden = !selected;
+        panel.setAttribute("aria-hidden", selected ? "false" : "true");
     });
-    document.querySelectorAll(".app-folder").forEach(el => {
-        el.classList.remove("active");
-        const icon = el.querySelector(".app-folder-icon");
-        if (icon) icon.textContent = "📁";
+    document.querySelectorAll(".app-library-tab").forEach(tab => {
+        const selected = tab.id === "folder-btn-" + folderName;
+        tab.classList.toggle("active", selected);
+        tab.setAttribute("aria-selected", selected ? "true" : "false");
+        tab.tabIndex = selected ? 0 : -1;
     });
-
-    // If it wasn't already open, open it now
-    if (!isOpen) {
-        content.style.display = "block";
-        btn.classList.add("active");
-        const icon = btn.querySelector(".app-folder-icon");
-        if (icon) icon.textContent = "📂";
-    }
 }
 
 // 1.2 TERMS & CONDITIONS LOGIC
