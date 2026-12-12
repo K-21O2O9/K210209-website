@@ -377,6 +377,84 @@
       box-shadow: 0 0 22px rgba(22, 139, 255, 0.85);
     }
 
+    /* CONTROL LAYOUT EDITOR */
+    #touch-controls {
+      inset: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      align-items: initial;
+      justify-content: initial;
+    }
+    .touch-dpad, .touch-action { display: contents; }
+    .touch-btn {
+      position: absolute;
+      left: 16px;
+      top: auto;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      cursor: grab;
+      touch-action: none;
+    }
+    #touch-right { left: 98px; }
+    #touch-jump { left: auto; right: 16px; }
+    .touch-btn .resize-grip {
+      display: none;
+      position: absolute;
+      right: -7px;
+      bottom: -7px;
+      width: 22px;
+      height: 22px;
+      border: 2px solid #fff;
+      border-radius: 6px;
+      background: var(--crimson);
+      box-shadow: 0 0 10px rgba(22,139,255,.8);
+      z-index: 2;
+      cursor: nwse-resize;
+      touch-action: none;
+    }
+    body.layout-editing #touch-controls { z-index: 32; }
+    body.layout-editing .touch-btn {
+      outline: 2px dashed rgba(255,255,255,.8);
+      outline-offset: 4px;
+      box-shadow: 0 0 22px rgba(22,139,255,.55);
+      cursor: grab;
+    }
+    body.layout-editing .touch-btn .resize-grip { display: block; }
+    #layout-editor {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(4,8,16,.78), rgba(4,8,16,.18) 35%, rgba(4,8,16,.4));
+    }
+    #layout-editor.hidden { display: none; }
+    .layout-toolbar {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 560px);
+      padding: 12px;
+      border: 1px solid var(--crimson);
+      border-radius: 12px;
+      background: rgba(5,10,20,.96);
+      box-shadow: 0 0 28px rgba(22,139,255,.28);
+      color: var(--white);
+      text-align: center;
+      pointer-events: auto;
+      font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+    }
+    .layout-toolbar strong { color: var(--crimson); letter-spacing: .12em; }
+    .layout-toolbar p { font-size: 11px; line-height: 1.5; margin: 6px 0 10px; color: var(--rose); }
+    .layout-actions { display: flex; gap: 8px; }
+    .layout-actions .menu-btn { flex: 1; padding: 10px 7px; font-size: 11px; }
+    #layout-save { background: linear-gradient(135deg,var(--blood),var(--crimson)); color:#fff; }
+    @media (max-width: 480px) {
+      .layout-actions { flex-wrap: wrap; }
+      .layout-actions .menu-btn { min-width: 42%; }
+      .layout-toolbar { padding: 10px; }
+    }
+
     /* MODAL OVERLAYS */
     .modal-backdrop {
       position: absolute;
@@ -616,6 +694,7 @@
           <button id="btn-continue" class="menu-btn" disabled>↻ CONTINUE</button>
           <button id="btn-mode" class="menu-btn">CHECKPOINTS: ON</button>
           <button id="btn-touch-mode" class="menu-btn">TOUCH CONTROLS: AUTO</button>
+          <button id="btn-control-layout" class="menu-btn">⚙ EDIT CONTROL LAYOUT</button>
           <button id="btn-fullscreen-menu" class="menu-btn">DISPLAY: FULLSCREEN</button>
           <button id="btn-sound-menu" class="menu-btn">AUDIO: ON</button>
           <button id="btn-back-beta" class="menu-btn">← BACK TO BETA</button>
@@ -628,6 +707,19 @@
         </div>
         <div id="session-best" class="session-best"></div>
         <div class="studio-credit">Made by K210209♤ Studios</div>
+      </div>
+    </div>
+
+    <!-- CONTROL LAYOUT EDITOR -->
+    <div id="layout-editor" class="hidden" aria-label="Control layout editor">
+      <div class="layout-toolbar">
+        <strong>CONTROL LAYOUT</strong>
+        <p>Drag a control to move it. Drag its blue corner handle to resize it. Changes apply immediately; save to keep them on this device.</p>
+        <div class="layout-actions">
+          <button id="layout-reset" class="menu-btn">RESET</button>
+          <button id="layout-cancel" class="menu-btn">CANCEL</button>
+          <button id="layout-save" class="menu-btn primary">SAVE LAYOUT</button>
+        </div>
       </div>
     </div>
 
@@ -1184,6 +1276,10 @@
           this.checkpointMode = true;
           this.touchMode = 'AUTO';
           this.hasActiveRun = false;
+          this.layoutEditing = false;
+          this.layoutPointer = null;
+          this.controlLayout = this.loadControlLayout();
+          this.layoutBeforeEdit = null;
 
           this.deaths = 0;
           this.runTime = 0;
@@ -1210,6 +1306,7 @@
           this.globalTime = 0;
 
           this.bindEvents();
+          this.applyControlLayout();
           this.handleResize();
           this.updateHUD();
         }
@@ -1363,21 +1460,22 @@
           };
 
           [leftEl, rightEl].forEach((el) => {
-            el.addEventListener('touchstart', (e) => { e.preventDefault(); this.sound.init(); syncDirTouches(e); }, { passive: false });
-            el.addEventListener('touchmove', (e) => { e.preventDefault(); syncDirTouches(e); }, { passive: false });
-            el.addEventListener('touchend', (e) => { e.preventDefault(); syncDirTouches(e); }, { passive: false });
-            el.addEventListener('touchcancel', (e) => { e.preventDefault(); syncDirTouches(e); }, { passive: false });
+            el.addEventListener('touchstart', (e) => { if (this.layoutEditing) { e.preventDefault(); return; } e.preventDefault(); this.sound.init(); syncDirTouches(e); }, { passive: false });
+            el.addEventListener('touchmove', (e) => { if (this.layoutEditing) { e.preventDefault(); return; } e.preventDefault(); syncDirTouches(e); }, { passive: false });
+            el.addEventListener('touchend', (e) => { if (this.layoutEditing) { e.preventDefault(); return; } e.preventDefault(); syncDirTouches(e); }, { passive: false });
+            el.addEventListener('touchcancel', (e) => { if (this.layoutEditing) { e.preventDefault(); return; } e.preventDefault(); syncDirTouches(e); }, { passive: false });
           });
 
           const bindMouseBtn = (el, downFn, upFn) => {
-            el.addEventListener('mousedown', (e) => { e.preventDefault(); this.sound.init(); el.classList.add('pressed'); downFn(); });
-            el.addEventListener('mouseup', (e) => { e.preventDefault(); el.classList.remove('pressed'); upFn(); });
-            el.addEventListener('mouseleave', () => { el.classList.remove('pressed'); upFn(); });
+            el.addEventListener('mousedown', (e) => { if (this.layoutEditing) { e.preventDefault(); return; } e.preventDefault(); this.sound.init(); el.classList.add('pressed'); downFn(); });
+            el.addEventListener('mouseup', (e) => { if (this.layoutEditing) return; e.preventDefault(); el.classList.remove('pressed'); upFn(); });
+            el.addEventListener('mouseleave', () => { if (this.layoutEditing) return; el.classList.remove('pressed'); upFn(); });
           };
           bindMouseBtn(leftEl, () => { this.keys.left = true; }, () => { this.keys.left = false; });
           bindMouseBtn(rightEl, () => { this.keys.right = true; }, () => { this.keys.right = false; });
 
           const onJumpDown = (e) => {
+            if (this.layoutEditing) { e.preventDefault(); return; }
             e.preventDefault();
             this.sound.init();
             jumpEl.classList.add('pressed');
@@ -1392,6 +1490,7 @@
           };
 
           const onJumpUp = (e) => {
+            if (this.layoutEditing) { e.preventDefault(); return; }
             e.preventDefault();
             jumpEl.classList.remove('pressed');
             this.keys.jump = false;
@@ -1439,6 +1538,11 @@
             e.currentTarget.textContent = `TOUCH CONTROLS: ${this.touchMode}`;
             this.updateTouchVisibility();
           });
+          document.getElementById('btn-control-layout').addEventListener('click', () => this.openControlLayoutEditor());
+          document.getElementById('layout-save').addEventListener('click', () => this.finishControlLayoutEditor(true));
+          document.getElementById('layout-cancel').addEventListener('click', () => this.finishControlLayoutEditor(false));
+          document.getElementById('layout-reset').addEventListener('click', () => this.resetControlLayout());
+          this.bindControlLayoutEditor();
 
           document.getElementById('btn-fullscreen-menu').addEventListener('click', () => this.toggleFullscreen());
           document.getElementById('btn-fullscreen-hud').addEventListener('click', () => this.toggleFullscreen());
@@ -1506,10 +1610,163 @@
           }
         }
 
+        defaultControlLayout() {
+          return {
+            left: { x: 0.02, y: 0.80, size: 68 },
+            right: { x: 0.12, y: 0.80, size: 68 },
+            jump: { x: 0.88, y: 0.77, size: 82 }
+          };
+        }
+
+        loadControlLayout() {
+          const fallback = this.defaultControlLayout();
+          try {
+            const saved = JSON.parse(localStorage.getItem('soniko-control-layout-v1') || 'null');
+            if (!saved || !['left','right','jump'].every(k => saved[k] &&
+                Number.isFinite(saved[k].x) && Number.isFinite(saved[k].y) &&
+                Number.isFinite(saved[k].size))) return fallback;
+            for (const key of ['left','right','jump']) {
+              saved[key].x = Math.max(0, Math.min(1, saved[key].x));
+              saved[key].y = Math.max(0, Math.min(1, saved[key].y));
+              saved[key].size = Math.max(48, Math.min(140, saved[key].size));
+            }
+            return saved;
+          } catch (_) { return fallback; }
+        }
+
+        applyControlLayout() {
+          const width = window.innerWidth, height = window.innerHeight;
+          const specs = [
+            ['left', 'touch-left'], ['right', 'touch-right'], ['jump', 'touch-jump']
+          ];
+          for (const [key, id] of specs) {
+            const el = document.getElementById(id), item = this.controlLayout[key];
+            const size = item.size;
+            const x = Math.max(0, Math.min(width - size, item.x * Math.max(1, width - size)));
+            const y = Math.max(0, Math.min(height - size, item.y * Math.max(1, height - size)));
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.style.right = 'auto';
+            el.style.bottom = 'auto';
+            el.style.width = `${size}px`;
+            el.style.height = `${size}px`;
+            if (key === 'jump') el.style.borderRadius = '50%';
+          }
+        }
+
+        captureControlLayout() {
+          const width = window.innerWidth, height = window.innerHeight;
+          const result = {};
+          for (const [key, id] of [['left','touch-left'],['right','touch-right'],['jump','touch-jump']]) {
+            const el = document.getElementById(id), rect = el.getBoundingClientRect();
+            const size = Math.max(48, Math.min(140, Math.round(Math.max(rect.width, rect.height))));
+            result[key] = {
+              x: Math.max(0, Math.min(1, rect.left / Math.max(1, width - size))),
+              y: Math.max(0, Math.min(1, rect.top / Math.max(1, height - size))),
+              size
+            };
+          }
+          return result;
+        }
+
+        bindControlLayoutEditor() {
+          const controls = [
+            ['left', document.getElementById('touch-left')],
+            ['right', document.getElementById('touch-right')],
+            ['jump', document.getElementById('touch-jump')]
+          ];
+          controls.forEach(([key, el]) => {
+            const grip = document.createElement('span');
+            grip.className = 'resize-grip';
+            grip.setAttribute('aria-label', 'Resize control');
+            grip.setAttribute('role', 'button');
+            grip.innerHTML = '↘';
+            el.appendChild(grip);
+            el.addEventListener('pointerdown', (e) => {
+              if (!this.layoutEditing) return;
+              e.preventDefault();
+              e.stopPropagation();
+              const resizing = e.target === grip || e.target.closest('.resize-grip');
+              const rect = el.getBoundingClientRect();
+              this.layoutPointer = {
+                key, pointerId: e.pointerId, resizing,
+                startX: e.clientX, startY: e.clientY,
+                x: rect.left, y: rect.top,
+                size: Math.max(rect.width, rect.height)
+              };
+              el.setPointerCapture(e.pointerId);
+            });
+            el.addEventListener('pointermove', (e) => {
+              const drag = this.layoutPointer;
+              if (!this.layoutEditing || !drag || drag.key !== key || drag.pointerId !== e.pointerId) return;
+              e.preventDefault();
+              const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+              if (drag.resizing) {
+                const size = Math.max(48, Math.min(140, drag.size + Math.max(dx, dy)));
+                el.style.width = `${size}px`;
+                el.style.height = `${size}px`;
+              } else {
+                const size = drag.size;
+                el.style.left = `${Math.max(0, Math.min(window.innerWidth - size, drag.x + dx))}px`;
+                el.style.top = `${Math.max(0, Math.min(window.innerHeight - size, drag.y + dy))}px`;
+              }
+            });
+            const stop = (e) => {
+              if (this.layoutPointer && this.layoutPointer.key === key &&
+                  (e.pointerId === undefined || this.layoutPointer.pointerId === e.pointerId)) {
+                this.layoutPointer = null;
+                this.controlLayout = this.captureControlLayout();
+              }
+            };
+            el.addEventListener('pointerup', stop);
+            el.addEventListener('pointercancel', stop);
+          });
+          window.addEventListener('resize', () => {
+            this.applyControlLayout();
+            this.updateTouchVisibility();
+          });
+        }
+
+        openControlLayoutEditor() {
+          this.layoutBeforeEdit = JSON.parse(JSON.stringify(this.controlLayout));
+          this.layoutEditing = true;
+          document.body.classList.add('layout-editing');
+          document.getElementById('layout-editor').classList.remove('hidden');
+          document.getElementById('menu-overlay').classList.add('hidden');
+          document.getElementById('touch-controls').classList.add('active');
+          this.applyControlLayout();
+        }
+
+        finishControlLayoutEditor(save) {
+          if (save) {
+            this.controlLayout = this.captureControlLayout();
+            try {
+              localStorage.setItem('soniko-control-layout-v1', JSON.stringify(this.controlLayout));
+            } catch (_) {
+              alert('Could not save the layout on this device. Check browser storage settings.');
+              return;
+            }
+          } else if (this.layoutBeforeEdit) {
+            this.controlLayout = this.layoutBeforeEdit;
+            this.applyControlLayout();
+          }
+          this.layoutEditing = false;
+          this.layoutPointer = null;
+          document.body.classList.remove('layout-editing');
+          document.getElementById('layout-editor').classList.add('hidden');
+          document.getElementById('menu-overlay').classList.remove('hidden');
+          this.updateTouchVisibility();
+        }
+
+        resetControlLayout() {
+          this.controlLayout = this.defaultControlLayout();
+          this.applyControlLayout();
+        }
+
         updateTouchVisibility() {
           const el = document.getElementById('touch-controls');
           const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 900;
-          const visible = this.touchMode === 'ON' || (this.touchMode === 'AUTO' && isTouch);
+          const visible = this.layoutEditing || this.touchMode === 'ON' || (this.touchMode === 'AUTO' && isTouch);
           el.classList.toggle('active', visible);
         }
 
@@ -1519,6 +1776,7 @@
           const h = vp ? vp.height : window.innerHeight;
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+          this.applyControlLayout();
           this.canvas.width = Math.max(1, Math.floor(w * dpr));
           this.canvas.height = Math.max(1, Math.floor(h * dpr));
 
