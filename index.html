@@ -2054,7 +2054,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;">
 <div style="background:#090909;border:1px solid rgba(245,158,11,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Total registered accounts</div><div id="adminUserCountValue" style="color:#f59e0b;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
 <div style="background:#090909;border:1px solid rgba(74,222,128,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Active sessions · all projects</div><div id="adminOnlineTotal" style="color:#4ade80;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
-<div style="background:#090909;border:1px solid rgba(96,165,250,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Signed-in members · website</div><div id="adminOnlineMembers" style="color:#60a5fa;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
+<div style="background:#090909;border:1px solid rgba(96,165,250,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Signed-in users now · all connected accounts</div><div id="adminOnlineMembers" style="color:#60a5fa;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
 <div style="background:#090909;border:1px solid rgba(192,132,252,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Other / guest sessions</div><div id="adminOnlineGuests" style="color:#c084fc;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div></div>
 <h4 style="color:#eee;margin:22px 0 10px;">Live activity by repository</h4><p style="color:#777;font-size:.82rem;margin-bottom:12px;">Counts are active browser sessions reporting from each project. A session expires automatically after 90 seconds without a heartbeat.</p><div id="adminOnlineByApp" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;"><div style="color:#888;padding:12px;">Waiting for project activity…</div></div>
 <h4 style="color:#eee;margin:20px 0 10px;">Currently online visitors</h4><p style="color:#777;font-size:.82rem;margin-bottom:12px;">Signed-in members show their account email. Guests are anonymous visitors and have no account email.</p>
@@ -3200,11 +3200,14 @@ function renderAdminPresence() {
     const list = document.getElementById("adminOnlineList");
     if (!list || !GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id)) return;
     const sessions = Array.isArray(window.adminPresenceState) ? window.adminPresenceState : [];
-    // One website account is counted once, even if it has several tabs or devices.
+    // Deduplicate authenticated identities across tabs and connected apps.
     const memberMap = new Map();
     const guests = [];
     sessions.forEach(p => {
-        if (p.user_id) memberMap.set(String(p.user_id), p);
+        const identity = p.user_id ? "website:" + String(p.user_id)
+            : p.external_user_id ? String(p.auth_source || "external") + ":" + String(p.external_user_id)
+            : null;
+        if (identity) memberMap.set(identity, p);
         else guests.push(p);
     });
     const members = Array.from(memberMap.values());
@@ -3255,10 +3258,13 @@ function renderAdminPresence() {
     else list.innerHTML = visitors.map(p => {
         const app = String(p.app_id || "website");
         const appLabel = escapeHTML(appNames[app] || app.replace(/[-_]/g," "));
-        if (!p.user_id) return '<div style="background:#101010;border:1px solid rgba(192,132,252,.25);border-radius:11px;padding:13px;"><div style="color:#c084fc;font-size:.72rem;font-weight:800;">ACTIVE SESSION · '+appLabel.toUpperCase()+'</div><div style="color:#ddd;margin-top:5px;">Guest / external project session</div><div style="color:#777;font-size:.72rem;margin-top:5px;">No verified website account attached</div></div>';
+        if (p.external_user_id && !p.user_id) {
+            return '<div style="background:#101010;border:1px solid rgba(96,165,250,.25);border-radius:11px;padding:13px;"><div style="color:#60a5fa;font-size:.72rem;font-weight:800;">SIGNED-IN STUDIO ACCOUNT · '+appLabel.toUpperCase()+'</div><div style="color:#ddd;margin-top:5px;">Authenticated Docu Blend / K2-X account</div><div style="color:#777;font-size:.72rem;margin-top:5px;">Account identity verified by the Studio Auth service</div></div>';
+        }
+        if (!p.user_id) return '<div style="background:#101010;border:1px solid rgba(192,132,252,.25);border-radius:11px;padding:13px;"><div style="color:#c084fc;font-size:.72rem;font-weight:800;">ACTIVE SESSION · '+appLabel.toUpperCase()+'</div><div style="color:#ddd;margin-top:5px;">Guest visitor</div><div style="color:#777;font-size:.72rem;margin-top:5px;">Anonymous session</div></div>';
         const email = p.email ? escapeHTML(String(p.email)) : "Member account";
         const name = p.name ? escapeHTML(String(p.name)) : "Registered member";
-        return '<div style="background:#101010;border:1px solid rgba(96,165,250,.25);border-radius:11px;padding:13px;"><div style="color:#60a5fa;font-size:.72rem;font-weight:800;">SIGNED-IN MEMBER · '+appLabel.toUpperCase()+'</div><div style="color:#fff;margin-top:5px;overflow-wrap:anywhere;">'+name+'</div><div style="color:#bbb;font-size:.83rem;margin-top:4px;overflow-wrap:anywhere;">✉ '+email+'</div></div>';
+        return '<div style="background:#101010;border:1px solid rgba(96,165,250,.25);border-radius:11px;padding:13px;"><div style="color:#60a5fa;font-size:.72rem;font-weight:800;">SIGNED-IN WEBSITE MEMBER · '+appLabel.toUpperCase()+'</div><div style="color:#fff;margin-top:5px;overflow-wrap:anywhere;">'+name+'</div><div style="color:#bbb;font-size:.83rem;margin-top:4px;overflow-wrap:anywhere;">✉ '+email+'</div></div>';
     }).join("");
     const status = document.getElementById("adminLiveStatus");
     if (status) { status.textContent = "● Live · All connected projects"; status.style.color = "#4ade80"; }
