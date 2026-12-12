@@ -553,6 +553,15 @@
       cursor: not-allowed;
     }
 
+    .level-select-panel { width:min(94vw,560px); }
+    .level-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:18px 0; }
+    .level-card { min-height:170px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px 10px; border:1px solid var(--blood); border-radius:10px; background:linear-gradient(155deg,rgba(11,28,53,.95),rgba(9,9,9,.96)); color:var(--white); cursor:pointer; font-family:ui-monospace,monospace; touch-action:manipulation; transition:transform .15s,border-color .15s,box-shadow .15s; }
+    .level-card:hover,.level-card:focus-visible { transform:translateY(-3px); border-color:var(--crimson); box-shadow:0 0 22px rgba(22,139,255,.42); }
+    .level-number { font-size:38px; font-weight:900; color:var(--crimson); text-shadow:0 0 16px rgba(22,139,255,.7); }
+    .level-name { font-size:clamp(11px,2.4vw,15px); font-weight:900; letter-spacing:.08em; }
+    .level-meta { font-size:9px; letter-spacing:.13em; color:var(--rose); opacity:.72; }
+    @media(max-width:420px) { .level-grid { gap:8px; } .level-card { min-height:145px; padding:12px 6px; } }
+
     .controls-hint {
       font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
       font-size: 11px;
@@ -690,7 +699,7 @@
         <div class="subtitle">THE NEON GAUNTLET</div>
 
         <div class="menu-stack">
-          <button id="btn-play" class="menu-btn primary">▶ PLAY</button>
+          <button id="btn-play" class="menu-btn primary">▶ SELECT LEVEL</button>
           <button id="btn-continue" class="menu-btn" disabled>↻ CONTINUE</button>
           <button id="btn-mode" class="menu-btn">CHECKPOINTS: ON</button>
           <button id="btn-touch-mode" class="menu-btn">TOUCH CONTROLS: AUTO</button>
@@ -707,6 +716,27 @@
         </div>
         <div id="session-best" class="session-best"></div>
         <div class="studio-credit">Made by K210209♤ Studios</div>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECT -->
+    <div id="level-select-overlay" class="modal-backdrop hidden">
+      <div class="panel level-select-panel">
+        <div class="game-title" style="font-size:30px">SELECT LEVEL</div>
+        <div class="subtitle">CHOOSE YOUR ROUTE</div>
+        <div class="level-grid">
+          <button class="level-card" data-level="0">
+            <span class="level-number">01</span>
+            <span class="level-name">SYSTEM FAILURE</span>
+            <span class="level-meta">ENTER THE GAUNTLET</span>
+          </button>
+          <button class="level-card" data-level="1">
+            <span class="level-number">02</span>
+            <span class="level-name">VERTIGO PROTOCOL</span>
+            <span class="level-meta">THE FLOOR IS LYING</span>
+          </button>
+        </div>
+        <button id="btn-level-select-back" class="menu-btn">← BACK</button>
       </div>
     </div>
 
@@ -1096,7 +1126,95 @@
       /* =======================================================================
          LEVEL DATA
          ======================================================================= */
-      function buildLevelData() {
+      function buildLevelData(levelId = 0) {
+        if (levelId === 1) {
+          const platforms = [], spikes = [], lasers = [], crushers = [], portals = [], gravZones = [], checkpoints = [];
+          const add = (x,y,w,h,kind='solid',extra={}) => platforms.push({x,y,w,h,kind,origX:x,origY:y,state:'idle',timer:0,vx:0,vy:0,...extra});
+          const spike = (x,y,count,dir='up',kind='static',extra={}) => spikes.push({x,y,w:count*18,h:16,count,dir,kind,active:kind==='static',warning:false,timer:0,...extra});
+
+          // A new route with stacked floors, deceptive gaps, vertical lifts and linked portals.
+          add(0,420,300,140);
+          spike(245,404,2,'up','ambush',{triggerDist:58,warnTime:.22});
+          add(365,380,92,22,'moving',{moveX:0,moveY:-115,speed:1.35,phase:0});
+          add(540,265,170,24);
+          spike(650,249,2);
+          add(790,350,110,24,'fake',{collapseDelay:.08});
+          add(930,390,210,170);
+          add(1160,320,86,22,'moving',{moveX:0,moveY:-105,speed:1.7,phase:1.2});
+          add(1335,215,150,24);
+          spike(1400,199,3);
+          add(1570,350,250,210);
+          lasers.push({x:1660,y:175,w:12,h:175,period:1.8,phase:.2,onRatio:.46,on:false,warn:false});
+          checkpoints.push({x:1770,y:294,w:24,h:56,zoneId:0,activated:false,fake:false});
+
+          add(1900,390,150,170);
+          add(2090,350,95,22,'moving',{moveX:115,moveY:-35,speed:1.55,phase:.4});
+          add(2300,305,140,24);
+          spike(2390,289,2,'up','ambush',{triggerDist:65,warnTime:.2});
+          add(2500,390,210,170);
+          crushers.push({x:2570,y:125,w:48,h:48,baseY:125,dropY:330,period:1.75,phase:.1});
+          add(2740,355,75,22,'disappear',{vanishDelay:.24,respawnTime:1.7});
+          add(2885,320,90,22,'moving',{moveX:0,moveY:-95,speed:1.9,phase:2});
+          add(3050,225,175,24);
+          spike(3140,209,2);
+          add(3310,390,230,170);
+          lasers.push({x:3380,y:190,w:12,h:200,period:1.55,phase:.75,onRatio:.5,on:false,warn:false});
+          checkpoints.push({x:3500,y:334,w:24,h:56,zoneId:1,activated:false,fake:false});
+
+          add(3750,390,130,170);
+          add(3930,345,72,22,'fake',{collapseDelay:.06});
+          add(4060,305,82,22,'moving',{moveX:0,moveY:-80,speed:2.1,phase:.5});
+          add(4215,225,130,24);
+          spike(4290,209,2,'down');
+          add(4430,390,180,170);
+          spike(4510,374,3,'up','ambush',{triggerDist:62,warnTime:.2});
+          add(4660,345,78,22,'moving',{moveX:105,moveY:0,speed:1.6,phase:1.4});
+          add(4840,305,105,22);
+          add(5000,390,190,170);
+          portals.push({x:5100,y:326,w:28,h:64,targetX:5450,targetY:300,color:PALETTE.portalCyan});
+          add(5300,390,120,170);
+          add(5460,320,95,22,'disappear',{vanishDelay:.2,respawnTime:1.6});
+          add(5620,270,110,22,'moving',{moveX:0,moveY:-95,speed:2.25,phase:.7});
+          add(5800,175,180,24);
+          spike(5910,159,3,'down','ambush',{triggerDist:70,warnTime:.22});
+          add(6030,390,210,170);
+          checkpoints.push({x:6190,y:334,w:24,h:56,zoneId:2,activated:false,fake:false});
+
+          // Portal loop deliberately returns the player to a narrow upper route.
+          add(6380,390,180,170);
+          portals.push({x:6460,y:326,w:28,h:64,targetX:6750,targetY:250,color:PALETTE.portalCyan});
+          add(6710,280,120,22,'moving',{moveX:0,moveY:-75,speed:1.85,phase:2.2});
+          add(6900,205,145,24);
+          spike(6990,189,3,'down');
+          gravZones.push({x:6860,y:205,w:175,h:175,dir:-1});
+          add(7130,390,180,170);
+          add(7330,340,82,22,'trollShift',{shiftX:-45,shiftY:-60,triggerDist:120});
+          add(7490,280,82,22,'disappear',{vanishDelay:.2,respawnTime:1.6});
+          add(7650,390,240,170);
+          lasers.push({x:7770,y:165,w:12,h:225,period:1.65,phase:.2,onRatio:.48,on:false,warn:false});
+          checkpoints.push({x:7860,y:334,w:24,h:56,zoneId:3,activated:false,fake:false});
+
+          add(8100,390,160,170);
+          add(8310,345,80,22,'moving',{moveX:0,moveY:-100,speed:2.0,phase:.3});
+          add(8480,245,115,22);
+          spike(8550,229,2,'up','ambush',{triggerDist:60,warnTime:.2});
+          add(8670,390,180,170);
+          crushers.push({x:8740,y:130,w:48,h:48,baseY:130,dropY:330,period:1.5,phase:.6});
+          add(8870,345,75,22,'fake',{collapseDelay:.07});
+          add(9000,305,90,22,'moving',{moveX:0,moveY:-85,speed:2.2,phase:1.1});
+          add(9170,220,130,24);
+          spike(9250,204,2,'down');
+          add(9360,390,185,170);
+          portals.push({x:9420,y:326,w:28,h:64,targetX:9750,targetY:300,color:PALETTE.portalCyan});
+          add(9720,345,95,22,'disappear',{vanishDelay:.22,respawnTime:1.7});
+          add(9880,390,520,170);
+          add(10040,130,60,48,'fallingBlock',{triggerDist:48,dropLimit:320});
+          spike(10170,374,3,'up','ambush',{triggerDist:70,warnTime:.22});
+          const fakeExit={x:9515,y:304,w:46,h:76,triggered:false};
+          const fakeExitTwo={x:10140,y:304,w:46,h:76,triggered:false};
+          const trueExit={x:10380,y:300,w:54,h:80};
+          return {platforms,spikes,lasers,crushers,portals,gravZones,checkpoints,fakeExit,fakeExitTwo,trueExit};
+        }
         const platforms = [];
         const spikes = [];
         const lasers = [];
@@ -1273,6 +1391,7 @@
           this.particles = new ParticleSystem(280);
 
           this.state = 'MENU';
+          this.levelId = 0;
           this.checkpointMode = true;
           this.touchMode = 'AUTO';
           this.hasActiveRun = false;
@@ -1299,7 +1418,7 @@
           this.cam = { x: 0, y: 0, shakeMag: 0, glitchTimer: 0 };
           this.keys = { left: false, right: false, jump: false };
 
-          this.level = buildLevelData();
+          this.level = buildLevelData(this.levelId);
           this.player = this.createPlayer();
 
           this.accumulator = 0;
@@ -1513,9 +1632,17 @@
 
           document.getElementById('btn-play').addEventListener('click', () => {
             this.sound.init();
-            this.enterFullscreenLandscape();
-            this.startNewRun();
+            this.setModal('levels');
           });
+          document.querySelectorAll('.level-card').forEach((card) => {
+            card.addEventListener('click', () => {
+              this.levelId = Number(card.dataset.level) || 0;
+              this.sound.init();
+              this.enterFullscreenLandscape();
+              this.startNewRun(this.levelId);
+            });
+          });
+          document.getElementById('btn-level-select-back').addEventListener('click', () => this.setModal('menu'));
 
           document.getElementById('btn-continue').addEventListener('click', () => {
             this.sound.init();
@@ -1564,7 +1691,7 @@
           document.getElementById('btn-resume').addEventListener('click', () => this.togglePause());
           document.getElementById('btn-restart-pause').addEventListener('click', () => {
             this.setModal('none');
-            this.startNewRun();
+            this.startNewRun(this.levelId);
           });
           document.getElementById('btn-quit-menu').addEventListener('click', () => {
             this.state = 'MENU';
@@ -1575,7 +1702,7 @@
 
           document.getElementById('btn-play-again').addEventListener('click', () => {
             this.enterFullscreenLandscape();
-            this.startNewRun();
+            this.startNewRun(this.levelId);
           });
           document.getElementById('btn-victory-menu').addEventListener('click', () => {
             this.state = 'MENU';
@@ -1797,6 +1924,7 @@
           document.getElementById('menu-overlay').classList.toggle('hidden', name !== 'menu');
           document.getElementById('pause-overlay').classList.toggle('hidden', name !== 'pause');
           document.getElementById('victory-overlay').classList.toggle('hidden', name !== 'victory');
+          document.getElementById('level-select-overlay').classList.toggle('hidden', name !== 'levels');
         }
 
         togglePause() {
@@ -1812,7 +1940,8 @@
         /* =====================================================================
            RUN LIFECYCLE, DEATH & RESPAWN
            ===================================================================== */
-        startNewRun() {
+        startNewRun(levelId = this.levelId) {
+          this.levelId = levelId;
           this.deaths = 0;
           this.runTime = 0;
           this.attemptDuration = 0;
@@ -1821,7 +1950,7 @@
           this.spawnPoint = { x: ZONES[0].spawnX, y: ZONES[0].spawnY };
           this.hasActiveRun = true;
 
-          this.level = buildLevelData();
+          this.level = buildLevelData(this.levelId);
           this.player = this.createPlayer();
           this.cam.x = 0;
           this.cam.y = 0;
@@ -1884,7 +2013,7 @@
           if (!this.checkpointMode && fromDeath) {
             this.currentZone = ZONES[0];
             this.spawnPoint = { x: ZONES[0].spawnX, y: ZONES[0].spawnY };
-            this.level = buildLevelData();
+            this.level = buildLevelData(this.levelId);
           } else {
             for (const p of this.level.platforms) {
               if (p.kind === 'fake' || p.kind === 'disappear' || p.kind === 'fallingBlock' || p.kind === 'trollShift' || p.kind === 'fakeExitFloor') {
