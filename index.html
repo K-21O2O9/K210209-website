@@ -2056,7 +2056,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 <div style="background:#090909;border:1px solid rgba(74,222,128,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Currently online · all projects</div><div id="adminOnlineTotal" style="color:#4ade80;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
 <div style="background:#090909;border:1px solid rgba(96,165,250,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Signed-in users now · all connected accounts</div><div id="adminOnlineMembers" style="color:#60a5fa;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
 <div style="background:#090909;border:1px solid rgba(192,132,252,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Other / guest sessions</div><div id="adminOnlineGuests" style="color:#c084fc;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div></div>
-<h4 style="color:#eee;margin:22px 0 10px;">Live activity by repository</h4><p style="color:#777;font-size:.82rem;margin-bottom:12px;">Signed-in accounts are counted once across connected apps. Anonymous visitors are counted per app/browser session. Sessions expire after 90 seconds without a heartbeat.</p><div id="adminOnlineByApp" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;"><div style="color:#888;padding:12px;">Waiting for project activity…</div></div>
+<h4 style="color:#eee;margin:22px 0 10px;">Live activity by repository</h4><p style="color:#777;font-size:.82rem;margin-bottom:12px;">Signed-in accounts are counted once across connected apps. Anonymous visitors are counted once per app/browser session. Sessions expire after 90 seconds without a heartbeat.</p><div id="adminOnlineByApp" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;"><div style="color:#888;padding:12px;">Waiting for project activity…</div></div>
 <h4 style="color:#eee;margin:20px 0 10px;">Currently online visitors</h4><p style="color:#777;font-size:.82rem;margin-bottom:12px;">Website accounts show their email. Verified Studio accounts are marked as signed in without displaying their email. Other sessions are anonymous.</p>
 <div id="adminOnlineList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;"><div style="color:#888;padding:12px;">Waiting for live visitor data…</div></div>
 <div id="adminLastUpdated" style="color:#777;font-size:.8rem;margin-top:12px;">Waiting for first update…</div>
@@ -3249,12 +3249,18 @@ function renderAdminPresence() {
         "docu-blend-studio": "Docu Blend Studio",
         "k2-x": "K2-X"
     };
-    // Keep every connected project visible, including projects currently at zero.
-    const byApp = new Map(Object.keys(appNames).map(app => [app, 0]));
+    // Count each signed-in account once per project; anonymous visitors use their app session ID.
+    const appIdentities = new Map(Object.keys(appNames).map(app => [app, new Set()]));
     sessions.forEach(p => {
         const app = String(p.app_id || "website");
-        byApp.set(app, (byApp.get(app) || 0) + 1);
+        if (!appIdentities.has(app)) appIdentities.set(app, new Set());
+        const identity = p.user_id ? "website:" + String(p.user_id)
+            : p.external_user_id ? String(p.auth_source || "external") + ":" + String(p.external_user_id)
+            : "session:" + String(p.session_id);
+        appIdentities.get(app).add(identity);
     });
+    // Keep every connected project visible, including projects currently at zero.
+    const byApp = new Map(Array.from(appIdentities.entries()).map(([app, identities]) => [app, identities.size]));
     const appNode = document.getElementById("adminOnlineByApp");
     if (appNode) {
         if (!byApp.size) appNode.innerHTML = "<div style='color:#888;padding:12px;'>No projects currently reporting activity.</div>";
