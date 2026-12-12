@@ -2903,15 +2903,48 @@ function isAdmin(userId) { return userId && ADMIN_UUIDS.includes(userId); }
 function isMasterAdmin(userId) { return userId && userId === MASTER_ADMIN_UUID; }
 
 // 1. AUTHENTICATION LOGIC
+let signupRequestInProgress = false;
+
 async function signUpWithEmail() {
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value;
     const msg = document.getElementById('authMessage');
-    if (!email || !password) { msg.style.color = "#ff3b3b"; msg.innerText = "Please enter both email and password."; return; }
-    msg.style.color = "white"; msg.innerText = "Creating account...";
-    const { data, error } = await supabaseClient.auth.signUp({ email, password });
-    if (error) { msg.style.color = "#ff3b3b"; msg.innerText = "Error: " + error.message; } 
-    else { msg.style.color = "#4ade80"; msg.innerText = "Success! Please check your email inbox to confirm your account."; }
+
+    if (signupRequestInProgress) return;
+    if (!email || !password) {
+        msg.style.color = "#ff3b3b";
+        msg.innerText = "Please enter both email and password.";
+        return;
+    }
+
+    signupRequestInProgress = true;
+    msg.style.color = "white";
+    msg.innerText = "Creating account...";
+
+    try {
+        const { error } = await supabaseClient.auth.signUp({ email, password });
+
+        if (error) {
+            const rateLimited =
+                error.code === "over_email_send_rate_limit" ||
+                /email rate limit exceeded/i.test(error.message || "");
+
+            msg.style.color = "#ff3b3b";
+            msg.innerText = rateLimited
+                ? "Email sign-up is temporarily unavailable because the verification email limit has been reached. Please wait before trying again. If you already have an account, use Log In or Sign in with Google."
+                : "Unable to create your account: " + (error.message || "Please try again.");
+            return;
+        }
+
+        msg.style.color = "#4ade80";
+        msg.innerText = "Account request received. Please check your email inbox to confirm your account.";
+    } catch (error) {
+        console.error("Sign-up failed:", error);
+        msg.style.color = "#ff3b3b";
+        msg.innerText = "Sign-up could not be completed. Please check your connection and try again.";
+    } finally {
+        signupRequestInProgress = false;
+    }
 }
 
 async function signInWithEmail() {
