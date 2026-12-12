@@ -3259,7 +3259,7 @@ function renderAdminPresence() {
     if (appNode) {
         if (!byApp.size) appNode.innerHTML = "<div style='color:#888;padding:12px;'>No projects currently reporting activity.</div>";
         else appNode.innerHTML = Array.from(byApp.entries()).sort((a,b) => b[1]-a[1]).map(([app,count]) => {
-            const label = appNames[app] || app.replace(/[-_]/g," ").replace(/\\b\\w/g,c=>c.toUpperCase());
+            const label = appNames[app] || app.replace(/[-_]/g," ");
             return '<div style="background:#101010;border:1px solid rgba(245,158,11,.2);border-radius:11px;padding:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;"><div style="color:#ddd;font-size:.9rem;overflow-wrap:anywhere;">'+escapeHTML(label)+'</div><strong style="color:#f59e0b;font-size:1.35rem;">'+count.toLocaleString()+'</strong></div>';
         }).join("");
     }
