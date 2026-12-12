@@ -2050,7 +2050,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
         <!-- Private live account monitor: rendered only inside the master-admin view -->
         <div class="account-container admin-db-container" style="margin-bottom:30px;border-color:rgba(245,158,11,.3);">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;"><div><h3 style="color:#f59e0b;font-size:1.5rem;margin-bottom:5px;">Site Activity Monitor</h3><p style="color:#888;font-size:.9rem;">Live visitors · signed-in members and guests shown separately</p></div><div id="adminLiveStatus" style="font-size:.82rem;color:#4ade80;">● Connecting…</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;"><div><h3 style="color:#f59e0b;font-size:1.5rem;margin-bottom:5px;">Site Activity Monitor</h3><p style="color:#888;font-size:.9rem;">Live activity across connected repositories · signed-in accounts and anonymous sessions separated</p></div><div id="adminLiveStatus" style="font-size:.82rem;color:#4ade80;">● Connecting…</div></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;">
 <div style="background:#090909;border:1px solid rgba(245,158,11,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Registered accounts · website</div><div id="adminUserCountValue" style="color:#f59e0b;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
 <div style="background:#090909;border:1px solid rgba(74,222,128,.22);border-radius:14px;padding:17px;"><div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Active sessions · all projects</div><div id="adminOnlineTotal" style="color:#4ade80;font-size:2.15rem;font-weight:800;margin-top:6px;">--</div></div>
@@ -3220,7 +3220,6 @@ function renderAdminPresence() {
     const appNames = {
         website: "K210209 Website",
         "mirror-verse": "Mirror-verse",
-        scoundrel: "Scoundrel",
         pagecraft: "PageCraft",
         "physics-electricity": "Physics Electricity",
         "k2-0209-pulse": "K2-0209 Pulse",
