@@ -3240,7 +3240,8 @@ function renderAdminPresence() {
         "docu-blend-studio": "Docu Blend Studio",
         "k2-x": "K2-X"
     };
-    const byApp = new Map();
+    // Keep every connected project visible, including projects currently at zero.
+    const byApp = new Map(Object.keys(appNames).map(app => [app, 0]));
     sessions.forEach(p => {
         const app = String(p.app_id || "website");
         byApp.set(app, (byApp.get(app) || 0) + 1);
