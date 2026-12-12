@@ -1182,8 +1182,9 @@
 
           // Portal loop deliberately returns the player to a narrow upper route.
           add(6380,390,180,170);
-          portals.push({x:6460,y:326,w:28,h:64,targetX:6750,targetY:250,color:PALETTE.portalCyan});
-          add(6710,280,120,22,'moving',{moveX:0,moveY:-75,speed:1.85,phase:2.2});
+          portals.push({x:6460,y:326,w:28,h:64,targetX:6750,targetY:300,color:PALETTE.portalCyan});
+          // Lower the teleport landing platform and reduce its lift so it stays reachable.
+          add(6710,330,120,22,'moving',{moveX:0,moveY:-30,speed:1.85,phase:2.2});
           add(6900,205,145,24);
           spike(6990,189,3,'down');
           gravZones.push({x:6860,y:205,w:175,h:175,dir:-1});
