@@ -3925,67 +3925,12 @@ initGameShelf();
 </style>
 <div id="game-overlay">
     <iframe id="game-iframe" src="" title="K210209 game preview"
-    sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"
+    sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads"
     referrerpolicy="strict-origin-when-cross-origin"
     allow="fullscreen; gamepad; autoplay"></iframe>
 </div>
 
 <script>
-// Same-origin game pages are isolated on a dedicated origin so their scripts
-// cannot read the main website's Supabase session or DOM.
-const ISOLATED_GAME_ORIGIN = "https://k210209-game-isolation.k210209-studios.workers.dev";
-const LOCAL_GAME_STORAGE_KEYS = {
-    "DWF1.html": ["dimWarfareBest_v6.1", "dimWarfareSkins_v6.1", "dimWarfareEquip_v6.1", "dimWarfareUsername"],
-    "Blood-bound.html": ["bb_loadout", "sb_url", "sb_key"]
-};
-
-function encodeGameStateForFragment(value) {
-    const bytes = new TextEncoder().encode(JSON.stringify(value));
-    let binary = "";
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-function collectLocalGameState(fileName) {
-    const allowed = LOCAL_GAME_STORAGE_KEYS[fileName];
-    if (!allowed) return "";
-    const state = {};
-    try {
-        for (const key of allowed) {
-            const value = localStorage.getItem(key);
-            if (value !== null) state[key] = value;
-        }
-        if (fileName === "Blood-bound.html") {
-            for (let i = 0; i < localStorage.length; i++) {
-                const key = localStorage.key(i);
-                if (key && key.startsWith("sim_event_")) {
-                    const value = localStorage.getItem(key);
-                    if (value !== null && value.length <= 12000) state[key] = value;
-                }
-            }
-        }
-        const encoded = encodeGameStateForFragment(state);
-        return encoded.length <= 24000 ? encoded : "";
-    } catch (error) {
-        console.warn("Could not migrate local game progress:", error?.message || error);
-        return "";
-    }
-}
-
-function getGameFrameUrl(href) {
-    const target = new URL(href, window.location.href);
-    if (target.origin !== window.location.origin) return target.href;
-    const fileName = target.pathname.split("/").pop() || "";
-    if (!Object.prototype.hasOwnProperty.call(LOCAL_GAME_STORAGE_KEYS, fileName)
-        && !["borrowed.html", "horizon_rush.html", "neon.html"].includes(fileName)) {
-        return target.href;
-    }
-    const isolated = new URL("/" + fileName, ISOLATED_GAME_ORIGIN);
-    const state = collectLocalGameState(fileName);
-    if (state) isolated.hash = "__k210209_state=" + state;
-    return isolated.href;
-}
-
 // Made dynamic for the Game Shelf button injection
 function rebindWebGameOverlayEvents() {
     const gameLinks = document.querySelectorAll('.download-btn');
@@ -4000,7 +3945,7 @@ function rebindWebGameOverlayEvents() {
                 // Push history state to handle back button smoothly for the overlay
                 history.pushState({ gameOpen: true }, ""); 
                 const overlay = document.getElementById("game-overlay");
-                document.getElementById("game-iframe").src = getGameFrameUrl(this.href);
+                document.getElementById("game-iframe").src = this.href;
                 overlay.style.display = "block";
                 if (overlay.requestFullscreen) { overlay.requestFullscreen().catch(err => console.warn(err)); } 
                 else if (overlay.webkitRequestFullscreen) { overlay.webkitRequestFullscreen(); } 
