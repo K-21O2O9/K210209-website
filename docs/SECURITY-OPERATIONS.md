@@ -21,11 +21,12 @@ Before publishing a Worker update:
 
 1. Confirm the website Worker uses the correct static asset binding and route.
 2. Deploy `workers/k210209-website.js` to the website Worker.
-3. Deploy `workers/k210209-game-isolation.js` only to the dedicated game-isolation Worker. Do not replace the website Worker with the proxy Worker.
+3. Deploy `workers/k210209-game-isolation.js` only to `k210209-game-isolation` using `wrangler.game-isolation.toml` (or the equivalent Cloudflare API upload). Enable its workers.dev subdomain and verify `https://k210209-game-isolation.k210209-studios.workers.dev/DWF1.html` returns the game document. Do not replace the website Worker with the proxy Worker.
 4. Verify the main page, legal page, Forge 3D, Soniko, and all five proxied game routes over HTTPS.
 5. In browser developer tools, inspect response headers and the Console/Network panels for CSP violations, blocked fonts, failed imports, and failed API requests.
 6. Test the game overlay, full-screen exit, gamepad/autoplay behaviour, and save migration in a separate browser profile.
 7. Confirm the hosting platform is not adding a second conflicting Content-Security-Policy or X-Frame-Options header.
+8. Confirm the isolation Worker has no route or custom domain that maps it back onto the website's origin. Keep query-string redaction enabled in Worker observability.
 
 The website currently needs inline JavaScript handlers and inline scripts. Consequently, the policy retains `'unsafe-inline'` for scripts. `'unsafe-eval'` has been removed. The next CSP improvement is to migrate inline handlers to registered event listeners and then adopt per-response nonces or script hashes; do not remove `'unsafe-inline'` until that migration is complete and tested.
 
@@ -64,7 +65,7 @@ The Apps Script endpoint is intentionally public so the website can send moderat
 ## Known limitations and residual risks
 
 - The main website still contains inline scripts and inline event handlers, so its CSP cannot yet use a nonce-only script policy.
-- The game overlay currently includes `allow-scripts` and `allow-same-origin` so same-origin game pages can use browser storage and their existing integrations. For a same-origin document, that combination is not a strong sandbox boundary. The iframe navigation now rejects non-studio destinations, but this does not replace origin isolation. Move game pages behind the dedicated game-isolation Worker on a separate origin, verify save/multiplayer behaviour there, and only then remove `allow-same-origin` from the iframe sandbox.
+- First-party game pages are routed through the dedicated `k210209-game-isolation.k210209-studios.workers.dev` origin. The iframe retains `allow-same-origin` because the games use localStorage, but the game document is no longer same-origin with the main website. Keep this separate origin: do not serve the website itself or authentication pages from it. Only the five explicit game paths are proxied. DWF and Blood-bound progress migration copies a small allowlist of game data; Blood-bound's configurable Supabase URL and key are deliberately excluded.
 - Some HTML pages load third-party libraries from CDNs at runtime. A CDN outage or upstream change can affect those features; pin versions and self-host critical dependencies where practical.
 - This repository does not contain the live Supabase database schema, RLS policies, Cloudflare dashboard settings, secret values, account email configuration, or deployed Apps Script properties. Those cannot be verified by inspecting GitHub.
 - Browser-side role checks are not an authorisation boundary. Supabase RLS and server-side checks must independently reject unauthorised database mutations.
