@@ -47,7 +47,9 @@ Deno.serve(async (request: Request) => {
 
   try {
     const { publishableKey, secretKey } = getKeys();
-    const body = await request.json().catch(() => null);
+    const rawBody = await request.text();
+    if (rawBody.length > 8192) return reply({ error: "Request body is too large." }, 413, origin);
+    const body = (() => { try { return JSON.parse(rawBody); } catch { return null; } })();
     const sessionId = String(body?.session_id || "");
     const appId = String(body?.app_id || "").trim().toLowerCase();
 
@@ -70,9 +72,7 @@ Deno.serve(async (request: Request) => {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
 
-    const clientIp = request.headers.get("cf-connecting-ip")
-      || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-      || "unknown";
+    const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
     const ipHash = await sha256(clientIp);
     const { data: allowed, error: limitError } = await service.rpc("api_rate_limit", {
       p_scope: "presence",
