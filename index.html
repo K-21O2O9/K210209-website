@@ -2947,7 +2947,7 @@ function isAdmin(userId) {
 
 function isMasterAdmin(userId) {
     if (!GLOBAL_USER || userId !== GLOBAL_USER.id) return false;
-    return String(GLOBAL_USER.email || "").trim().toLowerCase() === "kingk210209@gmail.com"
+    return ["kingk210209@gmail.com", "k210209.studios@gmail.com"].includes(String(GLOBAL_USER.email || "").trim().toLowerCase())
         && CURRENT_USER_ROLE === "master";
 }
 
