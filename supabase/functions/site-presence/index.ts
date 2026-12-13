@@ -31,7 +31,7 @@ function reply(body: unknown, status: number, origin: string | null) {
     headers.set("Access-Control-Allow-Headers", "authorization, x-client-info, apikey, content-type");
     headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
   }
-  return new Response(JSON.stringify(body), { status, headers });
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
 async function sha256(value: string) {
