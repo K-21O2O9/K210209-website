@@ -88,6 +88,11 @@ Deno.serve(async (request: Request) => {
       if (batch.length < pageSize) break;
     }
 
+    const { data: adminRoles, error: adminRolesError } = await service
+      .from("admin_roles")
+      .select("user_id,role");
+    if (adminRolesError) throw adminRolesError;
+
     const { data: presence, error: presenceError } = await service
       .from("site_presence")
       .select("session_id,user_id,last_seen,app_id,external_user_id,auth_source")
@@ -108,6 +113,7 @@ Deno.serve(async (request: Request) => {
 
     return response({
       users: users.map(({ id, email, name }) => ({ id, email, name })),
+      adminRoles: adminRoles || [],
       totalSignedIn: users.filter((user) => user.last_sign_in_at).length,
       visitors,
       generatedAt: new Date().toISOString(),
