@@ -3090,9 +3090,19 @@ async function updateAuthUI(user) {
         CURRENT_USER_ROLE = null;
         CURRENT_USER_ROLE_CHECKED_FOR = null;
     } else if (CURRENT_USER_ROLE_CHECKED_FOR !== user.id) {
+        // Resolve the current session explicitly before checking privileged access.
+        // This avoids sending a stale/missing bearer token during the initial auth event.
         try {
-            const { data: roleData, error: roleError } = await supabaseClient.functions.invoke("admin-role");
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) throw sessionError;
+            const accessToken = sessionData?.session?.access_token;
+            if (!accessToken) throw new Error("No active sign-in session was available for role verification.");
+
+            const { data: roleData, error: roleError } = await supabaseClient.functions.invoke("admin-role", {
+                headers: { Authorization: `Bearer ${accessToken}` }
+            });
             if (roleError) throw roleError;
+
             CURRENT_USER_ROLE = roleData?.role === "master" || roleData?.role === "admin"
                 ? roleData.role
                 : null;
@@ -3101,6 +3111,12 @@ async function updateAuthUI(user) {
             CURRENT_USER_ROLE = null;
             CURRENT_USER_ROLE_CHECKED_FOR = null;
             console.error("Could not verify the account role:", roleError);
+            // Retry once after the session has settled; never grant access from email alone.
+            window.setTimeout(() => {
+                if (GLOBAL_USER?.id === user.id && CURRENT_USER_ROLE_CHECKED_FOR !== user.id) {
+                    updateAuthUI(GLOBAL_USER);
+                }
+            }, 1200);
         }
     }
     startSitePresence();
