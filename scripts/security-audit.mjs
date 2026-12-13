@@ -31,7 +31,7 @@ const adminDashboard = await read("supabase/functions/admin-dashboard/index.ts")
 const adminRole = await read("supabase/functions/admin-role/index.ts");
 const sitePresence = await read("supabase/functions/site-presence/index.ts");
 const submitIdea = await read("supabase/functions/submit-game-idea/index.ts");
-const databaseHardening = await read("supabase/migrations/20261213140000_security_policy_and_index_cleanup.sql");
+const databaseHardening = await read("supabase/migrations/20261213125145_security_policy_and_index_cleanup.sql");
 
 assert.match(headers, /Strict-Transport-Security/);
 assert.match(headers, /X-Content-Type-Options: nosniff/);
