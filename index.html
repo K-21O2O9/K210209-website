@@ -1953,7 +1953,14 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                     <h4 style="margin-bottom: 20px; font-size: 1.2rem; color: white;">Email Login / Registration</h4>
                     <input type="email" id="authEmail" class="form-input" placeholder="Email Address" style="margin-bottom: 15px;" />
                     <input type="password" id="authPassword" class="form-input" placeholder="Password" style="margin-bottom: 15px;" />
-                    <div id="authMessage" style="margin-bottom: 20px; font-weight: 600; font-size: 0.95rem;"></div>
+                    <div id="authMessage" style="margin-bottom: 20px; font-weight: 600; font-size: 0.95rem;" aria-live="polite"></div>
+                    <button type="button" class="btn btn-secondary" onclick="sendPasswordReset()" style="width:100%;margin:0 0 16px;padding:11px 16px;">Forgot password?</button>
+                    <div id="passwordRecoveryPanel" style="display:none;margin:0 0 20px;padding:20px;border:1px solid rgba(255,59,59,.3);border-radius:14px;background:#100909;">
+                        <h4 style="margin-bottom:10px;color:#ff5555;">Choose a new password</h4>
+                        <input type="password" id="newPassword" class="form-input" autocomplete="new-password" minlength="8" placeholder="New password (at least 8 characters)" style="margin-bottom:12px;" />
+                        <input type="password" id="confirmNewPassword" class="form-input" autocomplete="new-password" minlength="8" placeholder="Confirm new password" style="margin-bottom:12px;" />
+                        <button type="button" class="btn btn-primary" onclick="saveNewPassword()" style="width:100%;">Update password</button>
+                    </div>
                     
                     <div style="display: flex; gap: 15px; flex-wrap: wrap;">
                         <button class="btn btn-primary" onclick="signInWithEmail()" style="flex: 1; padding: 14px 20px;">Log In</button>
@@ -2648,6 +2655,14 @@ function closeMenu() {
 }
 
 function switchView(viewName, pushState = true) {
+    if (viewName === "admin" && (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id))) {
+        viewName = "profile";
+        const notice = document.getElementById("authMessage");
+        if (notice) {
+            notice.style.color = "#ff5555";
+            notice.textContent = "Administrator access is restricted to the authorized studio account.";
+        }
+    }
     document.getElementById("view-home").style.display = "none";
     document.getElementById("view-about").style.display = "none"; 
     document.getElementById("view-games").style.display = "none";
@@ -2931,10 +2946,9 @@ function isAdmin(userId) {
 }
 
 function isMasterAdmin(userId) {
-    const role = userId === GLOBAL_USER?.id
-        ? CURRENT_USER_ROLE
-        : window.adminRoleByUserId?.[userId];
-    return role === "master";
+    if (!GLOBAL_USER || userId !== GLOBAL_USER.id) return false;
+    return String(GLOBAL_USER.email || "").trim().toLowerCase() === "kingk210209@gmail.com"
+        && CURRENT_USER_ROLE === "master";
 }
 
 // 1. AUTHENTICATION LOGIC
@@ -2982,15 +2996,62 @@ async function signUpWithEmail() {
     }
 }
 
-async function signInWithEmail() {
-    const email = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPassword').value;
-    const msg = document.getElementById('authMessage');
-    if (!email || !password) { msg.style.color = "#ff3b3b"; msg.innerText = "Please enter both email and password."; return; }
-    msg.style.color = "white"; msg.innerText = "Signing in...";
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) { msg.style.color = "#ff3b3b"; msg.innerText = "Error: " + error.message; } 
-    else { msg.innerText = ""; }
+async function sendPasswordReset() {
+    const email = document.getElementById("authEmail").value.trim();
+    const msg = document.getElementById("authMessage");
+    if (!email) {
+        msg.style.color = "#ff3b3b";
+        msg.textContent = "Enter your account email address first.";
+        document.getElementById("authEmail").focus();
+        return;
+    }
+    msg.style.color = "#ddd";
+    msg.textContent = "Sending password-reset email…";
+    try {
+        const redirectTo = window.location.origin + window.location.pathname + "#reset-password";
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw error;
+        msg.style.color = "#4ade80";
+        msg.textContent = "If an account exists for that address, a password-reset link has been sent. Check your inbox and spam folder.";
+    } catch (error) {
+        console.error("Password reset request failed:", error);
+        msg.style.color = "#ff5555";
+        msg.textContent = "Could not send the reset email. Please try again later or contact support.";
+    }
+}
+
+async function saveNewPassword() {
+    const password = document.getElementById("newPassword").value;
+    const confirmation = document.getElementById("confirmNewPassword").value;
+    const msg = document.getElementById("authMessage");
+    if (password.length < 8) {
+        msg.style.color = "#ff5555";
+        msg.textContent = "Use a password with at least 8 characters.";
+        return;
+    }
+    if (password !== confirmation) {
+        msg.style.color = "#ff5555";
+        msg.textContent = "The passwords do not match.";
+        return;
+    }
+    msg.style.color = "#ddd";
+    msg.textContent = "Updating password…";
+    try {
+        const { error } = await supabaseClient.auth.updateUser({ password });
+        if (error) throw error;
+        document.getElementById("passwordRecoveryPanel").style.display = "none";
+        document.getElementById("newPassword").value = "";
+        document.getElementById("confirmNewPassword").value = "";
+        msg.style.color = "#4ade80";
+        msg.textContent = "Your password has been updated. You can now sign in with it.";
+        await supabaseClient.auth.signOut();
+        updateAuthUI(null);
+        history.replaceState(null, "", window.location.pathname);
+    } catch (error) {
+        console.error("Password update failed:", error);
+        msg.style.color = "#ff5555";
+        msg.textContent = "The reset link may have expired. Request a new password-reset email and try again.";
+    }
 }
 
 async function signInWithGoogle() {
@@ -3697,9 +3758,19 @@ function scrollToBottom() { const chatBox = document.getElementById("chatBox"); 
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
     handleAuthChange(session ? session.user : null);
-    if (window.location.hash.includes("access_token")) {
+    const hash = window.location.hash.toLowerCase();
+    if (event === "PASSWORD_RECOVERY" || hash.includes("type=recovery") || hash === "#reset-password") {
+        const panel = document.getElementById("passwordRecoveryPanel");
+        if (panel) panel.style.display = "block";
+        switchView("profile", false);
+        const msg = document.getElementById("authMessage");
+        if (msg) {
+            msg.style.color = "#4ade80";
+            msg.textContent = "Recovery link verified. Choose a new password below.";
+        }
+    } else if (hash.includes("access_token")) {
         window.history.replaceState(null, "", window.location.pathname);
-        switchView('profile');
+        switchView("profile");
     }
 });
 </script>
