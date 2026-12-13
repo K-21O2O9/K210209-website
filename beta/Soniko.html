@@ -1207,9 +1207,11 @@
             if(z===3||z===5)portals.push({x:base+3200,y:356,w:28,h:64,targetX:base+3400,targetY:350,color:PALETTE.portalCyan});
             acidPools.push({x:base+620,y:418,w:92,h:18},{x:base+2780,y:418,w:108,h:18});
           }
-          add(23850,420,220,140);sign(23872,350,'EXIT AHEAD. YOU CAN STOP SWEATING.');
-          add(24070,420,160,30,'fakeExitFloor');add(24320,380,105,22,'escapeBridge',{hiddenUntilTroll:true});add(24505,350,100,22,'escapeBridge',{hiddenUntilTroll:true,crumblesOnStep:true});
-          const fakeExit={x:23942,y:344,w:48,h:76,triggered:false},fakeExitTwo={x:30480,y:344,w:48,h:76,triggered:false},fakeCongrats={x:23870,y:300,w:210,h:82,triggered:false};
+          sign(24605,285,'CONGRATULATIONS. YOU MADE IT THIS FAR.');
+          add(24752,360,73,22,'fakeExitFloor');
+          add(24957,350,73,22,'escapeBridge',{hiddenUntilTroll:true});
+          add(25162,330,73,22,'escapeBridge',{hiddenUntilTroll:true,crumblesOnStep:true});
+          const fakeExit={x:24764,y:284,w:48,h:76,triggered:false},fakeExitTwo={x:30480,y:344,w:48,h:76,triggered:false},fakeCongrats={x:24748,y:268,w:210,h:82,triggered:false};
           sign(29700,350,'THE END IS RIGHT THERE. HONEST.');
           add(30010,420,190,140);add(30200,390,105,22,'memory');add(30370,420,175,140);add(30580,380,90,22,'moving',{moveX:0,moveY:-34,speed:1.8,phase:1.2});add(30745,420,155,140);add(30930,380,82,22,'disappear',{vanishDelay:.3,respawnTime:1.6});add(31075,420,180,140);add(31255,380,92,22,'memory');add(31425,420,260,140);add(31710,420,330,140);
           spike(31815,404,2,'up','ambush',{triggerDist:76,warnTime:.4});const trueExit={x:31955,y:340,w:56,h:80};
@@ -2595,7 +2597,7 @@
                 if (plat.kind === 'moving') p.ridingPlatform = plat;
                 if (!wasOnGround) this.sound.land();
 
-                if(plat.kind==='memory'&&plat.state==='idle'){if(plat.memoryUsed){plat.state='shaking';plat.timer=.38;}else{plat.memoryUsed=true;this.particles.burst(plat.x+plat.w*.5,plat.y,7,90,[PALETTE.white,PALETTE.rose],.22,2,0);}}
+                if(!wasOnGround&&plat.kind==='memory'&&plat.state==='idle'){if(plat.memoryUsed){plat.state='shaking';plat.timer=.38;}else{plat.memoryUsed=true;this.particles.burst(plat.x+plat.w*.5,plat.y,7,90,[PALETTE.white,PALETTE.rose],.22,2,0);}}
                 else if (plat.kind === 'fake' && plat.state === 'idle') {
                   plat.state = 'shaking';
                   plat.timer = plat.collapseDelay;
