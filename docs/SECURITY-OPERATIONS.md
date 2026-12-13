@@ -64,6 +64,7 @@ The Apps Script endpoint is intentionally public so the website can send moderat
 ## Known limitations and residual risks
 
 - The main website still contains inline scripts and inline event handlers, so its CSP cannot yet use a nonce-only script policy.
+- The game overlay currently includes `allow-scripts` and `allow-same-origin` so same-origin game pages can use browser storage and their existing integrations. For a same-origin document, that combination is not a strong sandbox boundary. The iframe navigation now rejects non-studio destinations, but this does not replace origin isolation. Move game pages behind the dedicated game-isolation Worker on a separate origin, verify save/multiplayer behaviour there, and only then remove `allow-same-origin` from the iframe sandbox.
 - Some HTML pages load third-party libraries from CDNs at runtime. A CDN outage or upstream change can affect those features; pin versions and self-host critical dependencies where practical.
 - This repository does not contain the live Supabase database schema, RLS policies, Cloudflare dashboard settings, secret values, account email configuration, or deployed Apps Script properties. Those cannot be verified by inspecting GitHub.
 - Browser-side role checks are not an authorisation boundary. Supabase RLS and server-side checks must independently reject unauthorised database mutations.
