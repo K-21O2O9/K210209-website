@@ -3014,6 +3014,7 @@ async function signOutAndReload() {
 
 async function updateAuthUI(user) {
     if ((GLOBAL_USER?.id || null) !== (user?.id || null)) {
+        sitePresenceSessionId = null;
         adminDashboardCache = null;
         adminDashboardCacheAt = 0;
         adminDashboardInFlight = null;
@@ -3288,13 +3289,17 @@ window.adminPresenceState = [];
 
 function getSitePresenceSessionId() {
     if (sitePresenceSessionId) return sitePresenceSessionId;
+    const identity = GLOBAL_USER?.id || "guest";
+    const storageKey = "k210209_presence_session:" + identity;
     try {
-        sitePresenceSessionId = sessionStorage.getItem("k210209_presence_session");
+        sitePresenceSessionId = sessionStorage.getItem(storageKey);
         if (!sitePresenceSessionId) {
             sitePresenceSessionId = (crypto.randomUUID ? crypto.randomUUID() : "v-" + Date.now() + "-" + Math.random().toString(36).slice(2));
-            sessionStorage.setItem("k210209_presence_session", sitePresenceSessionId);
+            sessionStorage.setItem(storageKey, sitePresenceSessionId);
         }
-    } catch (_) { sitePresenceSessionId = "v-" + Date.now() + "-" + Math.random().toString(36).slice(2); }
+    } catch (_) {
+        sitePresenceSessionId = "v-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    }
     return sitePresenceSessionId;
 }
 
@@ -3420,16 +3425,22 @@ async function submitGameIdea() {
     if (!name || !idea) { msg.style.color = "#ff3b3b"; msg.innerText = "Please enter your name and your idea before submitting."; return; }
 
     msg.style.color = "white"; msg.innerText = "Submitting your idea...";
-    const { error } = await supabaseClient.functions.invoke("submit-game-idea", {
-        body: { user_name: name, idea }
-    });
-
-    if (error) {
-        const rateLimited = error.context?.status === 429;
+    try {
+        const { error } = await supabaseClient.functions.invoke("submit-game-idea", {
+            body: { user_name: name, idea }
+        });
+        if (error) {
+            const rateLimited = error.context?.status === 429;
+            msg.style.color = "#ff3b3b";
+            msg.innerText = rateLimited
+                ? "You've reached the submission limit. Please try again later."
+                : "Your idea could not be submitted right now. Please try again shortly.";
+            return;
+        }
+    } catch (error) {
+        console.error("Game idea submission failed:", error);
         msg.style.color = "#ff3b3b";
-        msg.innerText = rateLimited
-            ? "You've reached the submission limit. Please try again later."
-            : "Your idea could not be submitted right now. Please try again shortly.";
+        msg.innerText = "Your idea could not be submitted right now. Please check your connection and retry.";
         return;
     }
     msg.style.color = "#4ade80"; msg.innerText = "Thanks! Your idea has been submitted and is awaiting admin approval.";
@@ -3914,7 +3925,7 @@ initGameShelf();
 </style>
 <div id="game-overlay">
     <iframe id="game-iframe" src="" title="K210209 game preview"
-    sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads"
+    sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"
     referrerpolicy="strict-origin-when-cross-origin"
     allow="fullscreen; gamepad; autoplay"></iframe>
 </div>
