@@ -147,7 +147,8 @@ Deno.serve(async (request: Request) => {
       .eq("user_id", authData.user.id)
       .maybeSingle();
     if (roleError) throw roleError;
-    if (roleData?.role !== "master") {
+    const authorizedEmail = String(authData.user.email || "").trim().toLowerCase() === "kingk210209@gmail.com";
+    if (!authorizedEmail || roleData?.role !== "master") {
       return jsonResponse({ error: "Master administrator access required." }, 403, origin);
     }
     if (!await rateLimit(service, authData.user.id, 30)) {
