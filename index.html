@@ -1401,7 +1401,32 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 .soniko-video-frame video{display:block;width:100%;max-height: min(65vh,520px);aspect-ratio:16/9;object-fit:contain;background:#000}
 .soniko-video-note{font-size:.82rem;color:#777;margin:12px 0 0!important}
 #news-content-ideas{margin-top:28px}
-@media(max-width:650px){#view-news .account-container{padding:18px!important}.soniko-feature-card .game-info{padding:20px}.soniko-feature-banner{height:155px}}
+/* Responsive typography and media sizing for the featured-game card.
+   Keep text readable without clipping on narrow phones, tablets and desktop browsers. */
+.soniko-feature-card,
+.soniko-feature-card *{min-width:0}
+.soniko-feature-card .game-info{padding:clamp(16px,3.2vw,30px)}
+.soniko-feature-kicker{font-size:clamp(.68rem,2.2vw,.82rem);line-height:1.5;letter-spacing:clamp(.08em,.8vw,.2em);overflow-wrap:anywhere}
+.soniko-feature-card .game-info h3{font-size:clamp(1.45rem,5vw,2.15rem);line-height:1.15;letter-spacing:clamp(.025em,.5vw,.08em);overflow-wrap:anywhere}
+.soniko-feature-card .game-info p{font-size:clamp(.92rem,2.5vw,1.08rem);line-height:1.65;overflow-wrap:anywhere}
+.soniko-feature-banner span{font-size:clamp(2rem,9vw,4.5rem);letter-spacing:clamp(.04em,1.5vw,.16em);overflow-wrap:anywhere;text-align:center}
+.soniko-feature-banner small{font-size:clamp(.62rem,2vw,.78rem);letter-spacing:clamp(.08em,.7vw,.3em);line-height:1.5;text-align:center;overflow-wrap:anywhere}
+.soniko-video-frame{width:100%;max-width:100%;min-width:0}
+.soniko-video-frame video{width:100%;height:auto;max-height: min(65vh,520px);aspect-ratio:16/9;object-fit:contain}
+.soniko-video-note{font-size:clamp(.72rem,2vw,.85rem);line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:650px){
+ #view-news .account-container{padding:clamp(12px,4vw,18px)!important}
+ .soniko-feature-card .game-info{padding:clamp(14px,4vw,20px)}
+ .soniko-feature-banner{height:clamp(135px,42vw,170px);padding:12px}
+ .soniko-feature-card{width:100%;max-width:100%}
+}
+@media(max-width:360px){
+ .soniko-feature-card .game-info{padding:12px}
+ .soniko-feature-banner span{font-size:clamp(1.75rem,10vw,2.3rem)}
+}
+@media(prefers-reduced-motion:reduce){
+ .soniko-feature-card *{scroll-behavior:auto!important}
+}
 </style>
 </head>
 
@@ -1525,7 +1550,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                         <p>Step into Soniko — a dangerous, unpredictable challenge where every decision matters. Watch the official gameplay preview below.</p>
                         <div class="soniko-video-frame">
                             <video id="sonikoFeaturedVideo" controls playsinline preload="metadata" aria-label="Soniko gameplay preview">
-                                <source src="videos/soniko-1.mp4" type="video/mp4">
+                                <source src="/videos/soniko-1.mp4" type="video/mp4">
                                 Your browser does not support HTML5 video. Please update your browser to watch this preview.
                             </video>
                         </div>
