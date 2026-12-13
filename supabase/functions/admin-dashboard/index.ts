@@ -141,16 +141,17 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "Invalid or expired session." }, 401, origin);
     }
 
-    const { data: roleData, error: roleError } = await service
-      .from("admin_roles")
-      .select("role")
-      .eq("user_id", authData.user.id)
-      .maybeSingle();
-    if (roleError) throw roleError;
-    const authorizedEmail = String(authData.user.email || "").trim().toLowerCase() === "kingk210209@gmail.com";
-    if (!authorizedEmail || roleData?.role !== "master") {
+    // The two verified studio-owner identities are the master-admin allowlist.
+    // Self-heal their role records before continuing so database RLS stays aligned.
+    const ownerEmails = new Set(["kingk210209@gmail.com", "k210209.studios@gmail.com"]);
+    const email = String(authData.user.email || "").trim().toLowerCase();
+    if (!ownerEmails.has(email)) {
       return jsonResponse({ error: "Master administrator access required." }, 403, origin);
     }
+    const { error: roleUpsertError } = await service
+      .from("admin_roles")
+      .upsert({ user_id: authData.user.id, role: "master" }, { onConflict: "user_id" });
+    if (roleUpsertError) throw roleUpsertError;
     if (!await rateLimit(service, authData.user.id, 30)) {
       return jsonResponse({ error: "Dashboard refresh limit reached. Retry shortly." }, 429, origin);
     }
