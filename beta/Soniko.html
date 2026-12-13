@@ -252,6 +252,9 @@
       visibility: visible;
       animation: deathMessageFade 3s ease-out forwards;
     }
+    #troll-banner{position:absolute;left:50%;top:28%;transform:translate(-50%,-8px);z-index:18;width:min(88vw,620px);padding:14px 18px;border:1px solid var(--crimson);border-radius:10px;background:rgba(5,10,20,.94);color:#fff;text-align:center;font:900 clamp(13px,2.6vw,21px) ui-monospace,monospace;letter-spacing:.08em;text-shadow:0 0 12px var(--crimson);box-shadow:0 0 28px rgba(22,139,255,.35);opacity:0;visibility:hidden;pointer-events:none}
+    #troll-banner.show{visibility:visible;animation:trollMessage 2.4s ease-out forwards}
+    @keyframes trollMessage{0%{opacity:0;transform:translate(-50%,-8px)}12%,72%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-4px)}}
 
     @keyframes deathMessageFade {
       0% { opacity: 0; transform: translate(-50%, -8px); }
@@ -677,6 +680,7 @@
       <div id="death-comment-text" class="death-comment-text">The floor disagrees.</div>
       <div class="death-retry-hint">TAP JUMP OR SPACE TO RETRY</div>
     </div>
+    <div id="troll-banner" aria-live="polite">CONGRATULATIONS! YOU DID IT.</div>
 
     <!-- LANDSCAPE ORIENTATION PROMPT -->
     <div id="rotate-notice" class="visible">↻ ROTATE OR TAP FOR FULLSCREEN</div>
@@ -702,6 +706,7 @@
           <button id="btn-play" class="menu-btn primary">▶ SELECT LEVEL</button>
           <button id="btn-continue" class="menu-btn" disabled>↻ CONTINUE</button>
           <button id="btn-mode" class="menu-btn">CHECKPOINTS: ON</button>
+          <button id="btn-compression-mode" class="menu-btn">COMPRESSION CHAMBERS: OFF</button>
           <button id="btn-touch-mode" class="menu-btn">TOUCH CONTROLS: AUTO</button>
           <button id="btn-control-layout" class="menu-btn">⚙ EDIT CONTROL LAYOUT</button>
           <button id="btn-fullscreen-menu" class="menu-btn">DISPLAY: FULLSCREEN</button>
@@ -739,6 +744,11 @@
             <span class="level-number">03</span>
             <span class="level-name">FRACTURED REALITY</span>
             <span class="level-meta">TRUST NOTHING. LEARN EVERYTHING.</span>
+          </button>
+          <button class="level-card" data-level="3">
+            <span class="level-number">04</span>
+            <span class="level-name">THE FALSE PROMISE</span>
+            <span class="level-meta">31,950 UNITS OF BETRAYAL</span>
           </button>
         </div>
         <button id="btn-level-select-back" class="menu-btn">← BACK</button>
@@ -832,7 +842,18 @@
         {id:3,name:'04 // FALSE PARADISE',startX:6220,endX:8300,spawnX:6270,spawnY:360},
         {id:4,name:'05 // NO WAY OUT',startX:8300,endX:10650,spawnX:8350,spawnY:360}
       ];
+      const LEVEL4_ZONES = [
+        {id:0,name:'01 // THE WELCOME MAT',startX:0,endX:3990,spawnX:72,spawnY:360},
+        {id:1,name:'02 // TEETH IN THE WALLS',startX:3990,endX:7980,spawnX:4062,spawnY:360},
+        {id:2,name:'03 // THE MEMORY VAULT',startX:7980,endX:11970,spawnX:8052,spawnY:360},
+        {id:3,name:'04 // COMPRESSION DISTRICT',startX:11970,endX:15960,spawnX:12042,spawnY:360},
+        {id:4,name:'05 // THE CRAWLER NEST',startX:15960,endX:19950,spawnX:16032,spawnY:360},
+        {id:5,name:'06 // FALSE VICTORY',startX:19950,endX:23940,spawnX:20022,spawnY:360},
+        {id:6,name:'07 // THE LONG BETRAYAL',startX:23940,endX:27930,spawnX:24012,spawnY:360},
+        {id:7,name:'08 // PROMISES BROKEN',startX:27930,endX:32100,spawnX:28002,spawnY:360}
+      ];
       const LEVEL_END_X = 10650;
+      const LEVEL4_END_X = 32100;
 
       const DEATH_QUOTES = {
         spike: [
@@ -903,6 +924,11 @@
           'SO CLOSE. Yet so deeply humiliated.',
           'Celebrated too early. Classic.'
         ],
+        crawler:['You got outpaced by a floor roomba with anger issues.','That little metal bug read your movement better than you did.','The Crawler says thanks for standing still.','You lost a race to something with six legs. Sit with that.'],
+        memoryTrap:['The platform remembered. You clearly did not.','First visit was free. Second visit was a subscription to gravity.','You already learned this lesson. Apparently not.','That floor kept receipts.'],
+        saw:['You hugged the industrial blender. Bold strategy.','Circular saw: still sharp. Your decisions: not so much.','You walked into a spinning argument and lost.'],
+        acid:['The glowing toxic soup was not a swimming pool.','You have been marinated. Congratulations.','That puddle has a stronger survival instinct than you.'],
+        compression:['The chamber asked for personal space. You ignored it.','You tried to negotiate with two walls. They do not do diplomacy.','Compressed. Like your chance of winning that exchange.'],
         abyss: [
           'Bottomless pits remain bottomless.',
           'You missed the platform by a mile.',
@@ -1148,7 +1174,48 @@
       /* =======================================================================
          LEVEL DATA
          ======================================================================= */
-      function buildLevelData(levelId = 0) {
+      function buildLevelData(levelId = 0, compressionMode = false) {
+        if(levelId===3){
+          const platforms=[],spikes=[],lasers=[],crushers=[],portals=[],gravZones=[],checkpoints=[],signs=[];
+          const crawlers=[],compressors=[],saws=[],acidPools=[];
+          const add=(x,y,w,h,kind='solid',extra={})=>platforms.push({x,y,w,h,kind,origX:x,origY:y,state:'idle',timer:0,vx:0,vy:0,...extra});
+          const spike=(x,y,count,dir='up',kind='static',extra={})=>spikes.push({x,y,w:count*18,h:16,count,dir,kind,active:kind==='static',warning:false,timer:0,...extra});
+          const sign=(x,y,msg,color='#8ffcff')=>signs.push({x,y,msg,color});
+          const names=['01 // THE WELCOME MAT','02 // TEETH IN THE WALLS','03 // THE MEMORY VAULT','04 // COMPRESSION DISTRICT','05 // THE CRAWLER NEST','06 // FALSE VICTORY','07 // THE LONG BETRAYAL','08 // PROMISES BROKEN'];
+          const zones=names.map((name,i)=>({id:i,name,startX:i*3990,endX:(i+1)*3990,spawnX:i*3990+72,spawnY:360}));
+          for(let z=0;z<8;z++){
+            const base=z*3990;add(base,420,225,140);
+            sign(base+28,350,['WELCOME BACK. WE FIXED NOTHING.','THE HAZARDS ARE MOSTLY FRIENDLY.','YOUR MEMORY IS THE REAL OBSTACLE.','PLEASE KEEP LIMBS INSIDE THE CHAMBER.','THE CRAWLERS ARE JUST HERE TO HELP.','CONGRATULATIONS IN ADVANCE. (NOT REALLY.)','YOU ARE TOO FAR IN TO QUIT NOW.','THE EXIT IS DEFINITELY NOT A LIE.'][z]);
+            const hs=[390,350,330,380,345,400,355,370,320,385,350,405,340,375,330,390];
+            for(let i=0;i<16;i++){
+              const x=base+270+i*205,y=hs[(i+z*3)%16];let kind='solid',ex={};
+              if(i%7===3){kind='moving';ex={moveX:i%2?26:0,moveY:-34,speed:1.45+(z%3)*.12,phase:i*.37+z*.6};}
+              else if(i%8===5){kind='memory';}
+              else if(i%6===2){kind='disappear';ex={vanishDelay:.34,respawnTime:1.7};}
+              else if(i%9===7){kind='fake';ex={collapseDelay:.12};}
+              add(x,y,132,22,kind,ex);
+              if(i%4===1)spike(x+54,y-16,2,'up',i%8===1?'ambush':'static',{triggerDist:78,warnTime:.34});
+              if(i%6===4)spike(x+45,y-74,2,'down','ambush',{triggerDist:72,warnTime:.38});
+              if(i%5===0&&i>0)acidPools.push({x:x-54,y:418,w:52,h:16});
+            }
+            add(base+3550,420,345,140);checkpoints.push({x:base+3690,y:364,w:24,h:56,zoneId:z,activated:false,fake:false});
+            if(z%2===0){lasers.push({x:base+1080,y:190,w:12,h:205,period:2.05,phase:z*.31,onRatio:.43,on:false,warn:false});crushers.push({x:base+1900,y:105,w:58,h:58,baseY:105,dropY:350,period:2.25,phase:z*.43});}
+            else{lasers.push({x:base+2350,y:180,w:12,h:220,period:1.92,phase:z*.27,onRatio:.46,on:false,warn:false});crushers.push({x:base+2980,y:100,w:58,h:58,baseY:100,dropY:350,period:2.12,phase:z*.37});}
+            saws.push({x:base+1510,y:285,baseY:285,amp:38,r:15,speed:1.65,phase:z*.72});
+            const cy=hs[(7+z*3)%16]-24;crawlers.push({x:base+1730,y:cy,w:34,h:24,minX:base+1705,maxX:base+1837,dir:1,baseSpeed:72,huntSpeed:112});
+            if(z===2||z===6)gravZones.push({x:base+2450,y:180,w:250,h:210,dir:-1});
+            if(z===3||z===5)portals.push({x:base+3200,y:356,w:28,h:64,targetX:base+3400,targetY:350,color:PALETTE.portalCyan});
+            acidPools.push({x:base+620,y:418,w:92,h:18},{x:base+2780,y:418,w:108,h:18});
+          }
+          add(23850,420,220,140);sign(23872,350,'EXIT AHEAD. YOU CAN STOP SWEATING.');
+          add(24070,420,160,30,'fakeExitFloor');add(24320,380,105,22,'escapeBridge',{hiddenUntilTroll:true});add(24505,350,100,22,'escapeBridge',{hiddenUntilTroll:true,crumblesOnStep:true});
+          const fakeExit={x:23942,y:344,w:48,h:76,triggered:false},fakeExitTwo={x:30480,y:344,w:48,h:76,triggered:false},fakeCongrats={x:23870,y:300,w:210,h:82,triggered:false};
+          sign(29700,350,'THE END IS RIGHT THERE. HONEST.');
+          add(30010,420,190,140);add(30200,390,105,22,'memory');add(30370,420,175,140);add(30580,380,90,22,'moving',{moveX:0,moveY:-34,speed:1.8,phase:1.2});add(30745,420,155,140);add(30930,380,82,22,'disappear',{vanishDelay:.3,respawnTime:1.6});add(31075,420,180,140);add(31255,380,92,22,'memory');add(31425,420,260,140);add(31710,420,330,140);
+          spike(31815,404,2,'up','ambush',{triggerDist:76,warnTime:.4});const trueExit={x:31955,y:340,w:56,h:80};
+          if(compressionMode){[3,5,7].forEach((z,i)=>compressors.push({x:z*3990+2470,y:190,w:245,h:230,period:5.8,phase:i*1.37,openWidth:174,closedWidth:62,gap:174,warning:false}));sign(3*3990+2470,155,'COMPRESSION MODE: WAIT FOR THE GREEN OPENING.','#ff8b8b');sign(5*3990+2470,155,'THE WALLS CLOSE IN. YOUR EXIT DOES NOT.','#ff8b8b');}
+          return {platforms,spikes,lasers,crushers,portals,gravZones,checkpoints,signs,crawlers,compressors,saws,acidPools,fakeExit,fakeExitTwo,fakeCongrats,trueExit,zones,endX:32100};
+        }
         if (levelId === 2) {
           const platforms=[],spikes=[],lasers=[],crushers=[],portals=[],gravZones=[],checkpoints=[],signs=[];
           const add=(x,y,w,h,kind='solid',extra={})=>platforms.push({x,y,w,h,kind,origX:x,origY:y,state:'idle',timer:0,vx:0,vy:0,...extra});
@@ -1513,6 +1580,8 @@
 
           this.state = 'MENU';
           this.levelId = 0;
+          this.compressionMode = false;
+          this.levelEndX = LEVEL_END_X;
           this.checkpointMode = true;
           this.touchMode = 'AUTO';
           this.hasActiveRun = false;
@@ -1521,12 +1590,14 @@
           this.controlLayout = this.loadControlLayout();
           this.layoutBeforeEdit = null;
           this.deathMessageTimer = null;
+          this.trollMessageTimer = null;
 
           this.deaths = 0;
           this.runTime = 0;
           this.bestTime = null;
           this.bestDeaths = null;
-          this.zones = this.levelId === 2 ? LEVEL3_ZONES : ZONES;
+          this.zones = this.levelId === 3 ? LEVEL4_ZONES : (this.levelId === 2 ? LEVEL3_ZONES : ZONES);
+          this.levelEndX = this.levelId === 3 ? LEVEL4_END_X : LEVEL_END_X;
           this.currentZone = this.zones[0];
           this.spawnPoint = { x: this.zones[0].spawnX, y: this.zones[0].spawnY };
 
@@ -1540,7 +1611,7 @@
           this.cam = { x: 0, y: 0, shakeMag: 0, glitchTimer: 0 };
           this.keys = { left: false, right: false, jump: false };
 
-          this.level = buildLevelData(this.levelId);
+          this.level = buildLevelData(this.levelId, this.compressionMode);
           this.player = this.createPlayer();
 
           this.accumulator = 0;
@@ -1777,9 +1848,12 @@
 
           document.getElementById('btn-mode').addEventListener('click', (e) => {
             this.checkpointMode = !this.checkpointMode;
-            e.currentTarget.textContent = this.checkpointMode
-              ? 'CHECKPOINTS: ON'
-              : 'CHECKPOINTS: OFF';
+            e.currentTarget.textContent = this.checkpointMode ? 'CHECKPOINTS: ON' : 'CHECKPOINTS: OFF';
+          });
+          document.getElementById('btn-compression-mode').addEventListener('click', (e) => {
+            this.compressionMode = !this.compressionMode;
+            e.currentTarget.textContent = this.compressionMode ? 'COMPRESSION CHAMBERS: ON' : 'COMPRESSION CHAMBERS: OFF';
+            e.currentTarget.style.borderColor = this.compressionMode ? '#ff7777' : '';
           });
 
           document.getElementById('btn-touch-mode').addEventListener('click', (e) => {
@@ -2064,7 +2138,8 @@
            ===================================================================== */
         startNewRun(levelId = this.levelId) {
           this.levelId = levelId;
-          this.zones = this.levelId === 2 ? LEVEL3_ZONES : ZONES;
+          this.zones = this.levelId === 3 ? LEVEL4_ZONES : (this.levelId === 2 ? LEVEL3_ZONES : ZONES);
+          this.levelEndX = this.levelId === 3 ? LEVEL4_END_X : LEVEL_END_X;
           this.deaths = 0;
           this.runTime = 0;
           this.attemptDuration = 0;
@@ -2073,7 +2148,7 @@
           this.spawnPoint = { x: this.zones[0].spawnX, y: this.zones[0].spawnY };
           this.hasActiveRun = true;
 
-          this.level = buildLevelData(this.levelId);
+          this.level = buildLevelData(this.levelId, this.compressionMode);
           this.player = this.createPlayer();
           this.cam.x = 0;
           this.cam.y = 0;
@@ -2130,16 +2205,22 @@
           this.deathMessageTimer = null;
           document.getElementById('death-banner').classList.remove('show');
         }
+        showTrollMessage(message) {
+          const el=document.getElementById('troll-banner');
+          if(this.trollMessageTimer!==null)clearTimeout(this.trollMessageTimer);
+          el.textContent=message;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+          this.trollMessageTimer=setTimeout(()=>{el.classList.remove('show');this.trollMessageTimer=null;},2400);
+        }
 
         respawnAtCheckpoint(fromDeath = true) {
           this.attemptDuration = 0;
           if (!this.checkpointMode && fromDeath) {
             this.currentZone = this.zones[0];
             this.spawnPoint = { x: this.zones[0].spawnX, y: this.zones[0].spawnY };
-            this.level = buildLevelData(this.levelId);
+            this.level = buildLevelData(this.levelId, this.compressionMode);
           } else {
             for (const p of this.level.platforms) {
-              if (p.kind === 'fake' || p.kind === 'disappear' || p.kind === 'fallingBlock' || p.kind === 'trollShift' || p.kind === 'fakeExitFloor') {
+              if (p.kind === 'fake' || p.kind === 'disappear' || p.kind === 'fallingBlock' || p.kind === 'trollShift' || p.kind === 'fakeExitFloor' || p.kind === 'memory') {
                 p.x = p.origX;
                 p.y = p.origY;
                 p.state = 'idle';
@@ -2166,6 +2247,7 @@
             }
             this.level.fakeExit.triggered = false;
             this.level.fakeExitTwo.triggered = false;
+            if(this.level.fakeCongrats)this.level.fakeCongrats.triggered=false;
           }
 
           this.player = this.createPlayer();
@@ -2216,7 +2298,7 @@
           document.getElementById('timer-display').textContent = this.formatTime(this.runTime);
           document.getElementById('death-display').textContent = String(this.deaths);
           document.getElementById('zone-label').textContent = this.currentZone.name;
-          const pct = Math.max(0, Math.min(100, (this.player.x / LEVEL_END_X) * 100));
+          const pct = Math.max(0, Math.min(100, (this.player.x / this.levelEndX) * 100));
           document.getElementById('zone-progress').style.width = `${pct.toFixed(1)}%`;
         }
 
@@ -2334,7 +2416,7 @@
 
           this.evaluateInteractions();
 
-          const targetCamX = Math.max(0, Math.min(LEVEL_END_X - this.viewW * 0.65, p.x - this.viewW * 0.34));
+          const targetCamX = Math.max(0, Math.min(this.levelEndX - this.viewW * 0.65, p.x - this.viewW * 0.34));
           this.cam.x += (targetCamX - this.cam.x) * Math.min(1, dt * 9.5);
 
           this.updateHUD();
@@ -2352,6 +2434,9 @@
               plat.y = plat.origY + (plat.moveY || 0) * 0.5 * (1 + osc);
               plat.vx = (plat.x - prevX) / dt;
               plat.vy = (plat.y - prevY) / dt;
+            } else if (plat.kind === 'memory') {
+              if(plat.state==='shaking'){plat.timer-=dt;if(plat.timer<=0){plat.state='fallen';plat.timer=2;this.sound.crumble();this.particles.burst(plat.x+plat.w*.5,plat.y+8,16,160,[PALETTE.rose,PALETTE.crimson],.4,3,480);}}
+              else if(plat.state==='fallen'){plat.timer-=dt;if(plat.timer<=0)plat.state='idle';}
             } else if (plat.kind === 'fake' || plat.kind === 'fakeExitFloor') {
               if (plat.state === 'shaking') {
                 plat.timer -= dt;
@@ -2417,6 +2502,19 @@
             }
           }
 
+          for(const c of (this.level.crawlers||[])){
+            if(playerActive){const dx=(p.x+p.w*.5)-(c.x+c.w*.5);if(Math.abs(dx)<260){c.dir=Math.sign(dx)||c.dir;c.x+=c.dir*c.huntSpeed*dt;}else c.x+=c.dir*c.baseSpeed*dt;}
+            else c.x+=c.dir*c.baseSpeed*dt;
+            if(c.x<c.minX){c.x=c.minX;c.dir=1;}if(c.x+c.w>c.maxX){c.x=c.maxX-c.w;c.dir=-1;}
+          }
+          for(const saw of (this.level.saws||[]))saw.y=saw.baseY+Math.sin(this.globalTime*saw.speed+saw.phase)*saw.amp;
+          for(const chamber of (this.level.compressors||[])){
+            const t=((this.globalTime+chamber.phase)%chamber.period)/chamber.period;
+            if(t<.18){chamber.gap=chamber.openWidth;chamber.warning=false;}
+            else if(t<.34){const k=(t-.18)/.16;chamber.gap=chamber.openWidth+(chamber.closedWidth-chamber.openWidth)*k;chamber.warning=true;}
+            else if(t<.62){chamber.gap=chamber.closedWidth;chamber.warning=true;}
+            else{const k=Math.min(1,(t-.62)/.25);chamber.gap=chamber.closedWidth+(chamber.openWidth-chamber.closedWidth)*k;chamber.warning=false;}
+          }
           for (const s of this.level.spikes) {
             if (s.kind === 'ambush') {
               if (!s.active && !s.warning && playerActive) {
@@ -2466,7 +2564,7 @@
 
         isPlatformSolid(plat) {
           if (plat.kind === 'escapeBridge' && plat.hiddenUntilTroll) return false;
-          if ((plat.kind === 'fake' || plat.kind === 'disappear' || plat.kind === 'fakeExitFloor' || plat.kind === 'escapeBridge') && plat.state === 'fallen') {
+          if ((plat.kind === 'fake' || plat.kind === 'disappear' || plat.kind === 'memory' || plat.kind === 'fakeExitFloor' || plat.kind === 'escapeBridge') && plat.state === 'fallen') {
             return false;
           }
           return true;
@@ -2497,7 +2595,8 @@
                 if (plat.kind === 'moving') p.ridingPlatform = plat;
                 if (!wasOnGround) this.sound.land();
 
-                if (plat.kind === 'fake' && plat.state === 'idle') {
+                if(plat.kind==='memory'&&plat.state==='idle'){if(plat.memoryUsed){plat.state='shaking';plat.timer=.38;}else{plat.memoryUsed=true;this.particles.burst(plat.x+plat.w*.5,plat.y,7,90,[PALETTE.white,PALETTE.rose],.22,2,0);}}
+                else if (plat.kind === 'fake' && plat.state === 'idle') {
                   plat.state = 'shaking';
                   plat.timer = plat.collapseDelay;
                 } else if (plat.kind === 'disappear' && plat.state === 'idle') {
@@ -2531,12 +2630,15 @@
           }
 
           for (const l of this.level.lasers) {
-            if (l.on && this.aabb(hurtBox, l)) {
-              this.killPlayer('laser');
-              return;
-            }
+            if (l.on && this.aabb(hurtBox, l)) { this.killPlayer('laser'); return; }
           }
-
+          for(const c of (this.level.crawlers||[])){if(this.aabb(hurtBox,c)){this.killPlayer('crawler');return;}}
+          for(const saw of (this.level.saws||[])){const hit={x:saw.x-saw.r,y:saw.y-saw.r,w:saw.r*2,h:saw.r*2};if(this.aabb(hurtBox,hit)){this.killPlayer('saw');return;}}
+          for(const acid of (this.level.acidPools||[])){if(this.aabb(hurtBox,acid)){this.killPlayer('acid');return;}}
+          for(const chamber of (this.level.compressors||[])){
+            const side=(chamber.w-chamber.gap)*.5,left={x:chamber.x,y:chamber.y,w:side,h:chamber.h},right={x:chamber.x+side+chamber.gap,y:chamber.y,w:side,h:chamber.h};
+            if(this.aabb(hurtBox,left)||this.aabb(hurtBox,right)){this.killPlayer('compression');return;}
+          }
           for (const c of this.level.crushers) {
             if (this.aabb(hurtBox, c)) {
               this.killPlayer('crusher');
@@ -2590,6 +2692,8 @@
             this.particles.burst(fe.x + 23, fe.y + 38, 28, 260, [PALETTE.crimson, PALETTE.white], 0.5, 4, 200);
           }
 
+          const congrats=this.level.fakeCongrats;
+          if(congrats&&!congrats.triggered&&this.aabb(p,congrats)){congrats.triggered=true;this.showTrollMessage('CONGRATULATIONS! YOU BEAT SONIKO. JUST KIDDING. KEEP RUNNING.');this.sound.troll();this.cam.glitchTimer=.55;}
           const fe2 = this.level.fakeExitTwo;
           if (!fe2.triggered && this.aabb(p, fe2)) {
             fe2.triggered = true;
@@ -2640,7 +2744,8 @@
           const camY = Math.round(this.cam.y + shakeY);
 
           const bgGrad = ctx.createLinearGradient(0, 0, 0, this.viewH);
-          if (this.levelId === 2) {
+          if(this.levelId===3){bgGrad.addColorStop(0,'#07131b');bgGrad.addColorStop(.48,'#102c35');bgGrad.addColorStop(1,'#24152b');}
+          else if (this.levelId === 2) {
             bgGrad.addColorStop(0, '#080b20'); bgGrad.addColorStop(0.48, '#14264a'); bgGrad.addColorStop(1, '#351b42');
           } else {
             bgGrad.addColorStop(0, '#070607'); bgGrad.addColorStop(0.65, '#081526'); bgGrad.addColorStop(1, '#0A2342');
@@ -2648,8 +2753,8 @@
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, this.viewW, this.viewH);
 
-          this.renderParallaxLayer(ctx, camX * 0.18, 130, 210, '#0C1A2C', true);
-          this.renderParallaxLayer(ctx, camX * 0.42, 85, 290, this.levelId === 2 ? '#182545' : '#10233A', false);
+          this.renderParallaxLayer(ctx, camX * 0.18, 130, 210, this.levelId===3?'#102b30':'#0C1A2C', true);
+          this.renderParallaxLayer(ctx, camX * 0.42, 85, 290, this.levelId === 2 ? '#182545' : (this.levelId===3?'#19363d':'#10233A'), false);
           if (this.levelId === 2) { this.renderParallaxLayer(ctx, camX * 0.09, 210, 165, '#10172f', true); this.renderParallaxLayer(ctx, camX * 0.68, 64, 245, '#25304b', false); }
 
           if (this.level.signs) for (const sign of this.level.signs) {
@@ -2701,7 +2806,7 @@
             }
 
             let rimColor = PALETTE.crimson;
-            if (plat.kind === 'disappear') rimColor = PALETTE.rose;
+            if (plat.kind === 'disappear' || plat.kind === 'memory') rimColor = PALETTE.rose;
             else if (plat.kind === 'moving' || plat.kind === 'escapeBridge') rimColor = PALETTE.white;
             else if (plat.kind === 'fallingBlock') rimColor = PALETTE.blood;
 
@@ -2788,6 +2893,11 @@
             ctx.fillRect(cx + 3, cy + c.h - 6, c.w - 6, 6);
           }
 
+          for(const acid of (this.level.acidPools||[])){const ax=Math.round(acid.x-camX),ay=Math.round(acid.y-camY);if(ax+acid.w<-30||ax>this.viewW+30)continue;ctx.fillStyle='rgba(90,255,90,.24)';ctx.fillRect(ax,ay,acid.w,acid.h);ctx.fillStyle='#8cff66';ctx.fillRect(ax,ay,acid.w,3);for(let q=0;q<acid.w;q+=14){ctx.fillStyle='rgba(220,255,170,.65)';ctx.fillRect(ax+q,ay+5+Math.sin(this.globalTime*4+q)*2,5,2);}}
+          for(const saw of (this.level.saws||[])){const sx=saw.x-camX,sy=saw.y-camY;if(sx<-40||sx>this.viewW+40)continue;ctx.save();ctx.translate(sx,sy);ctx.rotate(this.globalTime*5);ctx.fillStyle='#b9c4d6';ctx.strokeStyle=PALETTE.crimson;ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,r=k%2?saw.r*.72:saw.r*1.15,px=Math.cos(a)*r,py=Math.sin(a)*r;k?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=PALETTE.steelDark;ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();ctx.restore();}
+          for(const chamber of (this.level.compressors||[])){const x=chamber.x-camX,y=chamber.y-camY,left=(chamber.w-chamber.gap)*.5;if(x+chamber.w<-30||x>this.viewW+30)continue;ctx.fillStyle=chamber.warning?'rgba(255,70,70,.28)':'rgba(80,180,255,.18)';ctx.fillRect(x,y,left,chamber.h);ctx.fillRect(x+left+chamber.gap,y,left,chamber.h);ctx.fillStyle=chamber.warning?'#ff5a5a':'#7deaff';ctx.fillRect(x,y,left,5);ctx.fillRect(x+left+chamber.gap,y,left,5);ctx.strokeStyle=chamber.warning?'#ff7777':'#7deaff';ctx.lineWidth=2;ctx.strokeRect(x,y,chamber.w,chamber.h);ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(chamber.warning?'CLOSING':'OPEN WINDOW',x+chamber.w/2,y-7);}
+          for(const c of (this.level.crawlers||[])){const cx=Math.round(c.x-camX),cy=Math.round(c.y-camY);if(cx+c.w<-30||cx>this.viewW+30)continue;ctx.fillStyle='#1b202a';ctx.fillRect(cx+4,cy+5,c.w-8,c.h-7);ctx.fillStyle='#67788f';ctx.fillRect(cx+7,cy+2,c.w-14,10);ctx.fillStyle=PALETTE.crimson;ctx.fillRect(cx+(c.dir>0?22:6),cy+6,5,3);ctx.fillStyle='#9db2c9';for(let leg=0;leg<3;leg++){const lx=cx+5+leg*9;ctx.fillRect(lx,cy+16,3,6);ctx.fillRect(lx-2,cy+21,6,2);}ctx.fillStyle=PALETTE.white;ctx.fillRect(cx+13,cy+1,5,2);}
+
           for (const pt of this.level.portals) {
             const ptx = Math.round(pt.x - camX);
             const pty = Math.round(pt.y - camY);
@@ -2822,6 +2932,7 @@
 
           this.renderExitGate(ctx, this.level.fakeExit, camX, camY, this.level.fakeExit.triggered ? 'DENIED' : 'EXIT');
           this.renderExitGate(ctx, this.level.fakeExitTwo, camX, camY, this.level.fakeExitTwo.triggered ? 'NOPE' : 'EXIT');
+          if(this.level.fakeCongrats&&!this.level.fakeCongrats.triggered){const fc=this.level.fakeCongrats,fx=fc.x-camX,fy=fc.y-camY;if(fx+fc.w>-30&&fx<this.viewW+30){ctx.fillStyle='rgba(215,239,255,.13)';ctx.fillRect(fx,fy,fc.w,fc.h);ctx.strokeStyle=PALETTE.white;ctx.strokeRect(fx,fy,fc.w,fc.h);ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillStyle=PALETTE.white;ctx.fillText('CONGRATULATIONS!',fx+fc.w/2,fy+25);ctx.fillText('LEVEL COMPLETE',fx+fc.w/2,fy+43);}}
           this.renderExitGate(ctx, this.level.trueExit, camX, camY, 'EXTRACT', true);
 
           if (this.player.animState !== 'dead') {
