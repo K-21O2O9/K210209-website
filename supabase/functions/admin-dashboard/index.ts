@@ -23,7 +23,7 @@ function response(body: unknown, status: number, origin: string | null) {
     headers.set("Access-Control-Allow-Headers", "authorization, x-client-info, apikey, content-type");
     headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
   }
-  return new Response(JSON.stringify(body), { status, headers });
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
 Deno.serve(async (request: Request) => {
@@ -58,6 +58,18 @@ Deno.serve(async (request: Request) => {
 
     if (roleError) throw roleError;
     if (roleData?.role !== "master") return response({ error: "Master administrator access required." }, 403, origin);
+
+    const { data: rateAllowed, error: rateError } = await service.rpc("api_rate_limit", {
+      p_scope: "admin",
+      p_key_hash: await crypto.subtle.digest("SHA-256", new TextEncoder().encode(authData.user.id)).then((digest) =>
+        Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("")
+      ),
+      p_window_seconds: 60,
+      p_identity_limit: 30,
+      p_global_limit: 500,
+    });
+    if (rateError) throw rateError;
+    if (rateAllowed !== true) return response({ error: "Dashboard refresh limit reached. Retry shortly." }, 429, origin);
 
     const users = [];
     const pageSize = 1000;
