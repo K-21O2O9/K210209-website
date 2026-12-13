@@ -26,10 +26,21 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 <body>
 <header><div class="brand">K210209♤ <span>STUDIOS</span></div><a class="back" href="index.html">← Back to website</a></header>
 <main>
-<div class="eyebrow">Official information · Revision 1 · 11 December 2026</div>
+<div class="eyebrow">Official information · Revision 2 · 13 December 2026</div>
 <h1>Legal <span>& Policies</span></h1>
 <p class="intro">This page explains the terms for using K210209 Studios projects, how the website handles account and community information, and where to find each project's licence and notices.</p>
 <div class="notice"><strong>Important:</strong> These documents are a practical starting point, not legal advice or a guarantee of legal protection. They should be reviewed by a qualified Mauritius lawyer before being relied on as binding terms. No notice here removes rights that cannot legally be excluded.</div>
+<section aria-labelledby="legal-downloads-title" style="margin:24px 0;background:linear-gradient(145deg,#171010,#0c0c0c);border-color:rgba(255,65,65,.28);">
+<h2 id="legal-downloads-title">Public legal document downloads</h2>
+<p>Browse the full legal material or download the consolidated source-text collections. These include the project-specific terms and privacy notices, third-party inventories, and upstream licence texts collected during the repository review.</p>
+<div class="project-links">
+<a href="legal/PROJECT_LEGAL_ARCHIVE.md" download>↓ Download project legal archive</a>
+<a href="legal/THIRD_PARTY_LICENSES.md" download>↓ Download third-party licence texts</a>
+<a href="LEGAL.md" download>↓ Download website legal notes</a>
+<a href="LICENSE" download>↓ Download website copyright licence</a>
+</div>
+<p class="small">The archive contains text notices and licence documents, not project source-code bundles, font binaries, music permissions, or proof that every asset is cleared. The original repositories remain the source of truth.</p>
+</section>
 <nav class="nav" aria-label="Legal sections">
 <a href="#terms">Terms of Use</a><a href="#privacy">Privacy</a><a href="#copyright">Copyright & Licensing</a><a href="#third-party">Third-party Notices</a><a href="#disclaimer">Disclaimer</a><a href="#projects">Project Documents</a>
 </nav>
@@ -53,7 +64,8 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 </section>
 <section id="privacy">
 <h2>Privacy Notice</h2>
-<p>This notice covers the K210209 Studios website. It describes the current website features visible in the published source code; hosting and provider settings may change.</p>
+<p>This notice covers the K210209 Studios website. It describes the account and community features identified in the published source code; backend, hosting and provider settings may change and must be checked separately.</p>
+<p><strong>Website operator / contact:</strong> K210209 Studios is the publishing brand used for this independent project, not a claim that a company has been incorporated. Privacy requests can be sent to <a href="mailto:k210209.studios@gmail.com">k210209.studios@gmail.com</a>. The responsible operator's full legal identity and postal address should be confirmed and published where required by applicable law; this notice currently provides the brand and email contact only.</p>
 <h3>Information that may be processed</h3>
 <ul><li><strong>Account data:</strong> email address, account identifier, authentication/session information, and account metadata needed for registration, sign-in, and account status.</li><li><strong>Community data:</strong> display name, messages, customer-care content, game ideas, moderation status, and related account identifiers when you use those features.</li><li><strong>Agreement preference:</strong> a local browser-storage flag records whether the terms prompt was accepted; acceptance metadata may also be saved to the account profile.</li><li><strong>Technical data:</strong> standard request information may be processed by the website host, browser, and third-party services when the site loads.</li></ul>
 <h3>Why it is used</h3>
@@ -64,6 +76,10 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 <p>Session and preference data may be stored in your browser. Account and community records may be stored by the configured backend. Retention depends on feature needs, backend configuration, moderation/legal requirements, and provider settings. No internet service can be guaranteed completely secure; use a unique password and avoid sending sensitive information.</p>
 <h3>Your choices</h3>
 <p>You can stop using the website, sign out, and contact the studio to ask about access, correction, or deletion of information under its control. Some records may need to be retained for security, legal, or operational reasons, and information held by a service provider may require a request through that provider. Use the Contact Info section of the main website and identify the account or content concerned. Do not send your password.</p>
+<h3>Data subject rights and complaints</h3>
+<p>Subject to applicable law, you may request access to your personal data, correction of inaccurate data, erasure, restriction of processing, or object to processing. Where processing relies on consent, you may withdraw consent without affecting processing that took place before withdrawal. You may also complain to the Mauritius Data Protection Commissioner.</p>
+<p>Official information: <a href="https://dataprotection.govmu.org/Pages/The%20Law/Data-Protection-Act-2017.aspx" target="_blank" rel="noopener noreferrer">Data Protection Act 2017</a>, <a href="https://dataprotection.govmu.org/Pages/Data%20Subjects/Rights-of-Accesss.aspx" target="_blank" rel="noopener noreferrer">Data subject access rights</a>, and <a href="https://dataprotection.govmu.org/Pages/Home%20-%20Pages/Take%20Action/RegistrationRenewal-of-ControllersProcessors.aspx" target="_blank" rel="noopener noreferrer">controller/processor registration information</a>. The public notice itself is not proof of registration.</p>
+<p>Data Protection Office contact: <a href="mailto:dpo@govmu.org">dpo@govmu.org</a>.</p>
 <h3>Children and sensitive information</h3>
 <p>Do not submit sensitive personal information through public or community features. Where local law requires parental consent or additional safeguards for a child to use an account or community feature, those requirements apply. This website is not designed to collect sensitive personal data.</p>
 </section>
@@ -76,7 +92,12 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 </section>
 <section id="third-party">
 <h2>Third-party Notices</h2>
-<p>Some projects load open-source libraries, fonts, icons, or media from external CDNs. Each component remains subject to its own licence and attribution requirements. Known dependencies are listed in the individual project's <strong>LEGAL.md</strong>.</p>
+<p>The website and its associated projects use third-party software and fonts. Their licences apply only to those components; they do not grant rights to original K210209 Studios materials. The consolidated <a href="legal/THIRD_PARTY_LICENSES.md" download>third-party licence text collection</a> contains upstream licence texts collected for identified components. The <a href="legal/PROJECT_LEGAL_ARCHIVE.md" download>project legal archive</a> contains the 14 project legal notices and third-party inventories.</p>
+<ul>
+<li><strong>Main website:</strong> Google Fonts / Pixelify Sans (SIL OFL 1.1); Supabase JavaScript client v2 (MIT); EmailJS Browser SDK v3 (BSD-3-Clause). The website source currently contains placeholder EmailJS public/service/template configuration, so this notice does not claim that its email automation is configured or working.</li>
+<li><strong>Associated projects:</strong> known inventories identify Tailwind CSS (MIT), MathJax 3 (Apache-2.0), KaTeX 0.16.8 (MIT), Three.js (MIT), Chart.js (MIT), Font Awesome Free (code MIT, icons CC BY 4.0, font files SIL OFL 1.1), Lucide (ISC, with a Feather-derived icon MIT notice), and Google Fonts typefaces under their font-specific licences.</li>
+<li><strong>Unpinned or externally hosted resources:</strong> some projects use unpinned CDN URLs. The exact version served can change and must be checked before redistribution. One project inventory flags polyfill.io; its current operator, terms and security posture have not been verified here. Review and remove/replace it if not essential.</li>
+</ul>
 <p><strong>Unverified media warning:</strong> the Mirror-Verse repository contains audio files attributed by filename to Eric Skiff and William Rosati, and Scoundrel contains an audio file named “False Sympathy (No Mercy)”. The source and applicable permissions for these recordings have not been verified. The website repository also contains an MP3 whose rights status has not been verified. These files are not covered by K210209 Studios' proprietary licence. Keep them only if you can document the necessary rights and attribution; otherwise remove or replace them.</p>
 <p>CDN-hosted resources may receive standard connection information when requested. Review the relevant provider policies before relying on those services.</p>
 </section>
@@ -94,8 +115,8 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 </section>
 <section id="contact">
 <h2>Contact & Rights Requests</h2>
-<p>For privacy questions, permission requests, copyright concerns, or corrections to these notices, use the <a href="index.html">Contact Info</a> section on the main website. Include the relevant project and file path, and share only the information needed to identify the request.</p>
-<p class="small">Last updated: 11 December 2026. These notices should be reviewed whenever a project adds accounts, analytics, payment features, new third-party assets, or new data processing.</p>
+<p>For privacy questions, permission requests, copyright concerns, or corrections to these notices, email <a href="mailto:k210209.studios@gmail.com">k210209.studios@gmail.com</a> or use the <a href="index.html">Contact Info</a> section on the main website. Include the relevant project and file path, and share only the information needed to identify the request. Do not send passwords or unnecessary sensitive information.</p>
+<p class="small">Last updated: 13 December 2026. These notices should be reviewed whenever a project adds accounts, analytics, payment features, new third-party assets, or new data processing.</p>
 </section>
 </main>
 <footer>© 2026 K210209 Studios · Original materials reserved to their respective rights holders.</footer>
