@@ -3124,7 +3124,7 @@ async function updateAuthUI(user) {
         loggedInState.style.display = "block";
         document.getElementById("userAvatar").src = safeAvatarUrl(meta.avatar_url);
         document.getElementById("userName").textContent = meta.full_name || meta.name || "Player";
-        document.getElementById("userEmail").textContent = user.id || "";
+        document.getElementById("userEmail").textContent = user.email || "";
         menuAccountLink.textContent = "Profile";
         profileNameInput.value = meta.full_name || meta.name || "";
         
