@@ -735,6 +735,11 @@
             <span class="level-name">VERTIGO PROTOCOL</span>
             <span class="level-meta">THE FLOOR IS LYING</span>
           </button>
+          <button class="level-card" data-level="2">
+            <span class="level-number">03</span>
+            <span class="level-name">FRACTURED REALITY</span>
+            <span class="level-meta">TRUST NOTHING. LEARN EVERYTHING.</span>
+          </button>
         </div>
         <button id="btn-level-select-back" class="menu-btn">← BACK</button>
       </div>
@@ -820,12 +825,20 @@
         { id: 4, name: '05 // THE CORE', startX: 8100, endX: 10550, spawnX: 8160, spawnY: 360 }
       ];
 
+      const LEVEL3_ZONES = [
+        {id:0,name:'01 // FLOODED NEON DISTRICT',startX:0,endX:1510,spawnX:90,spawnY:360},
+        {id:1,name:'02 // GLASS CANOPY',startX:1510,endX:3020,spawnX:1550,spawnY:330},
+        {id:2,name:'03 // SUNKEN REACTOR',startX:3020,endX:4740,spawnX:3060,spawnY:330},
+        {id:3,name:'04 // FRACTURED SKY',startX:4740,endX:7225,spawnX:4780,spawnY:330}
+      ];
       const LEVEL_END_X = 10440;
 
       const DEATH_QUOTES = {
         spike: [
           'The spikes were lonely. Thanks for visiting.',
           'Pointy crimson triangles mean DANGER, genius.',
+          'You just got outplayed by decorative triangles.',
+          'That landing had the confidence of a shopping trolley.',
           'Excellent jump height. Catastrophic landing.',
           'Precision is optional, apparently.',
           'You dove straight onto that like a mattress.',
@@ -1127,6 +1140,43 @@
          LEVEL DATA
          ======================================================================= */
       function buildLevelData(levelId = 0) {
+        if (levelId === 2) {
+          const platforms=[],spikes=[],lasers=[],crushers=[],portals=[],gravZones=[],checkpoints=[],signs=[];
+          const add=(x,y,w,h,kind='solid',extra={})=>platforms.push({x,y,w,h,kind,origX:x,origY:y,state:'idle',timer:0,vx:0,vy:0,...extra});
+          const spike=(x,y,count,dir='up',kind='static',extra={})=>spikes.push({x,y,w:count*18,h:16,count,dir,kind,active:kind==='static',warning:false,timer:0,...extra});
+          const sign=(x,y,msg,color='#8ffcff')=>signs.push({x,y,msg,color});
+          add(0,420,330,140); sign(90,350,'WELCOME TO THE SAFE ROUTE');
+          add(390,390,105,22,'moving',{moveX:0,moveY:-48,speed:1.15,phase:0});
+          add(570,350,190,24); spike(680,334,2);
+          add(820,420,250,140); sign(855,365,'TOTALLY NORMAL FLOOR');
+          add(1070,420,90,24,'fake',{collapseDelay:.12});
+          add(1200,390,220,170); checkpoints.push({x:1360,y:334,w:24,h:56,zoneId:0,activated:false,fake:false});
+          add(1510,390,120,24,'moving',{moveX:70,moveY:-25,speed:1.25,phase:.8});
+          add(1710,320,170,24); spike(1800,304,2,'down');
+          add(1940,390,260,170); lasers.push({x:2020,y:205,w:12,h:185,period:2.15,phase:.15,onRatio:.42,on:false,warn:false});
+          sign(1955,345,'WAIT FOR THE BLUE PULSE');
+          add(2240,360,100,22,'disappear',{vanishDelay:.42,respawnTime:1.8});
+          add(2410,320,170,24); add(2640,390,250,170); checkpoints.push({x:2820,y:334,w:24,h:56,zoneId:1,activated:false,fake:false});
+          add(3020,390,170,170); add(3220,350,105,22,'moving',{moveX:0,moveY:-55,speed:1.3,phase:1.1});
+          add(3410,310,170,24); spike(3500,294,2); add(3630,390,330,170);
+          crushers.push({x:3710,y:120,w:48,h:48,baseY:120,dropY:320,period:2.35,phase:.8});
+          sign(3650,345,'THE CEILING IS DECORATIVE. PROBABLY.');
+          add(4000,350,90,22,'fake',{collapseDelay:.13}); add(4160,310,100,22,'moving',{moveX:45,moveY:-20,speed:1.2,phase:2});
+          add(4350,390,250,170); checkpoints.push({x:4540,y:334,w:24,h:56,zoneId:2,activated:false,fake:false});
+          add(4740,390,150,170); portals.push({x:4800,y:326,w:28,h:64,targetX:5035,targetY:300,color:PALETTE.portalCyan});
+          add(5000,330,150,22); gravZones.push({x:4980,y:180,w:190,h:150,dir:-1});
+          add(5230,390,220,170); spike(5350,374,2,'up','ambush',{triggerDist:72,warnTime:.32});
+          add(5510,350,100,22,'moving',{moveX:0,moveY:-42,speed:1.2,phase:.5}); add(5700,310,170,24);
+          add(5920,390,270,170); lasers.push({x:6000,y:205,w:12,h:185,period:2.25,phase:.9,onRatio:.4,on:false,warn:false});
+          checkpoints.push({x:6130,y:334,w:24,h:56,zoneId:3,activated:false,fake:false});
+          add(6350,390,170,170); add(6570,350,100,22,'disappear',{vanishDelay:.48,respawnTime:1.8});
+          add(6750,310,130,24); spike(6820,294,2,'down','ambush',{triggerDist:78,warnTime:.34});
+          add(6950,390,300,170); sign(6980,345,'EXIT AHEAD. NO TRICKS. HONEST.');
+          const fakeExit={x:7040,y:304,w:46,h:76,triggered:false};
+          const fakeExitTwo={x:0,y:0,w:0,h:0,triggered:true};
+          const trueExit={x:7170,y:300,w:54,h:80};
+          return {platforms,spikes,lasers,crushers,portals,gravZones,checkpoints,signs,fakeExit,fakeExitTwo,trueExit};
+        }
         if (levelId === 1) {
           const platforms = [], spikes = [], lasers = [], crushers = [], portals = [], gravZones = [], checkpoints = [];
           const add = (x,y,w,h,kind='solid',extra={}) => platforms.push({x,y,w,h,kind,origX:x,origY:y,state:'idle',timer:0,vx:0,vy:0,...extra});
@@ -1407,8 +1457,9 @@
           this.runTime = 0;
           this.bestTime = null;
           this.bestDeaths = null;
-          this.currentZone = ZONES[0];
-          this.spawnPoint = { x: ZONES[0].spawnX, y: ZONES[0].spawnY };
+          this.zones = this.levelId === 2 ? LEVEL3_ZONES : ZONES;
+          this.currentZone = this.zones[0];
+          this.spawnPoint = { x: this.zones[0].spawnX, y: this.zones[0].spawnY };
 
           this.deathMemory = this.createDeathMemory();
           this.attemptDuration = 0;
@@ -1944,12 +1995,13 @@
            ===================================================================== */
         startNewRun(levelId = this.levelId) {
           this.levelId = levelId;
+          this.zones = this.levelId === 2 ? LEVEL3_ZONES : ZONES;
           this.deaths = 0;
           this.runTime = 0;
           this.attemptDuration = 0;
           this.deathMemory = this.createDeathMemory();
-          this.currentZone = ZONES[0];
-          this.spawnPoint = { x: ZONES[0].spawnX, y: ZONES[0].spawnY };
+          this.currentZone = this.zones[0];
+          this.spawnPoint = { x: this.zones[0].spawnX, y: this.zones[0].spawnY };
           this.hasActiveRun = true;
 
           this.level = buildLevelData(this.levelId);
@@ -2013,8 +2065,8 @@
         respawnAtCheckpoint(fromDeath = true) {
           this.attemptDuration = 0;
           if (!this.checkpointMode && fromDeath) {
-            this.currentZone = ZONES[0];
-            this.spawnPoint = { x: ZONES[0].spawnX, y: ZONES[0].spawnY };
+            this.currentZone = this.zones[0];
+            this.spawnPoint = { x: this.zones[0].spawnX, y: this.zones[0].spawnY };
             this.level = buildLevelData(this.levelId);
           } else {
             for (const p of this.level.platforms) {
@@ -2138,6 +2190,13 @@
           if (p.portalCooldown > 0) p.portalCooldown = Math.max(0, p.portalCooldown - dt);
 
           let targetGrav = 1;
+          if (this.level.signs) for (const sign of this.level.signs) {
+            const sx=Math.round(sign.x-camX), sy=Math.round(sign.y-camY), sw=Math.max(150,sign.msg.length*7);
+            if(sx < -sw || sx > this.viewW+30) continue;
+            ctx.fillStyle='rgba(5,9,22,.9)'; ctx.fillRect(sx,sy,sw,24); ctx.strokeStyle=sign.color||PALETTE.portalCyan; ctx.lineWidth=1; ctx.strokeRect(sx,sy,sw,24);
+            ctx.font='bold 10px monospace'; ctx.textAlign='left'; ctx.fillStyle=sign.color||PALETTE.portalCyan; ctx.fillText(sign.msg,sx+7,sy+16);
+          }
+
           for (const gz of this.level.gravZones) {
             if (this.aabb(p, gz)) {
               targetGrav = gz.dir;
@@ -2204,9 +2263,9 @@
           else if (Math.abs(p.vx) > 25) p.animState = 'run';
           else p.animState = 'idle';
 
-          for (let i = ZONES.length - 1; i >= 0; i--) {
-            if (p.x >= ZONES[i].startX) {
-              this.currentZone = ZONES[i];
+          for (let i = this.zones.length - 1; i >= 0; i--) {
+            if (p.x >= this.zones[i].startX) {
+              this.currentZone = this.zones[i];
               break;
             }
           }
@@ -2519,14 +2578,17 @@
           const camY = Math.round(this.cam.y + shakeY);
 
           const bgGrad = ctx.createLinearGradient(0, 0, 0, this.viewH);
-          bgGrad.addColorStop(0, '#070607');
-          bgGrad.addColorStop(0.65, '#081526');
-          bgGrad.addColorStop(1, '#0A2342');
+          if (this.levelId === 2) {
+            bgGrad.addColorStop(0, '#080b20'); bgGrad.addColorStop(0.48, '#14264a'); bgGrad.addColorStop(1, '#351b42');
+          } else {
+            bgGrad.addColorStop(0, '#070607'); bgGrad.addColorStop(0.65, '#081526'); bgGrad.addColorStop(1, '#0A2342');
+          }
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, this.viewW, this.viewH);
 
           this.renderParallaxLayer(ctx, camX * 0.18, 130, 210, '#0C1A2C', true);
-          this.renderParallaxLayer(ctx, camX * 0.42, 85, 290, '#10233A', false);
+          this.renderParallaxLayer(ctx, camX * 0.42, 85, 290, this.levelId === 2 ? '#182545' : '#10233A', false);
+          if (this.levelId === 2) { this.renderParallaxLayer(ctx, camX * 0.09, 210, 165, '#10172f', true); this.renderParallaxLayer(ctx, camX * 0.68, 64, 245, '#25304b', false); }
 
           for (const gz of this.level.gravZones) {
             const gx = gz.x - camX;
