@@ -3331,6 +3331,35 @@ async function getAdminDashboard() {
     return adminDashboardInFlight;
 }
 
+function renderAdminPendingIdeas(ideas) {
+    const container = document.getElementById("adminPendingIdeasList");
+    if (!container) return;
+    container.dataset.loaded = "true";
+    if (!Array.isArray(ideas) || ideas.length === 0) {
+        container.innerHTML = "<div style='padding:18px;color:#999;text-align:center;'>No pending game idea submissions.</div>";
+        return;
+    }
+    container.innerHTML = ideas.map(item => {
+        const id = escapeHTML(String(item.id || ""));
+        const name = escapeHTML(String(item.user_name || "Anonymous"));
+        const idea = escapeHTML(String(item.idea || ""));
+        const date = item.created_at ? new Date(item.created_at).toLocaleString() : "";
+        return '<article style="background:#111;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;margin:10px 0;">' +
+            '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><strong style="color:#fff;">' + name + '</strong><small style="color:#888;">' + escapeHTML(date) + '</small></div>' +
+            '<p style="color:#ccc;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;">' + idea + '</p>' +
+            '<button type="button" onclick="approveAdminGameIdea(\'' + id + '\')" style="padding:9px 14px;background:#8b0000;color:#fff;border:0;border-radius:8px;cursor:pointer;">Approve</button></article>';
+    }).join("");
+}
+
+async function approveAdminGameIdea(id) {
+    if (!id || !GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id)) return;
+    const { error } = await supabaseClient.from("game_ideas").update({ approved: true }).eq("id", id);
+    if (error) { alert("Could not approve this submission: " + error.message); return; }
+    adminDashboardCache = null;
+    adminDashboardCacheAt = 0;
+    await loadAdminUserList(false);
+}
+
 function filterAdminUserCards() {
     const input = document.getElementById("adminUserSearchInput");
     const query = (input?.value || "").trim().toLowerCase();
@@ -3348,10 +3377,10 @@ async function loadAdminUserList(silent = false) {
     if (!list) return;
     adminRefreshInFlight = true;
     if (!silent && !list.dataset.loaded) list.innerHTML = "<div style='text-align:center;padding:35px;color:#aaa;'>Loading registered accounts…</div>";
-    if (!silent) loadPendingGameIdeas();
     try {
         const dashboard = await getAdminDashboard();
         const users = dashboard.users;
+        renderAdminPendingIdeas(dashboard.pendingIdeas || []);
         if (count) count.textContent = Number(dashboard.totalSignedIn || 0).toLocaleString();
         if (!users.length) list.innerHTML = "<div style='padding:20px;color:#aaa;text-align:center;'>No registered accounts found.</div>";
         else {
@@ -3369,8 +3398,11 @@ async function loadAdminUserList(silent = false) {
         }
         list.dataset.loaded = "true"; filterAdminUserCards();
     } catch (error) {
-        console.error("Admin account list refresh failed:", error);
-        if (!list.dataset.loaded) list.innerHTML = "<div style='padding:20px;color:#ff7777;'>Could not load registered accounts. Check admin database permissions.</div>";
+        console.error("Admin database refresh failed:", error);
+        const message = escapeHTML(error?.message || "Unknown database error");
+        if (!list.dataset.loaded) list.innerHTML = "<div style='padding:20px;color:#ff7777;'>Could not load registered accounts: " + message + "</div>";
+        const ideas = document.getElementById("adminPendingIdeasList");
+        if (ideas && !ideas.dataset.loaded) ideas.innerHTML = "<div style='padding:18px;color:#ff7777;'>Could not load pending submissions: " + message + "</div>";
     } finally { adminRefreshInFlight = false; }
 }
 
