@@ -153,25 +153,11 @@ Deno.serve(async (request: Request) => {
       .select("user_id,role");
     if (adminRolesError) throw adminRolesError;
 
-    const { data: presence, error: presenceError } = await service
-      .from("site_presence")
-      .select("session_id,user_id,last_seen,app_id,external_user_id,auth_source")
-      .gte("last_seen", new Date(Date.now() - 90_000).toISOString())
-      .order("last_seen", { ascending: false });
-    if (presenceError) throw presenceError;
-
-    const userMap = new Map(users.map((user) => [user.id, user]));
-    const visitors = (presence || []).map((entry) => {
-      const user = entry.user_id ? userMap.get(entry.user_id) : null;
-      return { ...entry, email: user?.email || null, name: user?.name || null };
-    });
-
-    return jsonResponse({
+return jsonResponse({
       users: users.map(({ id, email, name }) => ({ id, email, name })),
       adminRoles: adminRoles || [],
       totalSignedIn: users.filter((user) => user.last_sign_in_at).length,
-      visitors,
-      generatedAt: new Date().toISOString(),
+generatedAt: new Date().toISOString(),
     }, 200, origin);
   } catch (error) {
     if (error instanceof HttpError) return jsonResponse({ error: error.message }, error.status, origin);
