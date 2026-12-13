@@ -153,11 +153,20 @@ Deno.serve(async (request: Request) => {
       .select("user_id,role");
     if (adminRolesError) throw adminRolesError;
 
-return jsonResponse({
+    const { data: pendingIdeas, error: pendingIdeasError } = await service
+      .from("game_ideas")
+      .select("id,user_name,idea,created_at")
+      .eq("approved", false)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (pendingIdeasError) throw pendingIdeasError;
+
+    return jsonResponse({
       users: users.map(({ id, email, name }) => ({ id, email, name })),
       adminRoles: adminRoles || [],
+      pendingIdeas: pendingIdeas || [],
       totalSignedIn: users.filter((user) => user.last_sign_in_at).length,
-generatedAt: new Date().toISOString(),
+      generatedAt: new Date().toISOString(),
     }, 200, origin);
   } catch (error) {
     if (error instanceof HttpError) return jsonResponse({ error: error.message }, error.status, origin);
