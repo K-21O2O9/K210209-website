@@ -13,6 +13,7 @@
 const STUDIO_INBOX = "k210209.studios@gmail.com";
 const MAX_ALERTS_PER_DAY = 20;
 const MIN_SECONDS_BETWEEN_ALERTS = 30;
+const MAX_REQUEST_CHARS = 8192;
 
 function doGet() {
   return jsonResponse({ ok: true, service: "K210209 Studios email relay" });
@@ -25,8 +26,14 @@ function doPost(e) {
   }
 
   try {
-    const raw = e && e.postData && e.postData.contents ? e.postData.contents : "{}";
+    const raw = e && e.postData && typeof e.postData.contents === "string" ? e.postData.contents : "{}";
+    if (raw.length > MAX_REQUEST_CHARS) {
+      return jsonResponse({ ok: false, error: "request_too_large" });
+    }
     const data = JSON.parse(raw);
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return jsonResponse({ ok: false, error: "invalid_request" });
+    }
 
     if (!data || data.action !== "moderation-alert") {
       return jsonResponse({ ok: false, error: "unsupported_action" });
@@ -110,7 +117,8 @@ function doPost(e) {
 }
 
 function cleanText(value, maxLength) {
-  return String(value == null ? "" : value).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").slice(0, maxLength);
+  if (typeof value !== "string") return "";
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").slice(0, maxLength);
 }
 
 function escapeHtml(value) {

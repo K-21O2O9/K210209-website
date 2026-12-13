@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { readdir, readFile, writeFile, unlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const root = process.cwd();
+
+async function walk(dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    if (entry.name === ".git" || entry.name === "node_modules") continue;
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...await walk(path));
+    else files.push(path);
+  }
+  return files;
+}
+
+async function read(path) {
+  return readFile(join(root, path), "utf8");
+}
+
+const headers = await read("_headers");
+const siteWorker = await read("workers/k210209-website.js");
+const gameWorker = await read("workers/k210209-game-isolation.js");
+const index = await read("index.html");
+const emailRelay = await read("email/Code.gs");
+
+assert.match(headers, /Strict-Transport-Security/);
+assert.match(headers, /X-Content-Type-Options: nosniff/);
+assert.match(headers, /object-src 'none'/);
+assert.doesNotMatch(headers, /unsafe-eval/);
+
+assert.match(siteWorker, /Content-Security-Policy/);
+assert.match(siteWorker, /X-Content-Type-Options/);
+assert.match(siteWorker, /X-Frame-Options/);
+assert.match(siteWorker, /https:\/\/esm\.sh/);
+
+assert.match(gameWorker, /const MAX_HTML_BYTES = 2 \* 1024 \* 1024/);
+assert.match(gameWorker, /AbortSignal\.timeout\(12000\)/);
+assert.match(gameWorker, /reader\.read\(\)/);
+assert.match(gameWorker, /entries\.length > 50/);
+assert.match(gameWorker, /new TextDecoder\("utf-8", \{ fatal: true \}\)/);
+assert.match(gameWorker, /https:\/\/esm\.sh/);
+
+assert.match(index, /if \(!GLOBAL_USER \|\| !isMasterAdmin\(GLOBAL_USER\.id\)\)/);
+assert.match(index, /approveGameIdea\(\$\{escapeJSArg\(item\.id\)\}\)/);
+assert.match(index, /rejectGameIdea\(\$\{escapeJSArg\(item\.id\)\}\)/);
+assert.match(index, /trustedStudioWorker/);
+assert.match(index, /endsWith\("/);
+
+assert.match(emailRelay, /MAX_REQUEST_CHARS = 8192/);
+assert.match(emailRelay, /typeof value !== "string"/);
+assert.match(emailRelay, /const STUDIO_INBOX = "k210209\.studios@gmail\.com"/);
+assert.doesNotMatch(emailRelay, /data\.to\b|data\.recipient\b/);
+
+const allFiles = await walk(root);
+const htmlFiles = allFiles.filter((path) => path.toLowerCase().endsWith(".html"));
+let checkedScripts = 0;
+let counter = 0;
+
+for (const file of htmlFiles) {
+  const html = await readFile(file, "utf8");
+  const scripts = html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi);
+  for (const match of scripts) {
+    const attrs = match[1] || "";
+    if (/\bsrc\s*=/.test(attrs) || /type\s*=\s*["'](?:importmap|application\/json|application\/ld\+json)["']/i.test(attrs)) continue;
+    const extension = /type\s*=\s*["']module["']/i.test(attrs) ? ".mjs" : ".js";
+    const tempPath = join(tmpdir(), `k210209-inline-${process.pid}-${counter++}${extension}`);
+    try {
+      await writeFile(tempPath, match[2], "utf8");
+      const result = spawnSync(process.execPath, ["--check", tempPath], { encoding: "utf8" });
+      assert.equal(result.status, 0, `JavaScript syntax error in ${relative(root, file)}: ${result.stderr || result.stdout}`);
+      checkedScripts++;
+    } finally {
+      await unlink(tempPath).catch(() => {});
+    }
+  }
+}
+
+console.log(`Security audit passed. Checked ${htmlFiles.length} HTML documents and ${checkedScripts} inline scripts.`);

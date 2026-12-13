@@ -1,43 +1,92 @@
+const SUPABASE_ORIGIN = "https://qzubciaxoknwddcfuzuj.supabase.co";
+const WORKER_APP_ORIGINS = "https://*.k210209-studios.workers.dev";
+
+const BASE_HEADERS = {
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+  "X-Permitted-Cross-Domain-Policies": "none",
+  "X-Frame-Options": "SAMEORIGIN",
+  "X-DNS-Prefetch-Control": "off",
+  "X-Download-Options": "noopen"
+};
+
+const SITE_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' https: data: blob:",
+  `connect-src 'self' ${SUPABASE_ORIGIN} wss://qzubciaxoknwddcfuzuj.supabase.co`,
+  `frame-src 'self' ${WORKER_APP_ORIGINS}`,
+  "media-src 'self' https: data: blob:",
+  `form-action 'self' ${SUPABASE_ORIGIN}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+  "upgrade-insecure-requests"
+].join("; ");
+
+const GAME_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.tailwindcss.com https://esm.sh",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
+  "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:",
+  "img-src 'self' https: data: blob:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://esm.sh",
+  `frame-src 'self' ${WORKER_APP_ORIGINS}`,
+  "media-src 'self' https: data: blob:",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+  "upgrade-insecure-requests"
+].join("; ");
+
+const LEGAL_CSP = [
+  "default-src 'self'",
+  "script-src 'none'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' https: data:",
+  "connect-src 'none'",
+  "frame-src 'none'",
+  "form-action 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests"
+].join("; ");
+
+const GAME_PATHS = new Set([
+  "/DWF1.html",
+  "/Blood-bound.html",
+  "/borrowed.html",
+  "/horizon_rush.html",
+  "/neon.html",
+  "/beta/Forge3D.html",
+  "/beta/Soniko.html"
+]);
+
 export default {
   async fetch(request, env) {
     const response = await env.ASSETS.fetch(request);
     const url = new URL(request.url);
     const headers = new Headers(response.headers);
 
-    headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-    headers.set("X-Content-Type-Options", "nosniff");
-    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
-    headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
-    headers.set("X-Permitted-Cross-Domain-Policies", "none");
+    for (const [name, value] of Object.entries(BASE_HEADERS)) {
+      headers.set(name, value);
+    }
 
     if (url.pathname === "/" || url.pathname === "/index.html") {
-      headers.set("Content-Security-Policy", [
-        "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com data:",
-        "img-src 'self' https: data: blob:",
-        "connect-src 'self' https://qzubciaxoknwddcfuzuj.supabase.co wss://qzubciaxoknwddcfuzuj.supabase.co",
-        "frame-src 'self' https://*.k210209-studios.workers.dev",
-        "media-src 'self' https: data: blob:",
-        "form-action 'self' https://qzubciaxoknwddcfuzuj.supabase.co",
-        "object-src 'none'",
-        "base-uri 'self'",
-        "frame-ancestors 'self'",
-        "upgrade-insecure-requests"
-      ].join("; "));
+      headers.set("Content-Security-Policy", SITE_CSP);
     } else if (url.pathname === "/legal.html") {
-      headers.set("Content-Security-Policy", [
-        "default-src 'self'",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com data:",
-        "img-src 'self' https: data:",
-        "object-src 'none'",
-        "base-uri 'self'",
-        "frame-ancestors 'self'",
-        "upgrade-insecure-requests"
-      ].join("; "));
+      headers.set("Content-Security-Policy", LEGAL_CSP);
+      headers.set("X-Frame-Options", "DENY");
+    } else if (GAME_PATHS.has(url.pathname)) {
+      headers.set("Content-Security-Policy", GAME_CSP);
     }
 
     return new Response(response.body, {
