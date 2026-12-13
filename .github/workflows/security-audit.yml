@@ -23,5 +23,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Run static security audit and inline-script syntax checks
         run: node scripts/security-audit.mjs
