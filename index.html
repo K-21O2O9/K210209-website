@@ -10,14 +10,6 @@
 <!-- Swapped Inter for Pixelify Sans -->
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<!-- NEW: https://pagecraft.k210209-studios.workers.dev/ CDN for the Auto-Mod Email Trigger -->
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-<script type="text/javascript">
-   (function(){
-      // will replace this with actual EmailJS Public Key later
-      emailjs.init("YOUR_EMAILJS_PUBLIC_KEY"); 
-   })();
-</script>
 
 <style>
 /* =========================================
@@ -2917,7 +2909,7 @@ window.onclick = function(event) {
 <!-- =========================================
      SUPABASE AUTH, FORUM, TERMS & ADMIN LOGIC (UNTOUCHED)
 ========================================= -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script>
 const SUPABASE_URL = "https://qzubciaxoknwddcfuzuj.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_hsbz2xf7ODsb36VNb-gJ-w__22nrY4r";
@@ -3014,6 +3006,13 @@ async function signOutAndReload() {
 }
 
 async function updateAuthUI(user) {
+    if ((GLOBAL_USER?.id || null) !== (user?.id || null)) {
+        adminDashboardCache = null;
+        adminDashboardCacheAt = 0;
+        adminDashboardInFlight = null;
+        window.adminPresenceState = [];
+        window.adminPresenceUsersById = {};
+    }
     GLOBAL_USER = user;
     startSitePresence();
     if (await checkGlobalBan()) return; 
@@ -3034,7 +3033,7 @@ async function updateAuthUI(user) {
         const meta = user.user_metadata || {};
         loggedOutState.style.display = "none";
         loggedInState.style.display = "block";
-        document.getElementById("userAvatar").src = meta.avatar_url || "https://www.gravatar.com/avatar/?d=mp";
+        document.getElementById("userAvatar").src = safeAvatarUrl(meta.avatar_url);
         document.getElementById("userName").textContent = meta.full_name || meta.name || "Player";
         document.getElementById("userEmail").textContent = user.id || "";
         menuAccountLink.textContent = "Profile";
@@ -3175,6 +3174,37 @@ async function handleAuthChange(user) {
 // 1.5 ADMIN USER LIST LOGIC
 let adminRefreshTimer = null;
 let adminRefreshInFlight = false;
+let adminDashboardCache = null;
+let adminDashboardCacheAt = 0;
+let adminDashboardInFlight = null;
+
+async function getAdminDashboard() {
+    if (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id)) {
+        throw new Error("Master administrator access required.");
+    }
+    if (adminDashboardCache && Date.now() - adminDashboardCacheAt < 12000) {
+        return adminDashboardCache;
+    }
+    if (!adminDashboardInFlight) {
+        adminDashboardInFlight = (async () => {
+            const { data, error } = await supabaseClient.functions.invoke("admin-dashboard");
+            if (error) throw error;
+            if (!data || !Array.isArray(data.users) || !Array.isArray(data.visitors)) {
+                throw new Error("The administrator dashboard returned an invalid response.");
+            }
+            adminDashboardCache = data;
+            adminDashboardCacheAt = Date.now();
+            window.adminPresenceState = data.visitors;
+            window.adminPresenceUsersById = Object.fromEntries(
+                data.users.map(user => [String(user.id), user])
+            );
+            return data;
+        })().finally(() => {
+            adminDashboardInFlight = null;
+        });
+    }
+    return adminDashboardInFlight;
+}
 
 function filterAdminUserCards() {
     const input = document.getElementById("adminUserSearchInput");
@@ -3195,21 +3225,9 @@ async function loadAdminUserList(silent = false) {
     if (!silent && !list.dataset.loaded) list.innerHTML = "<div style='text-align:center;padding:35px;color:#aaa;'>Loading registered accounts…</div>";
     if (!silent) loadPendingGameIdeas();
     try {
-        const [usersResult, signedInCountResult] = await Promise.all([
-            supabaseClient.rpc("get_all_user_emails"),
-            supabaseClient.rpc("get_total_signed_in_accounts")
-        ]);
-        if (usersResult.error) throw usersResult.error;
-        const users = Array.isArray(usersResult.data) ? usersResult.data : [];
-        window.adminPresenceUsersById = Object.fromEntries(users.map(u => [String(u.id), u]));
-        if (count) {
-            if (signedInCountResult.error) {
-                console.warn("Signed-in account total unavailable:", signedInCountResult.error);
-                count.textContent = "—";
-            } else {
-                count.textContent = Number(signedInCountResult.data || 0).toLocaleString();
-            }
-        }
+        const dashboard = await getAdminDashboard();
+        const users = dashboard.users;
+        if (count) count.textContent = Number(dashboard.totalSignedIn || 0).toLocaleString();
         if (!users.length) list.innerHTML = "<div style='padding:20px;color:#aaa;text-align:center;'>No registered accounts found.</div>";
         else {
             let html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin-top:15px;padding-bottom:20px;">';
@@ -3251,8 +3269,14 @@ function getSitePresenceSessionId() {
 }
 
 async function pingSitePresence() {
-    const { error } = await supabaseClient.rpc("site_presence_ping", { p_session_id: getSitePresenceSessionId(), p_app_id: "website" });
-    if (error) console.warn("Site visitor heartbeat failed:", error.message);
+    try {
+        const { error } = await supabaseClient.functions.invoke("site-presence", {
+            body: { session_id: getSitePresenceSessionId(), app_id: "website" }
+        });
+        if (error) console.warn("Site visitor heartbeat unavailable:", error.message);
+    } catch (error) {
+        console.warn("Site visitor heartbeat unavailable:", error?.message || error);
+    }
 }
 
 function startSitePresence() {
@@ -3265,9 +3289,7 @@ async function loadAdminPresence() {
     if (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id)) return;
     const status = document.getElementById("adminLiveStatus");
     try {
-        const { data, error } = await supabaseClient.rpc("get_site_presence");
-        if (error) throw error;
-        window.adminPresenceState = Array.isArray(data) ? data : [];
+        await getAdminDashboard();
         renderAdminPresence();
     } catch (error) {
         console.error("Online visitor monitor refresh failed:", error);
@@ -3368,14 +3390,18 @@ async function submitGameIdea() {
     if (!name || !idea) { msg.style.color = "#ff3b3b"; msg.innerText = "Please enter your name and your idea before submitting."; return; }
 
     msg.style.color = "white"; msg.innerText = "Submitting your idea...";
-    const { error } = await supabaseClient.from('game_ideas').insert([{
-        user_id: GLOBAL_USER ? GLOBAL_USER.id : null,
-        user_name: name,
-        idea: idea,
-        approved: false
-    }]);
+    const { error } = await supabaseClient.functions.invoke("submit-game-idea", {
+        body: { user_name: name, idea }
+    });
 
-    if (error) { msg.style.color = "#ff3b3b"; msg.innerText = "Error: " + error.message; return; }
+    if (error) {
+        const rateLimited = error.context?.status === 429;
+        msg.style.color = "#ff3b3b";
+        msg.innerText = rateLimited
+            ? "You've reached the submission limit. Please try again later."
+            : "Your idea could not be submitted right now. Please try again shortly.";
+        return;
+    }
     msg.style.color = "#4ade80"; msg.innerText = "Thanks! Your idea has been submitted and is awaiting admin approval.";
     ideaInput.value = "";
 }
@@ -3555,24 +3581,17 @@ async function sendForumMessage() {
     const userNameRaw = meta.full_name || meta.name || "Anonymous Player";
     const userName = (isAdmin(GLOBAL_USER.id) ? "[DEV] " + userNameRaw : userNameRaw).slice(0, 100);
     
-    let isFlagged = false; const originalMessage = content;
+    
     const urlRegex = /(https?:\/\/[^\s]+)|(www\.[^\s]+)|([a-zA-Z0-9-]+\.(com|net|org|io|gov|co|dev|app|me|uk|us|info)(?:\/[^\s]*)?)/gi;
-    if (urlRegex.test(content)) { content = content.replace(urlRegex, "[LINK BLOCKED]"); isFlagged = true; }
+    if (urlRegex.test(content)) { content = content.replace(urlRegex, "[LINK BLOCKED]"); }
     const phoneRegex = /(?:\+?\d[\s\-\.\(\)\[\]_]*){7,}/g;
-    if (phoneRegex.test(content)) { content = content.replace(phoneRegex, "[PHONE BLOCKED]"); isFlagged = true; }
+    if (phoneRegex.test(content)) { content = content.replace(phoneRegex, "[PHONE BLOCKED]"); }
     const badWords = ["fuck", "shit", "bitch", "ass", "asshole", "nigger", "nigga", "faggot", "slut", "whore", "cunt", "retard", "dick", "pussy", "bastard"]; 
     const badWordsPattern = new RegExp(`\\b(${badWords.join('|')})\\b`, 'gi');
-    if (badWordsPattern.test(content)) { content = content.replace(badWordsPattern, "[CENSORED]"); isFlagged = true; }
+    if (badWordsPattern.test(content)) { content = content.replace(badWordsPattern, "[CENSORED]"); }
 
     const { error } = await supabaseClient.from('forum_messages').insert([{ user_id: GLOBAL_USER.id, customer_id: currentTicketId, user_name: userName, avatar_url: meta.avatar_url || "https://www.gravatar.com/avatar/?d=mp", content: content }]);
     if (error) { alert("Failed to send message: " + error.message); } 
-    else if (isFlagged && !isAdmin(GLOBAL_USER.id)) { sendAutoModEmail(userName, GLOBAL_USER.id, originalMessage, content); }
-}
-
-function sendAutoModEmail(playerName, playerEmail, originalText, censoredText) {
-    if (typeof emailjs !== 'undefined') {
-        emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", { admin_email: "k210209.studios@gmail.com", player_name: playerName, player_email: playerEmail, original_message: originalText, censored_message: censoredText, reply_to: playerEmail || "k210209.studios@gmail.com" }).catch(err => console.error("AutoMod Email failed to send:", err));
-    }
 }
 
 function handleEnter(e) { if (e.key === 'Enter') sendForumMessage(); }
@@ -3604,11 +3623,20 @@ function appendMessageToUI(msg) {
     }
     const bubble = document.createElement('div');
     bubble.className = `message-bubble ${isOwn ? 'own-message' : ''}`; bubble.id = `msg-${msg.id}`; 
-    bubble.innerHTML = `<img src="${escapeHTML(msg.avatar_url || 'https://www.gravatar.com/avatar/?d=mp')}" alt="avatar" class="message-avatar" onerror="this.src='https://www.gravatar.com/avatar/?d=mp'" /><div class="message-content-wrapper"><div class="message-header"><span class="message-author">${escapeHTML(msg.user_name)}</span><span class="message-time">${time}</span></div><div class="message-text">${escapeHTML(msg.content)}</div>${adminControls}</div>`;
+    bubble.innerHTML = `<img src="${escapeHTML(safeAvatarUrl(msg.avatar_url))}" alt="avatar" class="message-avatar" onerror="this.src='https://www.gravatar.com/avatar/?d=mp'" /><div class="message-content-wrapper"><div class="message-header"><span class="message-author">${escapeHTML(msg.user_name)}</span><span class="message-time">${time}</span></div><div class="message-text">${escapeHTML(msg.content)}</div>${adminControls}</div>`;
     chatBox.appendChild(bubble);
 }
 
 function escapeHTML(str) { return String(str ?? "").replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)); }
+function safeAvatarUrl(value) {
+    const fallback = "https://www.gravatar.com/avatar/?d=mp";
+    try {
+        const url = new URL(String(value || fallback), window.location.href);
+        return url.protocol === "https:" ? url.href : fallback;
+    } catch (_) {
+        return fallback;
+    }
+}
 function escapeJSArg(value) { return escapeHTML(JSON.stringify(String(value ?? ""))); }
 function scrollToBottom() { const chatBox = document.getElementById("chatBox"); setTimeout(() => { chatBox.scrollTop = chatBox.scrollHeight; }, 50); }
 
@@ -3855,10 +3883,68 @@ initGameShelf();
 #game-iframe { width: 100%; height: 100%; border: none; }
 </style>
 <div id="game-overlay">
-    <iframe id="game-iframe" src=""></iframe>
+    <iframe id="game-iframe" src="" title="K210209 game preview"
+    sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allow="fullscreen; gamepad; autoplay"></iframe>
 </div>
 
 <script>
+// Same-origin game pages are isolated on a dedicated origin so their scripts
+// cannot read the main website's Supabase session or DOM.
+const ISOLATED_GAME_ORIGIN = "https://k210209-game-isolation.k210209-studios.workers.dev";
+const LOCAL_GAME_STORAGE_KEYS = {
+    "DWF1.html": ["dimWarfareBest_v6.1", "dimWarfareSkins_v6.1", "dimWarfareEquip_v6.1", "dimWarfareUsername"],
+    "Blood-bound.html": ["bb_loadout", "sb_url", "sb_key"]
+};
+
+function encodeGameStateForFragment(value) {
+    const bytes = new TextEncoder().encode(JSON.stringify(value));
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function collectLocalGameState(fileName) {
+    const allowed = LOCAL_GAME_STORAGE_KEYS[fileName];
+    if (!allowed) return "";
+    const state = {};
+    try {
+        for (const key of allowed) {
+            const value = localStorage.getItem(key);
+            if (value !== null) state[key] = value;
+        }
+        if (fileName === "Blood-bound.html") {
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith("sim_event_")) {
+                    const value = localStorage.getItem(key);
+                    if (value !== null && value.length <= 12000) state[key] = value;
+                }
+            }
+        }
+        const encoded = encodeGameStateForFragment(state);
+        return encoded.length <= 24000 ? encoded : "";
+    } catch (error) {
+        console.warn("Could not migrate local game progress:", error?.message || error);
+        return "";
+    }
+}
+
+function getGameFrameUrl(href) {
+    const target = new URL(href, window.location.href);
+    if (target.origin !== window.location.origin) return target.href;
+    const fileName = target.pathname.split("/").pop() || "";
+    if (!Object.prototype.hasOwnProperty.call(LOCAL_GAME_STORAGE_KEYS, fileName)
+        && !["borrowed.html", "horizon_rush.html", "neon.html"].includes(fileName)) {
+        return target.href;
+    }
+    const isolated = new URL("/" + fileName, ISOLATED_GAME_ORIGIN);
+    const state = collectLocalGameState(fileName);
+    if (state) isolated.hash = "__k210209_state=" + state;
+    return isolated.href;
+}
+
 // Made dynamic for the Game Shelf button injection
 function rebindWebGameOverlayEvents() {
     const gameLinks = document.querySelectorAll('.download-btn');
@@ -3873,7 +3959,7 @@ function rebindWebGameOverlayEvents() {
                 // Push history state to handle back button smoothly for the overlay
                 history.pushState({ gameOpen: true }, ""); 
                 const overlay = document.getElementById("game-overlay");
-                document.getElementById("game-iframe").src = this.href;
+                document.getElementById("game-iframe").src = getGameFrameUrl(this.href);
                 overlay.style.display = "block";
                 if (overlay.requestFullscreen) { overlay.requestFullscreen().catch(err => console.warn(err)); } 
                 else if (overlay.webkitRequestFullscreen) { overlay.webkitRequestFullscreen(); } 
