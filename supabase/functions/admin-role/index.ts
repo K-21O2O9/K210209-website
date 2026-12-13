@@ -137,14 +137,27 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "Invalid or expired session." }, 401, origin);
     }
 
-    const { data, error } = await service
-      .from("admin_roles")
-      .select("role")
-      .eq("user_id", authData.user.id)
-      .maybeSingle();
-    if (error) throw error;
-    const authorizedEmail = String(authData.user.email || "").trim().toLowerCase() === "kingk210209@gmail.com";
-    const role = authorizedEmail && data?.role === "master" ? "master" : null;
+    // Both verified studio-owner identities are permanent master administrators.
+    // Repair their role row automatically so database RLS policies also recognize them.
+    const ownerEmails = new Set(["kingk210209@gmail.com", "k210209.studios@gmail.com"]);
+    const email = String(authData.user.email || "").trim().toLowerCase();
+    let role: string | null = null;
+
+    if (ownerEmails.has(email)) {
+      const { error: upsertError } = await service
+        .from("admin_roles")
+        .upsert({ user_id: authData.user.id, role: "master" }, { onConflict: "user_id" });
+      if (upsertError) throw upsertError;
+      role = "master";
+    } else {
+      const { data, error } = await service
+        .from("admin_roles")
+        .select("role")
+        .eq("user_id", authData.user.id)
+        .maybeSingle();
+      if (error) throw error;
+      role = data?.role === "admin" || data?.role === "master" ? data.role : null;
+    }
     if (!await rateLimit(service, authData.user.id, 60)) {
       return jsonResponse({ error: "Too many role checks. Retry shortly." }, 429, origin);
     }
