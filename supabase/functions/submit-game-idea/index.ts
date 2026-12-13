@@ -39,7 +39,9 @@ Deno.serve(async (request: Request) => {
 
   try {
     const { publishableKey, secretKey } = getKeys();
-    const body = await request.json().catch(() => null);
+    const rawBody = await request.text();
+    if (rawBody.length > 6144) return reply({ error: "Request body is too large." }, 413, origin);
+    const body = (() => { try { return JSON.parse(rawBody); } catch { return null; } })();
     const name = String(body?.user_name || "").trim();
     const idea = String(body?.idea || "").trim();
 
@@ -61,9 +63,7 @@ Deno.serve(async (request: Request) => {
     const service = createClient(PROJECT_URL, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
-    const clientIp = request.headers.get("cf-connecting-ip")
-      || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-      || "unknown";
+    const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
     const ipHash = await sha256(clientIp);
     const { data: allowed, error: limitError } = await service.rpc("api_rate_limit", {
       p_scope: "ideas",
