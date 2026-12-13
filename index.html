@@ -3939,35 +3939,96 @@ initGameShelf();
 </div>
 
 <script>
-// Made dynamic for the Game Shelf button injection
-function rebindWebGameOverlayEvents() {
-    const gameLinks = document.querySelectorAll('.download-btn');
-    gameLinks.forEach(link => {
-        // Remove existing listener if any to avoid duplication
-        const clone = link.cloneNode(true);
-        if(link.parentNode) link.parentNode.replaceChild(clone, link);
+// Keep first-party game documents on a dedicated origin so the iframe sandbox
+// cannot share the main website's origin or authentication storage.
+const GAME_ISOLATION_ORIGIN = "https://k210209-game-isolation.k210209-studios.workers.dev";
+const LOCAL_GAME_PATHS = new Set([
+    "/DWF1.html",
+    "/Blood-bound.html",
+    "/borrowed.html",
+    "/horizon_rush.html",
+    "/neon.html"
+]);
 
-        if (clone.textContent.trim() === "Play Web Version" || clone.textContent.trim() === "View in web") {
-            clone.addEventListener("click", function(e) {
-                e.preventDefault();
-                // Push history state to handle back button smoothly for the overlay
-                history.pushState({ gameOpen: true }, ""); 
-                const targetUrl = new URL(this.href, window.location.href);
-                const sameOrigin = targetUrl.origin === window.location.origin;
-                const trustedStudioWorker = targetUrl.protocol === "https:" &&
-                    targetUrl.hostname.endsWith(".k210209-studios.workers.dev");
-                if (!sameOrigin && !trustedStudioWorker) {
-                    console.warn("[K210209] Blocked an untrusted game-frame destination:", targetUrl.origin);
+function collectLocalGameState(pathname) {
+    const allowed = pathname === "/DWF1.html"
+        ? ["dimWarfareBest_v6.1", "dimWarfareSkins_v6.1", "dimWarfareEquip_v6.1", "dimWarfareUsername"]
+        : pathname === "/Blood-bound.html" ? ["bb_loadout"] : [];
+    const state = {};
+    try {
+        for (const key of allowed) {
+            const value = localStorage.getItem(key);
+            if (typeof value === "string" && value.length <= 12000) state[key] = value;
+        }
+        // Blood-bound simulator events are game progress. Its configurable
+        // Supabase URL/key are deliberately never copied across origins.
+        if (pathname === "/Blood-bound.html") {
+            for (let i = 0; i < localStorage.length && Object.keys(state).length < 50; i++) {
+                const key = localStorage.key(i);
+                if (key && /^sim_event_[A-Za-z0-9_-]{1,64}$/.test(key)) {
+                    const value = localStorage.getItem(key);
+                    if (typeof value === "string" && value.length <= 12000) state[key] = value;
+                }
+            }
+        }
+    } catch (error) {
+        console.warn("[K210209] Existing game progress could not be read:", error);
+    }
+    return state;
+}
+
+function encodeGameState(state) {
+    const entries = Object.entries(state).slice(0, 50);
+    if (!entries.length) return "";
+    const bytes = new TextEncoder().encode(JSON.stringify(Object.fromEntries(entries)));
+    if (bytes.byteLength > 65536) return "";
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+}
+
+// Made dynamic for the Game Shelf button injection.
+function rebindWebGameOverlayEvents() {
+    const gameLinks = document.querySelectorAll(".download-btn");
+    gameLinks.forEach(link => {
+        const clone = link.cloneNode(true);
+        if (link.parentNode) link.parentNode.replaceChild(clone, link);
+
+        if (clone.textContent.trim() !== "Play Web Version" && clone.textContent.trim() !== "View in web") return;
+        clone.addEventListener("click", function(event) {
+            event.preventDefault();
+            const requestedUrl = new URL(this.href, window.location.href);
+            const isLocalGame = requestedUrl.origin === window.location.origin;
+            const trustedStudioWorker = requestedUrl.protocol === "https:" &&
+                !requestedUrl.username && !requestedUrl.password &&
+                requestedUrl.hostname.endsWith(".k210209-studios.workers.dev");
+            let targetUrl;
+
+            if (isLocalGame) {
+                if (!LOCAL_GAME_PATHS.has(requestedUrl.pathname)) {
+                    console.warn("[K210209] Blocked an unapproved same-origin game route:", requestedUrl.pathname);
                     return;
                 }
-                const overlay = document.getElementById("game-overlay");
-                document.getElementById("game-iframe").src = targetUrl.href;
-                overlay.style.display = "block";
-                if (overlay.requestFullscreen) { overlay.requestFullscreen().catch(err => console.warn(err)); } 
-                else if (overlay.webkitRequestFullscreen) { overlay.webkitRequestFullscreen(); } 
-                else if (overlay.msRequestFullscreen) { overlay.msRequestFullscreen(); }
-            });
-        }
+                targetUrl = new URL(requestedUrl.pathname + requestedUrl.search, GAME_ISOLATION_ORIGIN);
+                const stateToken = encodeGameState(collectLocalGameState(requestedUrl.pathname));
+                if (stateToken) targetUrl.hash = "__k210209_state=" + stateToken;
+            } else if (trustedStudioWorker) {
+                targetUrl = requestedUrl;
+            } else {
+                console.warn("[K210209] Blocked an untrusted game-frame destination:", requestedUrl.origin);
+                return;
+            }
+
+            history.pushState({ gameOpen: true }, "");
+            const overlay = document.getElementById("game-overlay");
+            document.getElementById("game-iframe").src = targetUrl.href;
+            overlay.style.display = "block";
+            if (overlay.requestFullscreen) overlay.requestFullscreen().catch(error => console.warn(error));
+            else if (overlay.webkitRequestFullscreen) overlay.webkitRequestFullscreen();
+            else if (overlay.msRequestFullscreen) overlay.msRequestFullscreen();
+        });
     });
 }
 document.addEventListener("DOMContentLoaded", rebindWebGameOverlayEvents);
