@@ -1387,6 +1387,22 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   button, a, [role="button"] { transition-timing-function: cubic-bezier(.2,.75,.25,1); }
 }
 </style>
+
+<style id="soniko-featured-game-styles">
+#news .news-tabs{margin-top:24px}
+.soniko-feature-card{max-width:850px;margin:0 auto;border-color:rgba(255,45,45,.2);box-shadow:0 20px 60px rgba(0,0,0,.38)}
+.soniko-feature-banner{height:clamp(150px,28vw,260px);flex-direction:column;gap:8px;background:radial-gradient(ellipse at 50% 20%,rgba(255,30,30,.28),transparent 60%),linear-gradient(135deg,#260000,#090909 72%)}
+.soniko-feature-banner span{font-size:clamp(2.5rem,8vw,4.5rem);letter-spacing:.16em;color:#fff;text-shadow:0 0 28px rgba(255,30,30,.55)}
+.soniko-feature-banner small{font-size:.75rem;letter-spacing:.3em;color:#ff5555}
+.soniko-feature-kicker{font-size:.75rem;letter-spacing:.2em;color:#ff5555;font-weight:800;margin-bottom:8px}
+.soniko-feature-card .game-info h3{font-size:2rem;letter-spacing:.08em}
+.soniko-feature-card .game-info p{max-width:720px}
+.soniko-video-frame{width:100%;overflow:hidden;border:1px solid rgba(255,70,70,.25);border-radius:16px;background:#000;box-shadow:0 12px 35px rgba(0,0,0,.45)}
+.soniko-video-frame video{display:block;width:100%;max-height: min(65vh,520px);aspect-ratio:16/9;object-fit:contain;background:#000}
+.soniko-video-note{font-size:.82rem;color:#777;margin:12px 0 0!important}
+#news-content-ideas{margin-top:28px}
+@media(max-width:650px){#view-news .account-container{padding:18px!important}.soniko-feature-card .game-info{padding:20px}.soniko-feature-banner{height:155px}}
+</style>
 </head>
 
 <body>
@@ -1481,10 +1497,10 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 ======================================================== -->
 <div id="view-news" style="display: none;">
     <section id="news">
-        <h2 class="section-title">Studio <span>News</span></h2>
-        <p class="section-sub">Latest updates, articles, and art from K210209♤ Studios.</p>
+        <h2 class="section-title">Featured <span>Game</span></h2>
+        <p class="section-sub">Discover what is being built at K210209♤ Studios.</p>
 
-        <div class="account-container" style="max-width: 900px; margin: 0 auto; padding: 40px;">
+        <div class="account-container" style="max-width: 1000px; margin: 0 auto; padding: 40px;">
             <div style="text-align: center; margin-bottom: 35px;">
                 <h3 style="font-size: 1.8rem; color: white; margin-bottom: 10px;">K210209 Studios ♤</h3>
                 <p style="color: #ff3b3b; font-style: italic; font-size: 1.2rem; font-weight: 600;">
@@ -1492,19 +1508,30 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                 </p>
             </div>
 
-            <!-- NEWS TOGGLE TABS -->
-            <div class="news-tabs">
-                <button id="tab-btn-text" class="news-tab-btn active" onclick="switchNewsTab('text')">Studio News</button>
-                <button id="tab-btn-art" class="news-tab-btn" onclick="switchNewsTab('art')">Art Collection</button>
-                <button id="tab-btn-ideas" class="news-tab-btn" onclick="switchNewsTab('ideas')">Game Ideas</button>
+            <div class="news-tabs" role="tablist" aria-label="Featured content">
+                <button id="tab-btn-featured" class="news-tab-btn active" role="tab" aria-selected="true" onclick="switchNewsTab('featured')">Featured Game</button>
+                <button id="tab-btn-ideas" class="news-tab-btn" role="tab" aria-selected="false" onclick="switchNewsTab('ideas')">Game Ideas</button>
             </div>
 
-            <!-- TAB 1: TEXT CONTENT -->
-            <div id="news-content-text">
-            </div>
-
-            <!-- TAB 2: ART CONTENT -->
-            <div id="news-content-art" style="display: none;">
+            <div id="news-content-featured" class="featured-game-panel">
+                <article class="game-card soniko-feature-card">
+                    <div class="game-banner soniko-feature-banner">
+                        <span>SONIKO</span>
+                        <small>FEATURED GAME</small>
+                    </div>
+                    <div class="game-info">
+                        <div class="soniko-feature-kicker">K210209 STUDIOS ORIGINAL</div>
+                        <h3>SONIKO</h3>
+                        <p>Step into Soniko — a dangerous, unpredictable challenge where every decision matters. Watch the official gameplay preview below.</p>
+                        <div class="soniko-video-frame">
+                            <video id="sonikoFeaturedVideo" controls playsinline preload="metadata" aria-label="Soniko gameplay preview">
+                                <source src="videos/soniko-1.mp4" type="video/mp4">
+                                Your browser does not support HTML5 video. Please update your browser to watch this preview.
+                            </video>
+                        </div>
+                        <p class="soniko-video-note">Gameplay preview · Soniko-1.mp4</p>
+                    </div>
+                </article>
             </div>
 
             <!-- TAB 3: GAME IDEAS (Public Submissions, Admin-Approved) -->
@@ -2753,35 +2780,30 @@ document.addEventListener("DOMContentLoaded", () => {
 // NEWS TAB SWITCHING LOGIC
 // =========================================
 function switchNewsTab(tab) {
-    const btnText = document.getElementById('tab-btn-text');
-    const btnArt = document.getElementById('tab-btn-art');
-    const btnIdeas = document.getElementById('tab-btn-ideas');
-    const contentText = document.getElementById('news-content-text');
-    const contentArt = document.getElementById('news-content-art');
-    const contentIdeas = document.getElementById('news-content-ideas');
+    const featuredButton = document.getElementById('tab-btn-featured');
+    const ideasButton = document.getElementById('tab-btn-ideas');
+    const featuredContent = document.getElementById('news-content-featured');
+    const ideasContent = document.getElementById('news-content-ideas');
+    if (!featuredButton || !ideasButton || !featuredContent || !ideasContent) return;
 
-    btnText.classList.remove('active');
-    btnArt.classList.remove('active');
-    btnIdeas.classList.remove('active');
-    contentText.style.display = 'none';
-    contentArt.style.display = 'none';
-    contentIdeas.style.display = 'none';
+    const showIdeas = tab === 'ideas';
+    featuredButton.classList.toggle('active', !showIdeas);
+    ideasButton.classList.toggle('active', showIdeas);
+    featuredButton.setAttribute('aria-selected', String(!showIdeas));
+    ideasButton.setAttribute('aria-selected', String(showIdeas));
+    featuredContent.style.display = showIdeas ? 'none' : 'block';
+    ideasContent.style.display = showIdeas ? 'block' : 'none';
 
-    if (tab === 'text') {
-        btnText.classList.add('active');
-        contentText.style.display = 'block';
-    } else if (tab === 'art') {
-        btnArt.classList.add('active');
-        contentArt.style.display = 'block';
-    } else if (tab === 'ideas') {
-        btnIdeas.classList.add('active');
-        contentIdeas.style.display = 'block';
+    if (showIdeas) {
         if (GLOBAL_USER) {
             const meta = GLOBAL_USER.user_metadata || {};
             const nameInput = document.getElementById('ideaNameInput');
             if (nameInput && !nameInput.value) nameInput.value = meta.full_name || meta.name || "";
         }
         loadGameIdeas();
+    } else {
+        const video = document.getElementById('sonikoFeaturedVideo');
+        if (video && !video.paused) video.pause();
     }
 }
 
