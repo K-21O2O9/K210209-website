@@ -2,19 +2,13 @@
 
 **Prepared:** 13 December 2026
 
-This single-file pack combines the consolidated project legal archive and the third-party licence text collection. It is provided for public review and convenient downloading from the K210209 Studios website.
+This single-file pack combines the current website legal notes and security disclosure policy, the consolidated project legal archive, and the collected third-party licence texts. The visitor-facing page is published at https://k210209-website.k210209-studios.workers.dev/legal.html.
 
-**Scope:** Includes 14 associated projects' legal notices and third-party inventories, the shared proprietary licence text, the main website's legal notes, Forge 3D notices and the collected upstream licence texts for identified third-party software and fonts.
-
-**Limitations:** This is not a complete software bill of materials, a legal opinion, or proof that all code, media, music, images, fonts, and other assets are rights-cleared. Rights in unverified assets remain unresolved. Keep the original per-project documents and upstream sources as the authoritative records.
+**Limitations:** This is a documentation collection, not legal advice, a complete software bill of materials, or proof that all code, media, music, images, fonts, and other assets are rights-cleared. Unverified rights remain unresolved. Keep original per-project documents and upstream sources as the authoritative records.
 
 ---
 
-# Current Website Legal and Security Documents
-
-The following current documents supersede any earlier website-level legal-note copy reproduced later in the historical project archive. The project-specific notices below remain preserved as collected from their source repositories.
-
-## Current website legal notes
+# Current Website Legal Notes
 
 # K210209 Studios Website — Legal and Policy Notes
 
@@ -85,7 +79,9 @@ The website processes account and community-related personal data through Supaba
 Privacy and rights contact: k210209.studios@gmail.com. The responsible operator's full legal identity and postal address should be confirmed and published where required; K210209 Studios is a publishing brand, not a claim of incorporation.
 
 
-## Current security disclosure policy
+---
+
+# Current Security Disclosure Policy
 
 # Security Policy
 
@@ -121,14 +117,9 @@ Reports will be reviewed in good faith and handled confidentially where reasonab
 This policy covers the K210209 Studios website and services operated by the project. Third-party services (including hosting, authentication, databases, CDNs, and external libraries) remain subject to their operators' policies. Report vulnerabilities in third-party services to their respective owners as well.
 
 
-## Public visitor-facing legal page
-
-The current visitor-facing policy is published at:
-https://k210209-website.k210209-studios.workers.dev/legal.html
-
 ---
 
-# Historical consolidated project legal archive
+# K210209 Studios — Consolidated Project Legal Archive
 
 **Prepared:** 13 December 2026  
 **Purpose:** A convenience archive of the legal notices collected from the 14 project repositories listed on the public Legal & Policies page. This archive preserves source text; it does not replace the source repositories or guarantee legal compliance.
@@ -1855,10 +1846,52 @@ These are documentation collections, not a complete software bill of materials o
 
 ## Mauritius data protection action items
 
-The website processes account and community-related personal data through Supabase. Before describing the operation as compliant, the responsible operator should confirm the applicable Data Protection Act 2017 registration requirements with the Mauritius Data Protection Office, confirm any required responsible officer/DPO designation, document actual data retention periods and overseas processing locations, and review Supabase policies/Row Level Security and deletion procedures. The public website notice does not establish that registration or backend controls are complete.
+The website processes account and community-related personal data through Supabase. The Data Protection Office issued a communiqué on 29 June 2026 concerning mandatory registration of controllers and processors. Section 14 of the Data Protection Act 2017 states that, subject to section 44, a person must not act as a controller or processor unless registered. The responsible operator must confirm the correct category, any applicable exemption, the required legal/registration documents, and any DPO/responsible-officer duties directly with the Office before continuing personal-data processing. The Office currently lists registration fees of Rs 1,000 for applicants with 0–5 employees, Rs 1,500 for 6–25, and Rs 2,500 for more than 25; supporting-document and payment requirements apply. Do not claim registration until a certificate has actually been issued. Official references: [Data Protection Act 2017](https://dataprotection.govmu.org/Pages/The%20Law/Data-Protection-Act-2017.aspx), [registration information](https://dataprotection.govmu.org/Pages/Home%20-%20Pages/Take%20Action/RegistrationRenewal-of-ControllersProcessors.aspx), and [DPO communiqués](https://dataprotection.govmu.org/SitePages/ViewCommunique.aspx).
 
 Privacy and rights contact: k210209.studios@gmail.com. The responsible operator's full legal identity and postal address should be confirmed and published where required; K210209 Studios is a publishing brand, not a claim of incorporation.
 
+
+---
+
+# SOURCE DOCUMENT: K210209-website/SECURITY.md
+
+Original repository: https://github.com/K-21O2O9/K210209-website
+
+# Security Policy
+
+K210209 Studios welcomes responsible, good-faith reports of security vulnerabilities affecting this website and its associated services.
+
+## Report privately
+
+Email **k210209.studios@gmail.com** with the subject **Private security report**. Include:
+- the affected page, feature, or endpoint;
+- a concise description of the suspected issue;
+- safe, minimal reproduction steps;
+- the potential impact, without accessing or retaining other people's data.
+
+Do not send passwords, session cookies, access tokens, or other secrets in a report.
+
+## Testing boundaries
+
+Only test systems you own or have explicit permission to assess. Do not:
+- access, alter, download, or disclose another person's information;
+- attempt account takeover, credential theft, phishing, or social engineering;
+- perform denial-of-service, spam, destructive, or high-volume tests;
+- persist access, install malware, or disrupt service;
+- publicly disclose exploit details before a reasonable opportunity to investigate and remediate.
+
+If testing unexpectedly exposes personal data or credentials, stop immediately and report the issue privately.
+
+## Handling
+
+Reports will be reviewed in good faith and handled confidentially where reasonably possible. This policy does not promise a bug bounty, response deadline, or legal safe harbour. Do not assume permission to test is granted merely because a repository or website is public.
+
+## Scope
+
+This policy covers the K210209 Studios website and services operated by the project. Third-party services (including hosting, authentication, databases, CDNs, and external libraries) remain subject to their operators' policies. Report vulnerabilities in third-party services to their respective owners as well.
+
+
+---
 
 ## CC BY 4.0 full legal text
 
