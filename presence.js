@@ -27,14 +27,14 @@
     if (inFlight || document.visibilityState !== "visible") return;
     inFlight = true;
     try {
-      const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/site_presence_ping", {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/site-presence", {
         method: "POST",
         headers: {
           "apikey": SUPABASE_KEY,
           "Authorization": "Bearer " + SUPABASE_KEY,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ p_session_id: sessionId, p_app_id: appId }),
+        body: JSON.stringify({ session_id: sessionId, app_id: appId }),
         cache: "no-store",
         keepalive: true
       });
