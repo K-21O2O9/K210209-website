@@ -2190,13 +2190,6 @@
           if (p.portalCooldown > 0) p.portalCooldown = Math.max(0, p.portalCooldown - dt);
 
           let targetGrav = 1;
-          if (this.level.signs) for (const sign of this.level.signs) {
-            const sx=Math.round(sign.x-camX), sy=Math.round(sign.y-camY), sw=Math.max(150,sign.msg.length*7);
-            if(sx < -sw || sx > this.viewW+30) continue;
-            ctx.fillStyle='rgba(5,9,22,.9)'; ctx.fillRect(sx,sy,sw,24); ctx.strokeStyle=sign.color||PALETTE.portalCyan; ctx.lineWidth=1; ctx.strokeRect(sx,sy,sw,24);
-            ctx.font='bold 10px monospace'; ctx.textAlign='left'; ctx.fillStyle=sign.color||PALETTE.portalCyan; ctx.fillText(sign.msg,sx+7,sy+16);
-          }
-
           for (const gz of this.level.gravZones) {
             if (this.aabb(p, gz)) {
               targetGrav = gz.dir;
@@ -2589,6 +2582,13 @@
           this.renderParallaxLayer(ctx, camX * 0.18, 130, 210, '#0C1A2C', true);
           this.renderParallaxLayer(ctx, camX * 0.42, 85, 290, this.levelId === 2 ? '#182545' : '#10233A', false);
           if (this.levelId === 2) { this.renderParallaxLayer(ctx, camX * 0.09, 210, 165, '#10172f', true); this.renderParallaxLayer(ctx, camX * 0.68, 64, 245, '#25304b', false); }
+
+          if (this.level.signs) for (const sign of this.level.signs) {
+            const sx=Math.round(sign.x-camX), sy=Math.round(sign.y-camY), sw=Math.max(150,sign.msg.length*7);
+            if(sx < -sw || sx > this.viewW+30) continue;
+            ctx.fillStyle='rgba(5,9,22,.9)'; ctx.fillRect(sx,sy,sw,24); ctx.strokeStyle=sign.color||PALETTE.portalCyan; ctx.lineWidth=1; ctx.strokeRect(sx,sy,sw,24);
+            ctx.font='bold 10px monospace'; ctx.textAlign='left'; ctx.fillStyle=sign.color||PALETTE.portalCyan; ctx.fillText(sign.msg,sx+7,sy+16);
+          }
 
           for (const gz of this.level.gravZones) {
             const gx = gz.x - camX;
