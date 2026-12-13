@@ -2919,16 +2919,23 @@ let GLOBAL_USER = null;
 let forumChannel = null; 
 let currentTicketId = null; 
 
-  const ADMIN_UUIDS = [
-    "838993a7-edaf-4422-a48a-383082f5b6e6", 
-    "888a2777-49e1-40ed-bae6-0f773e022669"
-];
+let CURRENT_USER_ROLE = null;
+let CURRENT_USER_ROLE_CHECKED_FOR = null;
+window.adminRoleByUserId = {};
 
-// The specific UUID for kingk210209@gmail.com
-const MASTER_ADMIN_UUID = "838993a7-edaf-4422-a48a-383082f5b6e6"; 
+function isAdmin(userId) {
+    const role = userId === GLOBAL_USER?.id
+        ? CURRENT_USER_ROLE
+        : window.adminRoleByUserId?.[userId];
+    return role === "admin" || role === "master";
+}
 
-function isAdmin(userId) { return userId && ADMIN_UUIDS.includes(userId); }
-function isMasterAdmin(userId) { return userId && userId === MASTER_ADMIN_UUID; }
+function isMasterAdmin(userId) {
+    const role = userId === GLOBAL_USER?.id
+        ? CURRENT_USER_ROLE
+        : window.adminRoleByUserId?.[userId];
+    return role === "master";
+}
 
 // 1. AUTHENTICATION LOGIC
 let signupRequestInProgress = false;
@@ -3012,8 +3019,28 @@ async function updateAuthUI(user) {
         adminDashboardInFlight = null;
         window.adminPresenceState = [];
         window.adminPresenceUsersById = {};
+        window.adminRoleByUserId = {};
+        CURRENT_USER_ROLE = null;
+        CURRENT_USER_ROLE_CHECKED_FOR = null;
     }
     GLOBAL_USER = user;
+    if (!user) {
+        CURRENT_USER_ROLE = null;
+        CURRENT_USER_ROLE_CHECKED_FOR = null;
+    } else if (CURRENT_USER_ROLE_CHECKED_FOR !== user.id) {
+        try {
+            const { data: roleData, error: roleError } = await supabaseClient.functions.invoke("admin-role");
+            if (roleError) throw roleError;
+            CURRENT_USER_ROLE = roleData?.role === "master" || roleData?.role === "admin"
+                ? roleData.role
+                : null;
+            CURRENT_USER_ROLE_CHECKED_FOR = user.id;
+        } catch (roleError) {
+            CURRENT_USER_ROLE = null;
+            CURRENT_USER_ROLE_CHECKED_FOR = null;
+            console.error("Could not verify the account role:", roleError);
+        }
+    }
     startSitePresence();
     if (await checkGlobalBan()) return; 
 
@@ -3189,7 +3216,7 @@ async function getAdminDashboard() {
         adminDashboardInFlight = (async () => {
             const { data, error } = await supabaseClient.functions.invoke("admin-dashboard");
             if (error) throw error;
-            if (!data || !Array.isArray(data.users) || !Array.isArray(data.visitors)) {
+            if (!data || !Array.isArray(data.users) || !Array.isArray(data.visitors) || !Array.isArray(data.adminRoles)) {
                 throw new Error("The administrator dashboard returned an invalid response.");
             }
             adminDashboardCache = data;
@@ -3197,6 +3224,9 @@ async function getAdminDashboard() {
             window.adminPresenceState = data.visitors;
             window.adminPresenceUsersById = Object.fromEntries(
                 data.users.map(user => [String(user.id), user])
+            );
+            window.adminRoleByUserId = Object.fromEntries(
+                data.adminRoles.map(entry => [String(entry.user_id), entry.role])
             );
             return data;
         })().finally(() => {
