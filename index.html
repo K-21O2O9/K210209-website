@@ -1912,7 +1912,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                     <p>A browser-based 3D creation studio for building, shaping and refining your own models. Explore an interactive 3D workspace with object and edit modes, precision transforms, sculpting tools, scene controls and project saving — all directly in your browser.</p>
                     <div class="forge3d-actions">
                         <a href="beta/Forge3D.html" class="download-btn forge3d-launch" target="_blank" rel="noopener noreferrer">↗ Launch Forge 3D</a>
-                        <a href="beta/Forge3D.html" class="download-btn" target="_blank" rel="noopener noreferrer">Open Studio</a>
+                        <button class="download-btn" type="button" onclick="openForge3DGuide()">About Forge 3D</button>
                     </div>
                 </div>
             </div>
@@ -2840,6 +2840,20 @@ function openSonikoGuide() {
             </div>
         </div>`;
     setModalContent("SONIKO", "K210209♤ STUDIOS | Beta Experience", content);
+}
+
+function openForge3DGuide() {
+    document.getElementById("guideModal").style.display = "block";
+    const content = `<div>
+        <b>FORGE 3D</b><br><br>
+        A browser-based 3D modelling workspace designed to make 3D creation more approachable. Build and refine scenes using an interactive viewport, object and edit modes, sculpting tools, precision move/rotate/scale controls, scene hierarchy and project persistence.<br><br>
+        <span style="color:#ff7b7b;">K210209♤ STUDIOS · Experimental Beta</span>
+        <div style="margin-top:24px;">
+            <a href="beta/Forge3D.html" class="download-btn" target="_blank" rel="noopener noreferrer">↗ Launch Forge 3D</a>
+            <button class="download-btn" type="button" onclick="closeGuide()">Close</button>
+        </div>
+    </div>`;
+    setModalContent("Forge 3D", "K210209♤ STUDIOS | 3D Modelling Studio", content);
 }
 
 function openPageCraftGuide() {
