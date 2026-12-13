@@ -29,11 +29,6 @@ function jsonResponse(body: unknown, status: number, origin: string | null) {
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
-async function sha256(value: string) {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
 class HttpError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -96,18 +91,6 @@ function bearerToken(request: Request) {
   return (request.headers.get("Authorization") || "").match(/^Bearer\s+(.+)$/i)?.[1] || null;
 }
 
-async function rateLimit(service: ReturnType<typeof createClient>, key: string, identityLimit: number) {
-  const { data, error } = await service.rpc("api_rate_limit", {
-    p_scope: "admin",
-    p_key_hash: await sha256(key),
-    p_window_seconds: 60,
-    p_identity_limit: identityLimit,
-    p_global_limit: 1000,
-  });
-  if (error) throw error;
-  return data === true;
-}
-
 
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("Origin");
@@ -123,11 +106,6 @@ Deno.serve(async (request: Request) => {
 
     // Apply an IP-level limit before token validation so invalid-token floods
     // cannot force an unbounded number of Auth lookups.
-    const ipKey = request.headers.get("cf-connecting-ip") || "unknown";
-    if (!await rateLimit(service, ipKey, 120)) {
-      return jsonResponse({ error: "Too many requests. Retry shortly." }, 429, origin);
-    }
-
     const token = bearerToken(request);
     if (!token || token === publishableKey || token === Deno.env.get("SUPABASE_ANON_KEY")) {
       return jsonResponse({ error: "Authentication required." }, 401, origin);
@@ -152,9 +130,6 @@ Deno.serve(async (request: Request) => {
       .from("admin_roles")
       .upsert({ user_id: authData.user.id, role: "master" }, { onConflict: "user_id" });
     if (roleUpsertError) throw roleUpsertError;
-    if (!await rateLimit(service, authData.user.id, 30)) {
-      return jsonResponse({ error: "Dashboard refresh limit reached. Retry shortly." }, 429, origin);
-    }
 
     const users = [];
     const pageSize = 1000;
