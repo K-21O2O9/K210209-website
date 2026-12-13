@@ -48,6 +48,8 @@ assert.match(gameWorker, /https:\/\/esm\.sh/);
 assert.match(index, /if \(!GLOBAL_USER \|\| !isMasterAdmin\(GLOBAL_USER\.id\)\)/);
 assert.match(index, /approveGameIdea\(\$\{escapeJSArg\(item\.id\)\}\)/);
 assert.match(index, /rejectGameIdea\(\$\{escapeJSArg\(item\.id\)\}\)/);
+assert.match(index, /trustedStudioWorker/);
+assert.match(index, /endsWith\("\\.k210209-studios\\.workers\\.dev"\)/);
 
 assert.match(emailRelay, /MAX_REQUEST_CHARS = 8192/);
 assert.match(emailRelay, /typeof value !== "string"/);
