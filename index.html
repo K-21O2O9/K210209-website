@@ -3064,7 +3064,6 @@ async function updateAuthUI(user) {
         adminDashboardCacheAt = 0;
         adminDashboardInFlight = null;
 
-        window.adminPresenceUsersById = {};
         window.adminRoleByUserId = {};
         CURRENT_USER_ROLE = null;
         CURRENT_USER_ROLE_CHECKED_FOR = null;
@@ -3281,9 +3280,7 @@ async function getAdminDashboard() {
             }
             adminDashboardCache = data;
             adminDashboardCacheAt = Date.now();
-            window.adminPresenceUsersById = Object.fromEntries(
-                data.users.map(user => [String(user.id), user])
-            );
+
             window.adminRoleByUserId = Object.fromEntries(
                 data.adminRoles.map(entry => [String(entry.user_id), entry.role])
             );
