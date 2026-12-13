@@ -3039,6 +3039,73 @@ async function saveNewPassword() {
     }
 }
 
+let signInRequestInProgress = false;
+
+async function signInWithEmail() {
+    const emailInput = document.getElementById("authEmail");
+    const passwordInput = document.getElementById("authPassword");
+    const msg = document.getElementById("authMessage");
+    const button = document.querySelector('#loggedOutState button[onclick="signInWithEmail()"]');
+    const email = String(emailInput?.value || "").trim().toLowerCase();
+    const password = passwordInput?.value || "";
+
+    if (signInRequestInProgress) return;
+    if (!email || !password) {
+        msg.style.color = "#ff5555";
+        msg.textContent = "Enter both your email address and password.";
+        (!email ? emailInput : passwordInput)?.focus();
+        return;
+    }
+
+    signInRequestInProgress = true;
+    if (button) {
+        button.disabled = true;
+        button.dataset.originalText = button.textContent;
+        button.textContent = "Signing in…";
+    }
+    msg.style.color = "#ddd";
+    msg.textContent = "Checking your account…";
+
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+            console.error("Email sign-in failed:", error);
+            const message = String(error.message || "").toLowerCase();
+            msg.style.color = "#ff5555";
+            if (message.includes("email not confirmed")) {
+                msg.textContent = "Your email address has not been verified yet. Open the confirmation email, then try again.";
+            } else if (message.includes("invalid login credentials")) {
+                msg.textContent = "Email or password is incorrect. Check your details and try again.";
+            } else if (message.includes("too many requests")) {
+                msg.textContent = "Too many sign-in attempts. Please wait a moment and try again.";
+            } else {
+                msg.textContent = "Sign-in failed: " + (error.message || "Please try again.");
+            }
+            return;
+        }
+
+        if (!data?.user || !data?.session) {
+            throw new Error("The authentication service did not return an active session.");
+        }
+
+        msg.style.color = "#4ade80";
+        msg.textContent = "Signed in successfully.";
+        await handleAuthChange(data.user);
+        switchView("profile");
+    } catch (error) {
+        console.error("Email sign-in could not be completed:", error);
+        msg.style.color = "#ff5555";
+        msg.textContent = "Could not complete sign-in. Check your connection and try again.";
+    } finally {
+        signInRequestInProgress = false;
+        if (button) {
+            button.disabled = false;
+            button.textContent = button.dataset.originalText || "Log In";
+            delete button.dataset.originalText;
+        }
+    }
+}
+
 async function signInWithGoogle() {
     const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
