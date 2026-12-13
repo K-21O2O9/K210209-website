@@ -3184,7 +3184,7 @@ async function loadAdminUserList(silent = false) {
                 <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;"><h4 style="color:white;font-size:1.1rem;overflow-wrap:anywhere;">${escapeHTML(name)}</h4><span style="font-size:.72rem;font-weight:800;color:${color};">${staff ? "Staff" : "Player"}</span></div>
                 <p style="color:#ddd;font-size:.93rem;margin-bottom:12px;overflow-wrap:anywhere;">✉ ${escapeHTML(email || "No email returned")}</p>
                 <div style="background:#050505;padding:9px 11px;border-radius:9px;font:.72rem monospace;color:#777;overflow-wrap:anywhere;">ID: ${escapeHTML(String(u.id || ""))}</div>
-                <button onclick="openAdminModal('${escapeHTML(String(u.id || ""))}','${escapeHTML(name).replace(/'/g,"&#39;")}')" style="margin-top:13px;width:100%;padding:11px;background:transparent;border:1px solid rgba(255,255,255,.15);color:#ddd;border-radius:10px;cursor:pointer;">Moderate Player</button></div>`;
+                <button onclick="openAdminModal(${escapeJSArg(u.id)},${escapeJSArg(name)})" style="margin-top:13px;width:100%;padding:11px;background:transparent;border:1px solid rgba(255,255,255,.15);color:#ddd;border-radius:10px;cursor:pointer;">Moderate Player</button></div>`;
             });
             list.innerHTML = html + "</div>";
         }
@@ -3350,7 +3350,7 @@ async function loadGameIdeas() {
     listContainer.innerHTML = "<div style='text-align:center; color:#666; padding: 20px;'>Loading ideas...</div>";
     const { data, error } = await supabaseClient.from('game_ideas').select('*').eq('approved', true).order('created_at', { ascending: false });
 
-    if (error) { listContainer.innerHTML = `<div style='color:#ff3b3b; padding: 20px; border: 1px solid rgba(255,59,59,0.3); background: rgba(255,0,0,0.05); border-radius: 16px;'><b>System Error:</b> ${error.message}</div>`; return; }
+    if (error) { listContainer.innerHTML = `<div style='color:#ff3b3b; padding: 20px; border: 1px solid rgba(255,59,59,0.3); background: rgba(255,0,0,0.05); border-radius: 16px;'><b>System Error:</b> ${escapeHTML(String(error.message || "Unknown error"))}</div>`; return; }
     if (!data || data.length === 0) { listContainer.innerHTML = "<div style='padding: 20px; color: #a3a3a3; text-align: center; border: 1px dashed rgba(255,255,255,0.1); border-radius: 16px;'>No approved ideas yet. Be the first to submit one!</div>"; return; }
 
     let html = '';
@@ -3370,7 +3370,7 @@ async function loadPendingGameIdeas() {
     container.innerHTML = "<div style='text-align:center; padding: 20px;'><span style='color:#f59e0b;'>⟳</span> <span style='color:#a3a3a3;'>Loading submissions...</span></div>";
     const { data, error } = await supabaseClient.from('game_ideas').select('*').eq('approved', false).order('created_at', { ascending: true });
 
-    if (error) { container.innerHTML = `<div style='color:#ff3b3b; padding: 20px; border: 1px solid rgba(255,59,59,0.3); background: rgba(255,0,0,0.05); border-radius: 16px;'><b>System Error:</b> ${error.message}</div>`; return; }
+    if (error) { container.innerHTML = `<div style='color:#ff3b3b; padding: 20px; border: 1px solid rgba(255,59,59,0.3); background: rgba(255,0,0,0.05); border-radius: 16px;'><b>System Error:</b> ${escapeHTML(String(error.message || "Unknown error"))}</div>`; return; }
     if (!data || data.length === 0) { container.innerHTML = "<div style='padding: 20px; color: #a3a3a3; text-align: center; border: 1px dashed rgba(255,255,255,0.1); border-radius: 16px;'>No pending submissions.</div>"; return; }
 
     let html = '';
@@ -3504,7 +3504,7 @@ async function loadForumMessages() {
     if (!currentTicketId) { chatBox.innerHTML = `<div style="text-align:center; color:#666; margin-top:20px;">No ticket selected. Select a player above.</div>`; return; }
     chatBox.innerHTML = ""; 
     const { data, error } = await supabaseClient.from('forum_messages').select('*').eq('customer_id', currentTicketId).order('created_at', { ascending: true }).limit(50); 
-    if (error) { chatBox.innerHTML = `<div style="text-align:center; color:#ff3b3b;">Error loading chat: ${error.message}</div>`; return; }
+    if (error) { chatBox.innerHTML = `<div style="text-align:center; color:#ff3b3b;">Error loading chat: ${escapeHTML(String(error.message || "Unknown error"))}</div>`; return; }
     if(data.length === 0) { chatBox.innerHTML = `<div style="text-align:center; color:#666; margin-top:20px;">No messages yet. Send a message to open this ticket!</div>`; } 
     else { data.forEach(msg => appendMessageToUI(msg)); scrollToBottom(); }
 }
@@ -3564,7 +3564,7 @@ function appendMessageToUI(msg) {
     const time = new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
     let adminControls = '';
     if (GLOBAL_USER && isAdmin(GLOBAL_USER.id)) {
-        adminControls = `<div style="margin-top: 5px; font-size: 0.75rem; display: flex; gap: 10px;"><span style="color: #ff5555; cursor: pointer; text-decoration:underline;" onclick="deleteMessage('${msg.id}')">Delete Message</span>${msg.user_id !== GLOBAL_USER.id ? `<span style="color: #f59e0b; cursor: pointer; text-decoration:underline;" onclick="openAdminModal('${msg.user_id}', '${escapeHTML(msg.user_name)}')">Moderate Player</span>` : ''}</div>`;
+        adminControls = `<div style="margin-top: 5px; font-size: 0.75rem; display: flex; gap: 10px;"><span style="color: #ff5555; cursor: pointer; text-decoration:underline;" onclick="deleteMessage(${escapeJSArg(msg.id)})">Delete Message</span>${msg.user_id !== GLOBAL_USER.id ? `<span style="color: #f59e0b; cursor: pointer; text-decoration:underline;" onclick="openAdminModal(${escapeJSArg(msg.user_id)},${escapeJSArg(msg.user_name)})">Moderate Player</span>` : ''}</div>`;
     }
     const bubble = document.createElement('div');
     bubble.className = `message-bubble ${isOwn ? 'own-message' : ''}`; bubble.id = `msg-${msg.id}`; 
@@ -3572,7 +3572,8 @@ function appendMessageToUI(msg) {
     chatBox.appendChild(bubble);
 }
 
-function escapeHTML(str) { return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)); }
+function escapeHTML(str) { return String(str ?? "").replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)); }
+function escapeJSArg(value) { return escapeHTML(JSON.stringify(String(value ?? ""))); }
 function scrollToBottom() { const chatBox = document.getElementById("chatBox"); setTimeout(() => { chatBox.scrollTop = chatBox.scrollHeight; }, 50); }
 
 // 5. INITIALIZATION
