@@ -49,3 +49,19 @@ Do not place service-role keys or private credentials in client-side code. The S
 ## Legal status
 
 These documents are practical notices, not legal advice or a guarantee of compliance. They should be reviewed by a qualified Mauritius lawyer, especially before accepting user accounts, publishing community features, or relying on terms as a contract. Mandatory consumer, privacy, copyright, and other legal rights remain unaffected.
+
+
+## Consolidated public legal archive
+
+The public Legal & Policies page links to:
+- `legal/PROJECT_LEGAL_ARCHIVE.md`: collected project-specific `LEGAL.md` and `THIRD_PARTY_NOTICES.md` documents for the 14 projects listed on the site, plus the shared proprietary licence and Forge 3D notices;
+- `legal/THIRD_PARTY_LICENSES.md`: collected upstream licence texts for identified software/font dependencies;
+- `beta/THIRD_PARTY_NOTICES.md` and `beta/LICENSES/`: Forge 3D-specific notices and licence files.
+
+These are documentation collections, not a complete software bill of materials or proof of rights clearance. The website source references Supabase JS, EmailJS Browser v3, and Google Fonts Pixelify Sans. The EmailJS script currently uses placeholder configuration values. The main website source and associated project notices also identify audio files whose rights are not verified. Do not claim those assets are owned or redistribute them without evidence of permission.
+
+## Mauritius data protection action items
+
+The website processes account and community-related personal data through Supabase. Before describing the operation as compliant, the responsible operator should confirm the applicable Data Protection Act 2017 registration requirements with the Mauritius Data Protection Office, confirm any required responsible officer/DPO designation, document actual data retention periods and overseas processing locations, and review Supabase policies/Row Level Security and deletion procedures. The public website notice does not establish that registration or backend controls are complete.
+
+Privacy and rights contact: k210209.studios@gmail.com. The responsible operator's full legal identity and postal address should be confirmed and published where required; K210209 Studios is a publishing brand, not a claim of incorporation.
