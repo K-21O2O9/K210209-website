@@ -168,6 +168,8 @@ section{
     line-height:1.7;
 }
 
+.auth-password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:1px solid rgba(255,255,255,.15);border-radius:9px;background:#181818;color:#eee;padding:7px 12px;font:inherit;font-size:.85rem;cursor:pointer}.auth-password-toggle:hover{border-color:#ff5555;color:#ff7777}.auth-password-toggle:focus-visible,.auth-text-button:focus-visible{outline:2px solid #ff5555;outline-offset:3px}.auth-text-button{border:0;background:transparent;color:#ff7777;font:inherit;font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px}.auth-text-button:hover{color:#fff}#passwordRecoveryPanel[hidden]{display:none!important}
+
 /* Form Inputs globally used */
 .form-input {
     width: 100%;
@@ -1951,13 +1953,32 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
                 <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); padding: 35px; border-radius: 16px;">
                     <h4 style="margin-bottom: 20px; font-size: 1.2rem; color: white;">Email Login / Registration</h4>
-                    <input type="email" id="authEmail" class="form-input" placeholder="Email Address" style="margin-bottom: 15px;" />
-                    <input type="password" id="authPassword" class="form-input" placeholder="Password" style="margin-bottom: 15px;" />
-                    <div id="authMessage" style="margin-bottom: 20px; font-weight: 600; font-size: 0.95rem;"></div>
-                    
-                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                        <button class="btn btn-primary" onclick="signInWithEmail()" style="flex: 1; padding: 14px 20px;">Log In</button>
-                        <button class="btn btn-secondary" onclick="signUpWithEmail()" style="flex: 1; padding: 14px 20px;">Sign Up</button>
+                    <label for="authEmail" style="display:block;color:#aaa;font-size:.9rem;margin-bottom:8px;">Email address</label>
+                    <input type="email" id="authEmail" class="form-input" placeholder="you@example.com" autocomplete="email" style="margin-bottom: 15px;" />
+                    <label for="authPassword" style="display:block;color:#aaa;font-size:.9rem;margin-bottom:8px;">Password</label>
+                    <div class="auth-password-wrap" style="position:relative;margin-bottom:10px;">
+                        <input type="password" id="authPassword" class="form-input" placeholder="Enter your password" autocomplete="current-password" style="padding-right:105px;margin-bottom:0;" />
+                        <button type="button" id="toggleAuthPassword" class="auth-password-toggle" onclick="toggleAuthPasswordVisibility()" aria-controls="authPassword" aria-pressed="false">Show</button>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;margin-bottom:18px;">
+                        <button type="button" class="auth-text-button" onclick="sendPasswordReset()">Forgot password?</button>
+                    </div>
+                    <div id="authMessage" role="status" aria-live="polite" style="margin-bottom: 20px; font-weight: 600; font-size: 0.95rem;"></div>
+                    <div style="display:flex;gap:15px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" onclick="signInWithEmail()" style="flex:1;padding:14px 20px;">Log In</button>
+                        <button type="button" class="btn btn-secondary" onclick="signUpWithEmail()" style="flex:1;padding:14px 20px;">Sign Up</button>
+                    </div>
+                    <div id="passwordRecoveryPanel" hidden style="margin-top:24px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);">
+                        <h4 style="font-size:1.15rem;margin-bottom:8px;color:white;">Choose a new password</h4>
+                        <p style="color:#aaa;line-height:1.6;margin-bottom:16px;">Your email link has been verified. Enter a new password for your account.</p>
+                        <label for="newAuthPassword" style="display:block;color:#aaa;font-size:.9rem;margin-bottom:8px;">New password</label>
+                        <div class="auth-password-wrap" style="position:relative;margin-bottom:12px;">
+                            <input type="password" id="newAuthPassword" class="form-input" autocomplete="new-password" placeholder="At least 8 characters" style="padding-right:105px;" />
+                            <button type="button" class="auth-password-toggle" onclick="togglePasswordField('newAuthPassword', this)" aria-controls="newAuthPassword" aria-pressed="false">Show</button>
+                        </div>
+                        <label for="confirmAuthPassword" style="display:block;color:#aaa;font-size:.9rem;margin-bottom:8px;">Confirm new password</label>
+                        <input type="password" id="confirmAuthPassword" class="form-input" autocomplete="new-password" placeholder="Re-enter your new password" style="margin-bottom:16px;" />
+                        <button type="button" class="btn btn-primary" onclick="saveRecoveredPassword()" style="width:100%;padding:14px 20px;">Update password</button>
                     </div>
                     
                     <div style="text-align: center; margin: 30px 0; color: #666; font-size: 0.9rem; font-weight: 600; letter-spacing: 1px;">— OR —</div>
@@ -2939,6 +2960,103 @@ function isMasterAdmin(userId) {
 
 // 1. AUTHENTICATION LOGIC
 let signupRequestInProgress = false;
+let signInRequestInProgress = false;
+let passwordResetRequestInProgress = false;
+let passwordUpdateInProgress = false;
+
+function setAuthMessage(message, type = "info") {
+    const el = document.getElementById("authMessage");
+    if (!el) return;
+    const colors = { success: "#4ade80", error: "#ff6b6b", info: "#ddd" };
+    el.style.color = colors[type] || colors.info;
+    el.textContent = message;
+}
+
+function togglePasswordField(inputId, button) {
+    const input = document.getElementById(inputId);
+    if (!input || !button) return;
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    button.textContent = show ? "Hide" : "Show";
+    button.setAttribute("aria-pressed", show ? "true" : "false");
+}
+function toggleAuthPasswordVisibility() {
+    togglePasswordField("authPassword", document.getElementById("toggleAuthPassword"));
+}
+
+async function sendPasswordReset() {
+    if (passwordResetRequestInProgress) return;
+    const email = document.getElementById("authEmail").value.trim();
+    if (!email) {
+        setAuthMessage("Enter your account email address first, then choose Forgot password.", "error");
+        document.getElementById("authEmail").focus();
+        return;
+    }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        setAuthMessage("Please enter a valid email address.", "error");
+        return;
+    }
+    passwordResetRequestInProgress = true;
+    setAuthMessage("Sending your password reset email…");
+    try {
+        const redirectTo = window.location.origin + window.location.pathname + "?auth=recovery";
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) {
+            console.error("Password reset request failed:", error);
+            setAuthMessage("We couldn't send the reset email. Please try again later or contact support.", "error");
+            return;
+        }
+        setAuthMessage("If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.", "success");
+    } catch (error) {
+        console.error("Password reset request failed:", error);
+        setAuthMessage("Password reset couldn't be requested. Check your connection and try again.", "error");
+    } finally {
+        passwordResetRequestInProgress = false;
+    }
+}
+
+function showPasswordRecoveryForm() {
+    const panel = document.getElementById("passwordRecoveryPanel");
+    if (panel) panel.hidden = false;
+    switchView("profile");
+    setAuthMessage("Email verified. You can now choose a new password.", "success");
+    setTimeout(() => document.getElementById("newAuthPassword")?.focus(), 100);
+}
+
+async function saveRecoveredPassword() {
+    if (passwordUpdateInProgress) return;
+    const password = document.getElementById("newAuthPassword").value;
+    const confirm = document.getElementById("confirmAuthPassword").value;
+    if (password.length < 8) {
+        setAuthMessage("Choose a password with at least 8 characters.", "error");
+        return;
+    }
+    if (password !== confirm) {
+        setAuthMessage("The passwords don't match. Please check them.", "error");
+        return;
+    }
+    passwordUpdateInProgress = true;
+    setAuthMessage("Updating your password…");
+    try {
+        const { error } = await supabaseClient.auth.updateUser({ password });
+        if (error) {
+            console.error("Password update failed:", error);
+            setAuthMessage("Your password couldn't be updated. The reset link may have expired; request a new one and try again.", "error");
+            return;
+        }
+        document.getElementById("newAuthPassword").value = "";
+        document.getElementById("confirmAuthPassword").value = "";
+        document.getElementById("passwordRecoveryPanel").hidden = true;
+        document.getElementById("authPassword").value = "";
+        setAuthMessage("Password updated successfully. You can now sign in with your new password.", "success");
+        await supabaseClient.auth.signOut();
+    } catch (error) {
+        console.error("Password update failed:", error);
+        setAuthMessage("Password update failed. Please request a fresh reset link and try again.", "error");
+    } finally {
+        passwordUpdateInProgress = false;
+    }
+}
 
 async function signUpWithEmail() {
     const email = document.getElementById('authEmail').value.trim();
@@ -2983,14 +3101,22 @@ async function signUpWithEmail() {
 }
 
 async function signInWithEmail() {
-    const email = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPassword').value;
-    const msg = document.getElementById('authMessage');
-    if (!email || !password) { msg.style.color = "#ff3b3b"; msg.innerText = "Please enter both email and password."; return; }
-    msg.style.color = "white"; msg.innerText = "Signing in...";
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) { msg.style.color = "#ff3b3b"; msg.innerText = "Error: " + error.message; } 
-    else { msg.innerText = ""; }
+    if (signInRequestInProgress) return;
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    if (!email || !password) { setAuthMessage("Please enter both email and password.", "error"); return; }
+    signInRequestInProgress = true;
+    setAuthMessage("Signing in…");
+    try {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) setAuthMessage("Sign-in failed. Check your email and password, then try again.", "error");
+        else setAuthMessage("Signed in successfully.", "success");
+    } catch (error) {
+        console.error("Sign-in failed:", error);
+        setAuthMessage("Sign-in failed. Check your connection and try again.", "error");
+    } finally {
+        signInRequestInProgress = false;
+    }
 }
 
 async function signInWithGoogle() {
@@ -3697,9 +3823,16 @@ function scrollToBottom() { const chatBox = document.getElementById("chatBox"); 
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
     handleAuthChange(session ? session.user : null);
+    if (event === "PASSWORD_RECOVERY") {
+        showPasswordRecoveryForm();
+        return;
+    }
     if (window.location.hash.includes("access_token")) {
         window.history.replaceState(null, "", window.location.pathname);
-        switchView('profile');
+        switchView("profile");
+    }
+    if (window.location.search.includes("auth=recovery") && session) {
+        showPasswordRecoveryForm();
     }
 });
 </script>
