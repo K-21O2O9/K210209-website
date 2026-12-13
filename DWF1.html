@@ -1,6 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+    (function restoreIsolatedGameState() {
+        const marker = "__k210209_state=";
+        const fragment = location.hash.slice(1);
+        if (!fragment.startsWith(marker)) return;
+        try {
+            const encoded = fragment.slice(marker.length).replace(/-/g, "+").replace(/_/g, "/");
+            const binary = atob(encoded);
+            const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+            const state = JSON.parse(new TextDecoder().decode(bytes));
+            const allowed = new Set(["dimWarfareBest_v6.1","dimWarfareSkins_v6.1","dimWarfareEquip_v6.1","dimWarfareUsername"]);
+            for (const [key, value] of Object.entries(state || {})) {
+                const validKey = allowed.has(key);
+                if (validKey && typeof value === "string" && value.length <= 12000) {
+                    localStorage.setItem(key, value);
+                }
+            }
+        } catch (error) {
+            console.warn("Could not restore previous game progress:", error);
+        } finally {
+            history.replaceState(null, "", location.pathname + location.search);
+        }
+    })();
+    </script>
     <meta charset="UTF-8">
     <!-- Added minimum-scale=1.0 and viewport-fit=cover for better WebView rendering -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
