@@ -336,6 +336,37 @@ section{
 }
 .download-btn:hover{
     background:#8b0000;
+    transform:translateY(-2px);
+    box-shadow:0 8px 22px rgba(139,0,0,.22);
+}
+.download-btn:active{
+    transform:translateY(0) scale(.97);
+}
+.download-btn:focus-visible{
+    outline:2px solid #ff5555;
+    outline-offset:3px;
+}
+.forge3d-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+.forge3d-actions .download-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:44px;
+    flex:1 1 130px;
+    text-align:center;
+    transition:background .22s ease,transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease;
+}
+.forge3d-actions .forge3d-launch{
+    background:linear-gradient(135deg,#a71929,#650713);
+    border:1px solid rgba(255,100,110,.35);
+}
+@media(max-width:480px){
+    .forge3d-actions{gap:8px;}
+    .forge3d-actions .download-btn{flex:1 1 100%;width:100%;}
 }
 
 /* App Categories Styling */
@@ -1866,6 +1897,22 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                     <div style="display:flex;gap:12px;flex-wrap:wrap;">
                         <a href="beta/Soniko.html" class="download-btn" target="_blank" rel="noopener noreferrer">▶ Play</a>
                         <button class="download-btn" type="button" onclick="openSonikoGuide()">About</button>
+                    </div>
+                </div>
+            </div>
+            <div class="game-card">
+                <div class="game-banner" style="background:radial-gradient(circle at 50% 35%,rgba(255,92,92,.24),transparent 48%),linear-gradient(135deg,#240509,#650b17 52%,#080808);">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:9px;">
+                        <span style="font-size:2.1rem;letter-spacing:3px;">FORGE 3D</span>
+                        <span style="font-size:.68rem;letter-spacing:3px;color:#ffb0b0;font-weight:700;">3D MODELLING STUDIO</span>
+                    </div>
+                </div>
+                <div class="game-info">
+                    <h3>Forge 3D</h3>
+                    <p>A browser-based 3D creation studio for building, shaping and refining your own models. Explore an interactive 3D workspace with object and edit modes, precision transforms, sculpting tools, scene controls and project saving — all directly in your browser.</p>
+                    <div class="forge3d-actions">
+                        <a href="beta/Forge3D.html" class="download-btn forge3d-launch" target="_blank" rel="noopener noreferrer">↗ Launch Forge 3D</a>
+                        <a href="beta/Forge3D.html" class="download-btn" target="_blank" rel="noopener noreferrer">Open Studio</a>
                     </div>
                 </div>
             </div>
