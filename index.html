@@ -3952,8 +3952,16 @@ function rebindWebGameOverlayEvents() {
                 e.preventDefault();
                 // Push history state to handle back button smoothly for the overlay
                 history.pushState({ gameOpen: true }, ""); 
+                const targetUrl = new URL(this.href, window.location.href);
+                const sameOrigin = targetUrl.origin === window.location.origin;
+                const trustedStudioWorker = targetUrl.protocol === "https:" &&
+                    targetUrl.hostname.endsWith(".k210209-studios.workers.dev");
+                if (!sameOrigin && !trustedStudioWorker) {
+                    console.warn("[K210209] Blocked an untrusted game-frame destination:", targetUrl.origin);
+                    return;
+                }
                 const overlay = document.getElementById("game-overlay");
-                document.getElementById("game-iframe").src = this.href;
+                document.getElementById("game-iframe").src = targetUrl.href;
                 overlay.style.display = "block";
                 if (overlay.requestFullscreen) { overlay.requestFullscreen().catch(err => console.warn(err)); } 
                 else if (overlay.webkitRequestFullscreen) { overlay.webkitRequestFullscreen(); } 
