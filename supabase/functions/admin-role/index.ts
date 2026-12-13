@@ -143,7 +143,8 @@ Deno.serve(async (request: Request) => {
       .eq("user_id", authData.user.id)
       .maybeSingle();
     if (error) throw error;
-    const role = data?.role === "master" || data?.role === "admin" ? data.role : null;
+    const authorizedEmail = String(authData.user.email || "").trim().toLowerCase() === "kingk210209@gmail.com";
+    const role = authorizedEmail && data?.role === "master" ? "master" : null;
     if (!await rateLimit(service, authData.user.id, 60)) {
       return jsonResponse({ error: "Too many role checks. Retry shortly." }, 429, origin);
     }
