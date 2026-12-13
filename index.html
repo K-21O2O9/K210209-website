@@ -1515,8 +1515,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                 <!-- Submission Form -->
                 <div style="background: linear-gradient(180deg,#111,#0b0b0b); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 30px; max-width: 700px; margin: 0 auto 45px auto;">
                     <h4 style="color: #ff3b3b; font-size: 1.15rem; margin-bottom: 18px;">Submit Your Idea</h4>
-                    <input type="text" id="ideaNameInput" class="form-input" placeholder="Your name" style="margin-bottom: 15px;" />
-                    <textarea id="ideaTextInput" class="form-input" placeholder="Describe your game idea..." rows="4" style="margin-bottom: 15px; resize: vertical; font-family: inherit;"></textarea>
+                    <input type="text" id="ideaNameInput" class="form-input" maxlength="80" placeholder="Your name" style="margin-bottom: 15px;" />
+                    <textarea id="ideaTextInput" class="form-input" maxlength="5000" placeholder="Describe your game idea..." rows="4" style="margin-bottom: 15px; resize: vertical; font-family: inherit;"></textarea>
                     <button class="btn btn-primary" style="width: 100%;" onclick="submitGameIdea()">Submit Idea</button>
                     <p id="ideaSubmitMessage" style="margin-top: 12px; text-align: center; font-size: 0.95rem;"></p>
                     <p style="margin-top: 10px; color: #666; font-size: 0.85rem; text-align: center;">Submissions are private until approved by an admin. Only approved ideas are shown publicly below.</p>
@@ -2032,7 +2032,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                 </div>
 
                 <div class="forum-input-area">
-                    <input type="text" id="chatInput" class="form-input" placeholder="Type your message to the dev team here..." onkeypress="handleEnter(event)" />
+                    <input type="text" id="chatInput" class="form-input" maxlength="5000" placeholder="Type your message to the dev team here..." onkeypress="handleEnter(event)" />
                     <button id="sendChatBtn" class="btn btn-primary" onclick="sendForumMessage()">Send</button>
                 </div>
             </div>
@@ -3517,7 +3517,7 @@ async function sendForumMessage() {
     input.value = ""; 
     const meta = GLOBAL_USER.user_metadata || {};
     const userNameRaw = meta.full_name || meta.name || "Anonymous Player";
-    const userName = isAdmin(GLOBAL_USER.id) ? "[DEV] " + userNameRaw : userNameRaw;
+    const userName = (isAdmin(GLOBAL_USER.id) ? "[DEV] " + userNameRaw : userNameRaw).slice(0, 100);
     
     let isFlagged = false; const originalMessage = content;
     const urlRegex = /(https?:\/\/[^\s]+)|(www\.[^\s]+)|([a-zA-Z0-9-]+\.(com|net|org|io|gov|co|dev|app|me|uk|us|info)(?:\/[^\s]*)?)/gi;
