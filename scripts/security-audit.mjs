@@ -27,6 +27,11 @@ const siteWorker = await read("workers/k210209-website.js");
 const gameWorker = await read("workers/k210209-game-isolation.js");
 const index = await read("index.html");
 const emailRelay = await read("email/Code.gs");
+const adminDashboard = await read("supabase/functions/admin-dashboard/index.ts");
+const adminRole = await read("supabase/functions/admin-role/index.ts");
+const sitePresence = await read("supabase/functions/site-presence/index.ts");
+const submitIdea = await read("supabase/functions/submit-game-idea/index.ts");
+const databaseHardening = await read("supabase/migrations/20261213125145_security_policy_and_index_cleanup.sql");
 
 assert.match(headers, /Strict-Transport-Security/);
 assert.match(headers, /X-Content-Type-Options: nosniff/);
@@ -49,6 +54,11 @@ assert.match(index, /if \(!GLOBAL_USER \|\| !isMasterAdmin\(GLOBAL_USER\.id\)\)/
 assert.match(index, /approveGameIdea\(\$\{escapeJSArg\(item\.id\)\}\)/);
 assert.match(index, /rejectGameIdea\(\$\{escapeJSArg\(item\.id\)\}\)/);
 assert.match(index, /trustedStudioWorker/);
+assert.match(index, /GAME_ISOLATION_ORIGIN = "https:\/\/k210209-game-isolation\.k210209-studios\.workers\.dev"/);
+assert.match(index, /LOCAL_GAME_PATHS\.has\(requestedUrl\.pathname\)/);
+assert.match(index, /encodeGameState\(collectLocalGameState\(requestedUrl\.pathname\)\)/);
+assert.match(index, /sandbox="allow-scripts allow-same-origin/);
+assert.doesNotMatch(gameWorker, /new Set\(\["bb_loadout", "sb_url", "sb_key"\]\)/);
 assert.match(index, /endsWith\("/);
 
 assert.match(emailRelay, /MAX_REQUEST_CHARS = 8192/);
@@ -80,4 +90,6 @@ for (const file of htmlFiles) {
   }
 }
 
-console.log(`Security audit passed. Checked ${htmlFiles.length} HTML documents and ${checkedScripts} inline scripts.`);
+const workerCheck = spawnSync(process.execPath, ["--check", join(root, "workers/k210209-game-isolation.js")], { encoding: "utf8" });
+assert.equal(workerCheck.status, 0, `Game isolation Worker syntax error: ${workerCheck.stderr || workerCheck.stdout}`);
+console.log(`Security audit passed. Checked ${htmlFiles.length} HTML documents, ${checkedScripts} inline scripts, and the isolation Worker.`);

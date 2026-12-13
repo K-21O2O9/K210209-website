@@ -56,7 +56,7 @@ const STATE_BOOTSTRAP = `<script>
     const allowed = file === "DWF1.html"
       ? new Set(["dimWarfareBest_v6.1", "dimWarfareSkins_v6.1", "dimWarfareEquip_v6.1", "dimWarfareUsername"])
       : file === "Blood-bound.html"
-        ? new Set(["bb_loadout", "sb_url", "sb_key"])
+        ? new Set(["bb_loadout"])
         : new Set();
 
     for (const [key, value] of entries) {

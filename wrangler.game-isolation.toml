@@ -1,0 +1,9 @@
+name = "k210209-game-isolation"
+main = "workers/k210209-game-isolation.js"
+compatibility_date = "2026-12-13"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = true
+head_sampling_rate = 1
