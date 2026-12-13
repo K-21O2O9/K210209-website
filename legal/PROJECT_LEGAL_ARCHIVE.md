@@ -990,3 +990,666 @@ If you believe material in this repository infringes your rights, provide the pr
 
 This notice may be updated when the project, dependencies, hosting, or applicable law changes. The date of the latest repository commit is the practical version marker.
 
+
+
+# Appendix A — Shared proprietary licence text
+
+The following identical licence text was found in the main website repository and the 14 associated repositories. It applies only to original materials that the project author owns or is authorised to license.
+
+```text
+K210209 STUDIOS — LIMITED PROPRIETARY LICENSE
+Copyright (c) 2026 the respective original author(s) and lawful rights holder(s). Published under the K210209 Studios brand.
+
+IMPORTANT: This notice applies only to original materials in this repository that the project author owns or is authorised to license ("Original Materials"). It does not apply to third-party software, fonts, libraries, media, trademarks, datasets, or other materials, which remain subject to their respective owners' terms and licences.
+
+1. Limited permission
+You may access and run the publicly hosted demonstration and view this repository through GitHub. No broader licence to reproduce, modify, publish, redistribute, sublicense, sell, commercially exploit, or create derivative distributions of the Original Materials is granted without prior written permission from the relevant rights holder.
+
+2. No transfer of ownership
+All rights in the Original Materials are reserved to their respective rights holder(s). This notice does not claim ownership of third-party materials or of contributions whose rights have not been assigned or licensed to the project author.
+
+3. Third-party materials
+Third-party components are governed exclusively by their own licences and notices. Where those licences grant rights that cannot be restricted by this notice, those rights remain unaffected. See LEGAL.md and any upstream notices.
+
+4. No warranty
+To the maximum extent permitted by applicable law, the Original Materials are provided "AS IS", without warranties or conditions of any kind. Nothing in this notice excludes a right or remedy that cannot lawfully be excluded.
+
+5. Contact and governing law
+For permission requests or rights concerns, use the contact route published on the K210209 Studios website. Applicable mandatory laws remain unaffected; this notice is not a substitute for a signed agreement.
+
+This is a custom, limited proprietary notice, not an OSI-approved open-source licence. Public availability on GitHub does not mean the Original Materials are public domain. GitHub's platform terms and any applicable third-party licence continue to apply.
+
+```
+
+# Appendix B — Forge 3D third-party licence texts
+
+## Three.js MIT
+```text
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+```
+
+## Inter SIL Open Font License 1.1
+```text
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+```
+
+## JetBrains Mono SIL Open Font License 1.1
+```text
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+```
+
+# Appendix C — Project third-party dependency inventories
+
+The following inventories are copied from each project's own `THIRD_PARTY_NOTICES.md`. They are source-maintained inventories, not complete SBOMs; CDN versions may be unpinned and require fresh verification.
+
+
+
+---
+
+# SOURCE DOCUMENT: Computer-logic-gates/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Computer-logic-gates
+
+# Third-Party Notices — Computer-logic-gates
+
+This file records known third-party resources detected in the repository source. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely from CDNs rather than copied into this repository.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Tailwind CSS (CDN, unpinned) | https://github.com/tailwindlabs/tailwindcss | MIT; verify the delivered version |
+| Google Fonts / Inter | https://fonts.google.com/ | Typeface-specific licence; verify the exact font licence (commonly SIL OFL 1.1) |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- This repository's `LICENSE` does not relicense any third-party component.
+- If a dependency is removed or replaced, update this inventory.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, educational disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: Integration-addmaths/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Integration-addmaths
+
+# Third-Party Notices — Integration-addmaths
+
+This file records known third-party resources detected in the repository source. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely from CDNs rather than copied into this repository.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Tailwind CSS (CDN, unpinned) | https://github.com/tailwindlabs/tailwindcss | MIT; verify the delivered version |
+| MathJax 3 | https://github.com/mathjax/MathJax | Apache-2.0 |
+| Google Fonts (Inter, Merriweather) | https://fonts.google.com/ | Typeface-specific licences; verify each exact font (commonly SIL OFL 1.1) |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- This repository's `LICENSE` does not relicense any third-party component.
+- If a dependency is removed or replaced, update this inventory.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, educational disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: Electricity-magnetism-physics/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Electricity-magnetism-physics
+
+# Third-Party Notices — Electricity-magnetism-physics
+
+This file records known third-party resources detected in the repository source. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely from CDNs rather than copied into this repository.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Tailwind CSS (CDN, unpinned) | https://github.com/tailwindlabs/tailwindcss | MIT; verify the delivered version |
+| KaTeX 0.16.8 | https://github.com/KaTeX/KaTeX | MIT |
+| Three.js r128 | https://github.com/mrdoob/three.js | MIT |
+| OrbitControls (Three.js examples) | https://github.com/mrdoob/three.js | Included in Three.js project; preserve applicable notices |
+| Google Fonts / Inter | https://fonts.google.com/ | Typeface-specific licence; verify exact font |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- This repository's `LICENSE` does not relicense any third-party component.
+- If a dependency is removed or replaced, update this inventory.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, educational disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: Maths-explorer-olevel/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Maths-explorer-olevel
+
+# Third-Party Notices — Maths-explorer-olevel
+
+This file records known third-party resources detected in the repository source. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely from CDNs rather than copied into this repository.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Tailwind CSS (CDN, unpinned) | https://github.com/tailwindlabs/tailwindcss | MIT; verify the delivered version |
+| Chart.js (CDN, unpinned) | https://github.com/chartjs/Chart.js | MIT; verify the delivered version |
+| KaTeX 0.16.8 | https://github.com/KaTeX/KaTeX | MIT |
+| Font Awesome Free 6.4.0 | https://fontawesome.com/license/free | Code: MIT; icons: CC BY 4.0; webfonts: SIL OFL 1.1; check the asset type used |
+
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- This repository's `LICENSE` does not relicense any third-party component.
+- If a dependency is removed or replaced, update this inventory.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, educational disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: Rate-equilibrium/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Rate-equilibrium
+
+# Third-Party Notices — Rate-equilibrium
+
+This file records known third-party resources detected in the repository source. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely from CDNs rather than copied into this repository.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Tailwind CSS (CDN, unpinned) | https://github.com/tailwindlabs/tailwindcss | MIT; verify the delivered version |
+| Chart.js (CDN, unpinned) | https://github.com/chartjs/Chart.js | MIT; verify the delivered version |
+| Font Awesome Free 6.4.0 | https://fontawesome.com/license/free | Code: MIT; icons: CC BY 4.0; webfonts: SIL OFL 1.1; check the asset type used |
+| Google Fonts / Inter | https://fonts.google.com/ | Typeface-specific licence; verify exact font |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- This repository's `LICENSE` does not relicense any third-party component.
+- If a dependency is removed or replaced, update this inventory.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, educational disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: Vectors-addmaths/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Vectors-addmaths
+
+# Third-Party Notices — Vectors-addmaths
+
+This file records known third-party resources detected in the repository source. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely from CDNs rather than copied into this repository.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Tailwind CSS (CDN, unpinned) | https://github.com/tailwindlabs/tailwindcss | MIT; verify the delivered version |
+| Font Awesome Free 6.4.0 | https://fontawesome.com/license/free | Code: MIT; icons: CC BY 4.0; webfonts: SIL OFL 1.1; check the asset type used |
+| MathJax 3 | https://github.com/mathjax/MathJax | Apache-2.0 |
+| Google Fonts | https://fonts.google.com/ | Typeface-specific licences; verify exact fonts |
+| polyfill.io | https://polyfill.io/ | External service, not a project-owned dependency; review current operator, terms, and security posture before use. Prefer removing/replacing if unnecessary. |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- This repository's `LICENSE` does not relicense any third-party component.
+- If a dependency is removed or replaced, update this inventory.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, educational disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: Physics-olevel-lens/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Physics-olevel-lens
+
+# Third-Party Notices — Physics-olevel-lens
+
+This file records known third-party resources detected in the repository source. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely from CDNs rather than copied into this repository.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Tailwind CSS (CDN, unpinned) | https://github.com/tailwindlabs/tailwindcss | MIT; verify the delivered version |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- This repository's `LICENSE` does not relicense any third-party component.
+- If a dependency is removed or replaced, update this inventory.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, educational disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: Olevel-physics-moment/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Olevel-physics-moment
+
+# Third-Party Notices — Olevel-physics-moment
+
+This file records known third-party resources detected in the repository source or file list. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely; media files may be bundled directly.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| MathJax 3 | https://github.com/mathjax/MathJax | Apache-2.0 |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- Unverified music or sound recordings must not be represented as owned by the project author. Retain them only if you can document the rights and required attribution; otherwise remove or replace them.
+- This repository's `LICENSE` does not relicense any third-party component or media asset.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: Olevel-biology-enzyme/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Olevel-biology-enzyme
+
+# Third-Party Notices — Olevel-biology-enzyme
+
+This file records known third-party resources detected in the repository source or file list. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely; media files may be bundled directly.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Tailwind CSS (CDN, unpinned) | https://github.com/tailwindlabs/tailwindcss | MIT; verify the delivered version |
+| Font Awesome Free 6.4.0 | https://fontawesome.com/license/free | Code: MIT; icons: CC BY 4.0; webfonts: SIL OFL 1.1; check the asset type used |
+| Google Fonts | https://fonts.google.com/ | Typeface-specific licences; verify exact fonts |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- Unverified music or sound recordings must not be represented as owned by the project author. Retain them only if you can document the rights and required attribution; otherwise remove or replace them.
+- This repository's `LICENSE` does not relicense any third-party component or media asset.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: addmaths-olevel-graph/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/addmaths-olevel-graph
+
+# Third-Party Notices — addmaths-olevel-graph
+
+This file records known third-party resources detected in the repository source or file list. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely; media files may be bundled directly.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Tailwind CSS (CDN, unpinned) | https://github.com/tailwindlabs/tailwindcss | MIT; verify the delivered version |
+| MathJax 3 | https://github.com/mathjax/MathJax | Apache-2.0 |
+| Google Fonts / Inter | https://fonts.google.com/ | Typeface-specific licence; verify exact font |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- Unverified music or sound recordings must not be represented as owned by the project author. Retain them only if you can document the rights and required attribution; otherwise remove or replace them.
+- This repository's `LICENSE` does not relicense any third-party component or media asset.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: mirror-verse/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/mirror-verse
+
+# Third-Party Notices — mirror-verse
+
+This file records known third-party resources detected in the repository source or file list. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely; media files may be bundled directly.
+
+| Component / asset | Source | Licence / notice |
+|---|---|---|
+| Google Fonts (Orbitron, Inter) | https://fonts.google.com/ | Typeface-specific licences; verify exact fonts |
+| “Eric Skiff - A Night Of Dizzy Spells.mp3” | Attribution appears in filename only | Rights and applicable licence not verified. Do not redistribute until permission and attribution requirements are documented. |
+| “William Rosati - Floating Also.mp3” | Attribution appears in filename only | Rights and applicable licence not verified. Do not redistribute until permission and attribution requirements are documented. |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- Unverified music or sound recordings must not be represented as owned by the project author. Retain them only if you can document the rights and required attribution; otherwise remove or replace them.
+- This repository's `LICENSE` does not relicense any third-party component or media asset.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: K2-0209-Pulse/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/K2-0209-Pulse
+
+# Third-Party Notices — K2-0209-Pulse
+
+This file records known third-party resources detected in the repository source or file list. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely; media files may be bundled directly.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Tailwind CSS (CDN, unpinned) | https://github.com/tailwindlabs/tailwindcss | MIT; verify the delivered version |
+| Lucide (unpkg, unpinned) | https://github.com/lucide-icons/lucide | ISC; preserve upstream notices |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- Unverified music or sound recordings must not be represented as owned by the project author. Retain them only if you can document the rights and required attribution; otherwise remove or replace them.
+- This repository's `LICENSE` does not relicense any third-party component or media asset.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: Physics-Electricity/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Physics-Electricity
+
+# Third-Party Notices — Physics-Electricity
+
+This file records known third-party resources detected in the repository source or file list. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely; media files may be bundled directly.
+
+| Component | Source | Licence / notice |
+|---|---|---|
+| Google Fonts / Inter | https://fonts.google.com/ | Typeface-specific licence; verify exact font |
+| Lucide (unpkg, unpinned) | https://github.com/lucide-icons/lucide | ISC; preserve upstream notices |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- Unverified music or sound recordings must not be represented as owned by the project author. Retain them only if you can document the rights and required attribution; otherwise remove or replace them.
+- This repository's `LICENSE` does not relicense any third-party component or media asset.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, disclaimers, and rights-reporting guidance.
+
+
+
+---
+
+# SOURCE DOCUMENT: Scoundrel/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/Scoundrel
+
+# Third-Party Notices — Scoundrel
+
+This file records known third-party resources detected in the repository source or file list. It is an inventory, not a complete software bill of materials or a legal certification. Some resources are loaded remotely; media files may be bundled directly.
+
+| Component / asset | Source | Licence / notice |
+|---|---|---|
+| “False_Sympathy_(No_Mercy).mp3” | No reliable creator/source record verified from the repository | Rights and applicable licence not verified. Do not redistribute until permission and attribution requirements are documented. |
+
+## Important conditions
+
+- The listed licences apply only to the relevant third-party component and do not grant rights to K210209 Studios' original project materials.
+- Preserve copyright notices, licence texts, attribution, and source notices required by each licence when copying, bundling, modifying, or redistributing a component.
+- CDN URLs that do not pin a version can change over time. Recheck the exact version delivered at deployment and update this inventory.
+- Google Fonts licences are font-specific. Verify each actual font file's licence before self-hosting or redistributing it.
+- Unverified music or sound recordings must not be represented as owned by the project author. Retain them only if you can document the rights and required attribution; otherwise remove or replace them.
+- This repository's `LICENSE` does not relicense any third-party component or media asset.
+
+See [LEGAL.md](LEGAL.md) for project terms, privacy information, disclaimers, and rights-reporting guidance.
+
