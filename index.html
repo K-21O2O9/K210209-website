@@ -3126,115 +3126,87 @@ async function signOutAndReload() {
 }
 
 async function updateAuthUI(user) {
-    if ((GLOBAL_USER?.id || null) !== (user?.id || null)) {
-        adminDashboardCache = null;
-        adminDashboardCacheAt = 0;
-        adminDashboardInFlight = null;
-
-        window.adminRoleByUserId = {};
-        CURRENT_USER_ROLE = null;
-        CURRENT_USER_ROLE_CHECKED_FOR = null;
+    const previousUserId = GLOBAL_USER?.id || null;
+    const nextUserId = user?.id || null;
+    if (previousUserId !== nextUserId) {
+        adminDashboardCache = null; adminDashboardCacheAt = 0; adminDashboardInFlight = null;
+        window.adminRoleByUserId = {}; CURRENT_USER_ROLE = null; CURRENT_USER_ROLE_CHECKED_FOR = null;
     }
-    GLOBAL_USER = user;
-    if (!user) {
-        CURRENT_USER_ROLE = null;
-        CURRENT_USER_ROLE_CHECKED_FOR = null;
-    } else if (CURRENT_USER_ROLE_CHECKED_FOR !== user.id) {
-        // Resolve the current session explicitly before checking privileged access.
-        // This avoids sending a stale/missing bearer token during the initial auth event.
-        try {
-            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-            if (sessionError) throw sessionError;
-            const accessToken = sessionData?.session?.access_token;
-            if (!accessToken) throw new Error("No active sign-in session was available for role verification.");
-
-            const { data: roleData, error: roleError } = await supabaseClient.functions.invoke("admin-role", {
-                headers: { Authorization: `Bearer ${accessToken}` }
-            });
-            if (roleError) throw roleError;
-
-            CURRENT_USER_ROLE = roleData?.role === "master" || roleData?.role === "admin"
-                ? roleData.role
-                : null;
-            CURRENT_USER_ROLE_CHECKED_FOR = user.id;
-        } catch (roleError) {
-            CURRENT_USER_ROLE = null;
-            CURRENT_USER_ROLE_CHECKED_FOR = null;
-            console.error("Could not verify the account role:", roleError);
-            // Retry once after the session has settled; never grant access from email alone.
-            window.setTimeout(() => {
-                if (GLOBAL_USER?.id === user.id && CURRENT_USER_ROLE_CHECKED_FOR !== user.id) {
-                    updateAuthUI(GLOBAL_USER);
-                }
-            }, 1200);
-        }
+    GLOBAL_USER = user || null;
+    // An optional restriction helper must never break a valid Supabase login.
+    if (typeof checkGlobalBan === 'function') {
+        try { if (await checkGlobalBan()) return; }
+        catch (error) { console.warn('Optional account restriction check failed:', error); }
     }
-    if (await checkGlobalBan()) return; 
-
-    const loggedOutState = document.getElementById("loggedOutState");
-    const loggedInState = document.getElementById("loggedInState");
-    const menuAccountLink = document.getElementById("menuAccountLink");
-    const forumLoggedOut = document.getElementById("forumLoggedOut");
-    const forumLoggedIn = document.getElementById("forumLoggedIn");
-    const menuAdminLink = document.getElementById("menuAdminLink");
-    const profileNameInput = document.getElementById("profileNameInput");
-    const gamesLoggedOut = document.getElementById("gamesLoggedOut");
-    const gamesLoggedIn = document.getElementById("gamesLoggedIn");
-    const appsLoggedOut = document.getElementById("appsLoggedOut");
-    const appsLoggedIn = document.getElementById("appsLoggedIn");
-
+    const el = id => document.getElementById(id);
+    const loggedOutState = el('loggedOutState'), loggedInState = el('loggedInState');
+    const menuAccountLink = el('menuAccountLink'), menuAdminLink = el('menuAdminLink');
+    const forumLoggedOut = el('forumLoggedOut'), forumLoggedIn = el('forumLoggedIn');
+    const gamesLoggedOut = el('gamesLoggedOut'), gamesLoggedIn = el('gamesLoggedIn');
+    const appsLoggedOut = el('appsLoggedOut'), appsLoggedIn = el('appsLoggedIn');
+    const adminTicketUI = el('adminTicketUI');
+    // Show the account immediately; role checks and forum calls are secondary.
     if (user) {
         const meta = user.user_metadata || {};
-        loggedOutState.style.display = "none";
-        loggedInState.style.display = "block";
-        document.getElementById("userAvatar").src = safeAvatarUrl(meta.avatar_url);
-        document.getElementById("userName").textContent = meta.full_name || meta.name || "Player";
-        document.getElementById("userEmail").textContent = user.email || "";
-        menuAccountLink.textContent = "Profile";
-        profileNameInput.value = meta.full_name || meta.name || "";
-        
-        forumLoggedOut.style.display = "none";
-        forumLoggedIn.style.display = "flex";
-        if(gamesLoggedOut) gamesLoggedOut.style.display = "none";
-        if(gamesLoggedIn) gamesLoggedIn.style.display = "block";
-        if(appsLoggedOut) appsLoggedOut.style.display = "none";
-        if(appsLoggedIn) appsLoggedIn.style.display = "block";
-        
-        if (isAdmin(user.id)) {
-            document.getElementById("adminTicketUI").style.display = "flex";
-            currentTicketId = null; 
-            refreshAdminTickets();
-            if (isMasterAdmin(user.id)) { menuAdminLink.style.display = "block"; } 
-            else {
-                menuAdminLink.style.display = "none";
-                if (document.getElementById("view-admin").style.display === "block") switchView('home');
-            }
-        } else {
-            menuAdminLink.style.display = "none";
-            document.getElementById("adminTicketUI").style.display = "none";
-            currentTicketId = user.id; 
-            if (document.getElementById("view-admin").style.display === "block") switchView('home');
-        }
-        await checkMuteStatus();
-        loadForumMessages();
-        subscribeToForum();
+        if (loggedOutState) loggedOutState.style.display = 'none';
+        if (loggedInState) loggedInState.style.display = 'block';
+        if (el('userAvatar')) el('userAvatar').src = safeAvatarUrl(meta.avatar_url);
+        if (el('userName')) el('userName').textContent = meta.full_name || meta.name || 'Player';
+        if (el('userEmail')) el('userEmail').textContent = user.email || '';
+        if (menuAccountLink) menuAccountLink.textContent = 'Profile';
+        if (el('profileNameInput')) el('profileNameInput').value = meta.full_name || meta.name || '';
+        if (forumLoggedOut) forumLoggedOut.style.display = 'none';
+        if (forumLoggedIn) forumLoggedIn.style.display = 'flex';
+        if (gamesLoggedOut) gamesLoggedOut.style.display = 'none';
+        if (gamesLoggedIn) gamesLoggedIn.style.display = 'block';
+        if (appsLoggedOut) appsLoggedOut.style.display = 'none';
+        if (appsLoggedIn) appsLoggedIn.style.display = 'block';
+        if (adminTicketUI) adminTicketUI.style.display = 'none';
+        if (menuAdminLink) menuAdminLink.style.display = 'none';
     } else {
-        loggedOutState.style.display = "block";
-        loggedInState.style.display = "none";
-        menuAccountLink.textContent = "Sign In / Register";
-        menuAdminLink.style.display = "none";
-        forumLoggedOut.style.display = "block";
-        forumLoggedIn.style.display = "none";
-        if(gamesLoggedOut) gamesLoggedOut.style.display = "block";
-        if(gamesLoggedIn) gamesLoggedIn.style.display = "none";
-        if(appsLoggedOut) appsLoggedOut.style.display = "block";
-        if(appsLoggedIn) appsLoggedIn.style.display = "none";
-        
-        if (document.getElementById("view-admin").style.display === "block") switchView('home');
-        if(forumChannel) supabaseClient.removeChannel(forumChannel);
+        if (loggedOutState) loggedOutState.style.display = 'block';
+        if (loggedInState) loggedInState.style.display = 'none';
+        if (menuAccountLink) menuAccountLink.textContent = 'Sign In / Register';
+        if (menuAdminLink) menuAdminLink.style.display = 'none';
+        if (forumLoggedOut) forumLoggedOut.style.display = 'block';
+        if (forumLoggedIn) forumLoggedIn.style.display = 'none';
+        if (gamesLoggedOut) gamesLoggedOut.style.display = 'block';
+        if (gamesLoggedIn) gamesLoggedIn.style.display = 'none';
+        if (appsLoggedOut) appsLoggedOut.style.display = 'block';
+        if (appsLoggedIn) appsLoggedIn.style.display = 'none';
+        if (adminTicketUI) adminTicketUI.style.display = 'none';
+        if (el('view-admin')?.style.display === 'block') switchView('home');
+        if (forumChannel) { supabaseClient.removeChannel(forumChannel); forumChannel = null; }
+        return;
     }
+    // Verify roles after ordinary account access has already been restored.
+    if (CURRENT_USER_ROLE_CHECKED_FOR !== user.id) {
+        try {
+            const sessionResult = await supabaseClient.auth.getSession();
+            if (sessionResult.error) throw sessionResult.error;
+            const token = sessionResult.data?.session?.access_token;
+            if (!token) throw new Error('No active session token for role verification.');
+            const roleResult = await supabaseClient.functions.invoke('admin-role', { headers: { Authorization: 'Bearer ' + token } });
+            if (roleResult.error) throw roleResult.error;
+            if (GLOBAL_USER?.id !== user.id) return;
+            CURRENT_USER_ROLE = roleResult.data?.role === 'master' || roleResult.data?.role === 'admin' ? roleResult.data.role : null;
+            CURRENT_USER_ROLE_CHECKED_FOR = user.id;
+        } catch (error) {
+            console.error('Role verification failed; regular sign-in remains active:', error);
+            if (GLOBAL_USER?.id === user.id) { CURRENT_USER_ROLE = null; CURRENT_USER_ROLE_CHECKED_FOR = user.id; }
+        }
+    }
+    if (GLOBAL_USER?.id !== user.id) return;
+    const admin = isAdmin(user.id), master = isMasterAdmin(user.id);
+    if (adminTicketUI) adminTicketUI.style.display = admin ? 'flex' : 'none';
+    if (menuAdminLink) menuAdminLink.style.display = master ? 'block' : 'none';
+    if (!admin && el('view-admin')?.style.display === 'block') switchView('home');
+    if (admin) { currentTicketId = null; try { await refreshAdminTickets(); } catch (error) { console.warn('Admin ticket refresh failed:', error); } }
+    else currentTicketId = user.id;
+    try { await checkMuteStatus(); } catch (error) { console.warn('Mute status check failed:', error); }
+    try { loadForumMessages(); } catch (error) { console.warn('Forum messages could not be loaded:', error); }
+    try { subscribeToForum(); } catch (error) { console.warn('Forum subscription could not start:', error); }
 }
-
 // Switch application collections without the old open/close folder jump.
 function toggleAppFolder(folderName) {
     const allowed = ["educational", "entertainment", "utility"];
@@ -3311,7 +3283,7 @@ async function handleAuthChange(user) {
 
         if (hasAcceptedCurrentVersion) {
             document.getElementById("termsModal").style.display = "none";
-            updateAuthUI(user);
+            await updateAuthUI(user);
         } else {
             // Old boolean-only acceptances are intentionally not enough:
             // every existing account must review this new version once.
@@ -3320,7 +3292,7 @@ async function handleAuthChange(user) {
         }
     } else {
         document.getElementById("termsModal").style.display = "none";
-        updateAuthUI(null);
+        await updateAuthUI(null);
     }
 }
 
