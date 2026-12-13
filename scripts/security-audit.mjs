@@ -27,6 +27,11 @@ const siteWorker = await read("workers/k210209-website.js");
 const gameWorker = await read("workers/k210209-game-isolation.js");
 const index = await read("index.html");
 const emailRelay = await read("email/Code.gs");
+const adminDashboard = await read("supabase/functions/admin-dashboard/index.ts");
+const adminRole = await read("supabase/functions/admin-role/index.ts");
+const sitePresence = await read("supabase/functions/site-presence/index.ts");
+const submitIdea = await read("supabase/functions/submit-game-idea/index.ts");
+const databaseHardening = await read("supabase/migrations/20261213140000_security_policy_and_index_cleanup.sql");
 
 assert.match(headers, /Strict-Transport-Security/);
 assert.match(headers, /X-Content-Type-Options: nosniff/);
