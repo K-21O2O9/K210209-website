@@ -724,6 +724,7 @@
           <button id="btn-control-layout" class="menu-btn">⚙ EDIT CONTROL LAYOUT</button>
           <button id="btn-fullscreen-menu" class="menu-btn">DISPLAY: FULLSCREEN</button>
           <button id="btn-sound-menu" class="menu-btn">AUDIO: ON</button>
+          <button id="btn-music-menu" class="menu-btn" aria-pressed="false">MUSIC: OFF</button>
           <button id="btn-back-beta" class="menu-btn">← BACK TO BETA</button>
         </div>
 
@@ -788,6 +789,7 @@
         <div class="menu-stack">
           <button id="btn-resume" class="menu-btn primary">▶ RESUME</button>
           <button id="btn-restart-pause" class="menu-btn">↻ RESTART</button>
+          <button id="btn-music-pause" class="menu-btn" aria-pressed="false">MUSIC: OFF</button>
           <button id="btn-quit-menu" class="menu-btn">⌂ MAIN MENU</button>
         </div>
       </div>
@@ -807,6 +809,8 @@
       </div>
     </div>
   </div>
+
+  <audio id="soniko-music" src="Music/studiokolomna-extreme-racing-636589.mp3" preload="none" loop playsinline></audio>
 
   <script>
     (() => {
@@ -1591,6 +1595,10 @@
           this.canvas = document.getElementById('game-canvas');
           this.ctx = this.canvas.getContext('2d');
           this.sound = new SynthAudio();
+          this.musicAudio = document.getElementById('soniko-music');
+          this.musicEnabled = false;
+          this.musicRequestId = 0;
+          if (this.musicAudio) this.musicAudio.volume = 0.35;
           this.particles = new ParticleSystem(280);
 
           this.state = 'MENU';
@@ -1895,6 +1903,10 @@
           document.getElementById('btn-sound-hud').addEventListener('click', toggleAudio);
           document.getElementById('btn-sound-menu').addEventListener('click', toggleAudio);
 
+          document.getElementById('btn-music-menu').addEventListener('click', () => this.toggleMusic());
+          document.getElementById('btn-music-pause').addEventListener('click', () => this.toggleMusic());
+          this.updateMusicButtons();
+
           document.getElementById('btn-pause').addEventListener('click', () => this.togglePause());
           document.getElementById('btn-restart-hud').addEventListener('click', () => {
             if (this.state === 'PLAYING') this.respawnAtCheckpoint(false);
@@ -2136,6 +2148,45 @@
           document.getElementById('pause-overlay').classList.toggle('hidden', name !== 'pause');
           document.getElementById('victory-overlay').classList.toggle('hidden', name !== 'victory');
           document.getElementById('level-select-overlay').classList.toggle('hidden', name !== 'levels');
+        }
+
+        updateMusicButtons() {
+          const label = this.musicEnabled ? 'MUSIC: ON' : 'MUSIC: OFF';
+          ['btn-music-menu', 'btn-music-pause'].forEach((id) => {
+            const button = document.getElementById(id);
+            if (!button) return;
+            button.textContent = label;
+            button.setAttribute('aria-pressed', String(this.musicEnabled));
+          });
+        }
+
+        toggleMusic() {
+          const audio = this.musicAudio;
+          if (!audio) return;
+          const requestId = ++this.musicRequestId;
+
+          if (this.musicEnabled) {
+            audio.pause();
+            try { audio.currentTime = 0; } catch (_) {}
+            this.musicEnabled = false;
+            this.updateMusicButtons();
+            return;
+          }
+
+          audio.loop = true;
+          try { audio.currentTime = 0; } catch (_) {}
+          this.musicEnabled = true;
+          this.updateMusicButtons();
+          const playback = audio.play();
+          if (playback && typeof playback.catch === 'function') {
+            playback.catch(() => {
+              if (requestId !== this.musicRequestId) return;
+              this.musicEnabled = false;
+              audio.pause();
+              try { audio.currentTime = 0; } catch (_) {}
+              this.updateMusicButtons();
+            });
+          }
         }
 
         togglePause() {
