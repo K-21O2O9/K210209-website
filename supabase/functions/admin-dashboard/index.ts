@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const PROJECT_URL = Deno.env.get("SUPABASE_URL")!;
-const ORIGIN_PATTERN = /^https:\/\/[a-z0-9-]+\.k210209-studios\.workers\.dev$/i;
+const ORIGIN_PATTERN = /^https:\/\/(?:[a-z0-9-]+\.k210209-studios\.workers\.dev|k210209-studios\.online)$/i;
 
 function getKeys() {
   const publishable = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
