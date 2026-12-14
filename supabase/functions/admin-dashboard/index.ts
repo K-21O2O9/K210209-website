@@ -139,15 +139,15 @@ Deno.serve(async (request: Request) => {
     if (bansError) throw bansError;
     const bannedIds = new Set((activeBans || []).map((row: { user_id: string }) => row.user_id));
     const accounts: Array<{ id: string; email: string; created_at: string; email_confirmed_at: string | null; last_sign_in_at: string | null; banned: boolean }> = [];
-    let totalSignedIn = 0;
+    let totalRegistered = 0;
     const pageSize = 1000;
     for (let page = 1; page <= 100; page++) {
       const { data, error } = await service.auth.admin.listUsers({ page, perPage: pageSize });
       if (error) throw error;
       const batch = data?.users || [];
       for (const user of batch) {
+        totalRegistered += 1;
         const userEmail = String(user.email || "").trim().toLowerCase();
-        if (user.last_sign_in_at) totalSignedIn += 1;
         if (userEmail) {
           accounts.push({
             id: user.id,
@@ -163,7 +163,7 @@ Deno.serve(async (request: Request) => {
     }
 
     return jsonResponse({
-      totalSignedIn,
+      totalRegistered,
       accounts,
       generatedAt: new Date().toISOString(),
     }, 200, origin);
