@@ -131,7 +131,14 @@ Deno.serve(async (request: Request) => {
       .upsert({ user_id: authData.user.id, role: "master" }, { onConflict: "user_id" });
     if (roleUpsertError) throw roleUpsertError;
 
-    const accounts: Array<{ email: string; created_at: string; email_confirmed_at: string | null; last_sign_in_at: string | null }> = [];
+    const { data: activeBans, error: bansError } = await service
+      .from("user_restrictions")
+      .select("user_id")
+      .eq("restriction_type", "ban")
+      .or("expires_at.is.null,expires_at.gt." + new Date().toISOString());
+    if (bansError) throw bansError;
+    const bannedIds = new Set((activeBans || []).map((row: { user_id: string }) => row.user_id));
+    const accounts: Array<{ id: string; email: string; created_at: string; email_confirmed_at: string | null; last_sign_in_at: string | null; banned: boolean }> = [];
     let totalSignedIn = 0;
     const pageSize = 1000;
     for (let page = 1; page <= 100; page++) {
@@ -143,10 +150,12 @@ Deno.serve(async (request: Request) => {
         if (user.last_sign_in_at) totalSignedIn += 1;
         if (userEmail) {
           accounts.push({
+            id: user.id,
             email: userEmail,
             created_at: user.created_at,
             email_confirmed_at: user.email_confirmed_at || null,
             last_sign_in_at: user.last_sign_in_at || null,
+            banned: bannedIds.has(user.id),
           });
         }
       }
