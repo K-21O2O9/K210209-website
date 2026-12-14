@@ -2759,6 +2759,7 @@ K210209♤ Studios<br>
     </div>
 </div>
 
+<!-- Account ban overlay is created and controlled by the mandatory account restriction check. -->
 <footer aria-label="Website footer">
     <p>© 2026 K210209♤ Studios — All Rights Reserved</p>
     <p class="footer-links">
@@ -3064,6 +3065,80 @@ function isMasterAdmin(userId) {
         && CURRENT_USER_ROLE === "master";
 }
 
+// 1.0 GLOBAL ACCOUNT BAN ENFORCEMENT
+let accountBanCheckTimer = null;
+let accountBanCheckInFlight = false;
+let adminSelectedAccountIds = new Set();
+
+function showAccountBlockScreen(mode) {
+    let overlay = document.getElementById("accountAccessBlocker");
+    if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "accountAccessBlocker";
+        overlay.setAttribute("role", "alertdialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#090607;color:#fff;text-align:center;font-family:Inter,Arial,sans-serif;overflow:auto;";
+        document.body.appendChild(overlay);
+    }
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    if (mode === "banned") {
+        overlay.innerHTML = "<div style='width:min(760px,100%);padding:clamp(28px,7vw,64px) 22px;border:2px solid #A41720;border-radius:22px;background:linear-gradient(145deg,#26090d,#10090a 72%);box-shadow:0 0 70px rgba(164,23,32,.28);'>" +
+            "<div style='color:#ff2638;font-size:clamp(2.1rem,8vw,4.7rem);font-weight:950;line-height:1.08;letter-spacing:.025em;text-shadow:0 0 24px rgba(255,20,45,.3);'>YOU HAVE BEEN BANNED</div>" +
+            "<p style='margin:24px auto 12px;color:#f1dfe1;font-size:1.08rem;line-height:1.7;'>This account is permanently blocked from accessing K210209 Studios.</p>" +
+            "<div style='height:1px;background:rgba(255,255,255,.12);margin:26px 0;'></div>" +
+            "<p style='margin:0 0 10px;color:#fff;font-weight:750;'>If you believe this is a mistake, you may appeal by email:</p>" +
+            "<a href='mailto:K210209.studios@gmail.com?subject=Account%20Ban%20Appeal' style='display:inline-block;color:#ff6873;font-size:1.08rem;font-weight:800;overflow-wrap:anywhere;'>K210209.studios@gmail.com</a>" +
+            "<p style='margin:26px 0 0;color:#a99a9c;font-size:.82rem;'>This restriction is linked to your registered account and remains active across devices.</p></div>";
+    } else {
+        overlay.innerHTML = "<div style='width:min(620px,100%);padding:36px 22px;border:2px solid #A41720;border-radius:20px;background:#16090b;'>" +
+            "<h1 style='color:#ff6873;font-size:1.8rem;'>ACCOUNT ACCESS CHECK UNAVAILABLE</h1>" +
+            "<p style='color:#e7cfd1;line-height:1.7;'>We couldn't verify this account's access status. Access is paused until the security check succeeds.</p>" +
+            "<button id='retryAccountAccessCheck' style='padding:12px 22px;border:0;border-radius:10px;background:#A41720;color:white;font-weight:800;'>Retry access check</button></div>";
+        document.getElementById("retryAccountAccessCheck")?.addEventListener("click", () => checkGlobalBan(true));
+    }
+    overlay.style.display = "flex";
+}
+
+function clearAccountBlockScreen() {
+    const overlay = document.getElementById("accountAccessBlocker");
+    if (overlay) overlay.remove();
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+}
+
+async function checkGlobalBan(force = false) {
+    if (!GLOBAL_USER) {
+        if (accountBanCheckTimer) clearInterval(accountBanCheckTimer);
+        accountBanCheckTimer = null;
+        clearAccountBlockScreen();
+        return false;
+    }
+    if (accountBanCheckInFlight) return Boolean(document.getElementById("accountAccessBlocker"));
+    accountBanCheckInFlight = true;
+    try {
+        const { data, error } = await supabaseClient.functions.invoke("account-restrictions", { body: { action: "status" } });
+        if (error || typeof data?.banned !== "boolean") throw error || new Error("Invalid account restriction response.");
+        if (GLOBAL_USER && data.banned) {
+            showAccountBlockScreen("banned");
+            return true;
+        }
+        clearAccountBlockScreen();
+        if (!accountBanCheckTimer) {
+            accountBanCheckTimer = setInterval(() => {
+                if (GLOBAL_USER) checkGlobalBan(true);
+            }, 30000);
+        }
+        return false;
+    } catch (error) {
+        console.error("Account access verification failed:", error);
+        showAccountBlockScreen("unavailable");
+        return true;
+    } finally {
+        accountBanCheckInFlight = false;
+    }
+}
+
 // 1. AUTHENTICATION LOGIC
 let signupRequestInProgress = false;
 
@@ -3262,11 +3337,10 @@ async function updateAuthUI(user) {
         window.adminRoleByUserId = {}; CURRENT_USER_ROLE = null; CURRENT_USER_ROLE_CHECKED_FOR = null;
     }
     GLOBAL_USER = user || null;
-    // An optional restriction helper must never break a valid Supabase login.
-    if (typeof checkGlobalBan === 'function') {
-        try { if (await checkGlobalBan()) return; }
-        catch (error) { console.warn('Optional account restriction check failed:', error); }
-    }
+    // Account status is a mandatory security gate. If it cannot be verified,
+    // keep the page blocked rather than silently allowing a restricted session.
+    if (user && await checkGlobalBan()) return;
+    if (!user) clearAccountBlockScreen();
     const el = id => document.getElementById(id);
     const loggedOutState = el('loggedOutState'), loggedInState = el('loggedInState');
     const menuAccountLink = el('menuAccountLink'), menuAdminLink = el('menuAdminLink');
@@ -3460,9 +3534,7 @@ async function getAdminDashboard(forceRefresh = false) {
 function renderAdminSignedInEmails(accounts) {
     const container = document.getElementById("adminSignedInEmailList");
     if (!container) return;
-    const safeAccounts = Array.isArray(accounts)
-        ? accounts.filter(account => account && String(account.email || "").trim())
-        : [];
+    const safeAccounts = Array.isArray(accounts) ? accounts.filter(account => account && account.id && String(account.email || "").trim()) : [];
     const search = document.getElementById("adminSignedInEmailSearch");
     const sort = document.getElementById("adminAccountSort");
     const render = () => {
@@ -3478,24 +3550,65 @@ function renderAdminSignedInEmails(accounts) {
             const dateB = Date.parse(b.created_at || "") || 0;
             return mode === "joined-desc" ? dateB - dateA : dateA - dateB;
         });
-        if (!filtered.length) {
-            container.innerHTML = "<div style='padding:14px;color:#888;text-align:center;'>No registered accounts match this search.</div>";
-            return;
-        }
-        container.innerHTML = filtered.map(account => {
-            const email = String(account.email || "").trim();
-            const joined = account.created_at && Number.isFinite(Date.parse(account.created_at))
-                ? new Date(account.created_at).toLocaleString()
-                : "Join date unavailable";
-            const verified = account.email_confirmed_at ? "Verified" : "Awaiting email verification";
-            return "<div data-signed-in-email='" + escapeHTML(email.toLowerCase()) + "' style='padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.06);overflow-wrap:anywhere;'>" +
-                "<div style='color:#eee;font-weight:650;'>" + escapeHTML(email) + "</div>" +
-                "<div style='display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;color:#888;font-size:.76rem;'><span>Joined: " + escapeHTML(joined) + "</span><span>" + escapeHTML(verified) + "</span></div></div>";
-        }).join("");
+        const selectedCount = adminSelectedAccountIds.size;
+        container.innerHTML = "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;'>" +
+            "<button type='button' id='adminSelectVisibleAccounts' class='btn btn-secondary' style='font-size:.82rem;'>Select visible</button>" +
+            "<button type='button' id='adminClearAccountSelection' class='btn btn-secondary' style='font-size:.82rem;'>Clear selection</button>" +
+            "<span style='color:#aaa;font-size:.82rem;'>" + selectedCount + " selected</span>" +
+            "<button type='button' id='adminBanSelectedAccounts' class='btn' style='background:#A41720;color:#fff;font-weight:800;font-size:.82rem;'>BAN SELECTED</button>" +
+            "<button type='button' id='adminUnbanSelectedAccounts' class='btn btn-secondary' style='border:1px solid #3b9b66;color:#76d69a;font-size:.82rem;'>UNBAN SELECTED</button></div>" +
+            (filtered.length ? filtered.map(account => {
+                const id = escapeHTML(account.id);
+                const email = String(account.email || "").trim();
+                const joined = account.created_at && Number.isFinite(Date.parse(account.created_at)) ? new Date(account.created_at).toLocaleString() : "Join date unavailable";
+                const verified = account.email_confirmed_at ? "Verified" : "Awaiting email verification";
+                const isBanned = account.banned === true;
+                const checked = adminSelectedAccountIds.has(account.id) ? " checked" : "";
+                const status = isBanned ? "<span style='color:#ff5965;font-weight:800;'>BANNED</span>" : "<span style='color:#79c995;'>ACTIVE</span>";
+                return "<label style='display:flex;gap:12px;align-items:flex-start;padding:13px 5px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;'>" +
+                    "<input type='checkbox' data-account-select='" + id + "'" + checked + " style='width:19px;height:19px;flex:0 0 auto;margin-top:3px;accent-color:#A41720;'>" +
+                    "<span style='min-width:0;flex:1;overflow-wrap:anywhere;'><span style='display:block;color:#eee;font-weight:700;'>" + escapeHTML(email) + "</span>" +
+                    "<span style='display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;color:#888;font-size:.76rem;'><span>Joined: " + escapeHTML(joined) + "</span><span>" + escapeHTML(verified) + "</span><span>" + status + "</span></span></span></label>";
+            }).join("") : "<div style='padding:14px;color:#888;text-align:center;'>No registered accounts match this search.</div>");
+        container.querySelectorAll("[data-account-select]").forEach(box => box.addEventListener("change", () => {
+            if (box.checked) adminSelectedAccountIds.add(box.dataset.accountSelect);
+            else adminSelectedAccountIds.delete(box.dataset.accountSelect);
+            render();
+        }));
+        document.getElementById("adminSelectVisibleAccounts")?.addEventListener("click", () => {
+            filtered.forEach(account => adminSelectedAccountIds.add(account.id));
+            render();
+        });
+        document.getElementById("adminClearAccountSelection")?.addEventListener("click", () => {
+            adminSelectedAccountIds.clear();
+            render();
+        });
+        document.getElementById("adminBanSelectedAccounts")?.addEventListener("click", () => changeSelectedAccountRestrictions("ban"));
+        document.getElementById("adminUnbanSelectedAccounts")?.addEventListener("click", () => changeSelectedAccountRestrictions("unban"));
     };
     if (search) search.oninput = render;
     if (sort) sort.onchange = render;
     render();
+}
+
+async function changeSelectedAccountRestrictions(action) {
+    if (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id) || !adminSelectedAccountIds.size) return;
+    const ids = [...adminSelectedAccountIds];
+    const label = action === "ban" ? "permanently BAN" : "UNBAN";
+    if (!confirm("Are you sure you want to " + label + " " + ids.length + " selected account(s)?")) return;
+    let succeeded = 0;
+    const failures = [];
+    for (const userId of ids) {
+        const { data, error } = await supabaseClient.functions.invoke("account-restrictions", { body: { action, userId } });
+        if (error || !data?.success) failures.push(data?.email || userId);
+        else succeeded++;
+    }
+    adminSelectedAccountIds.clear();
+    adminDashboardCache = null;
+    adminDashboardCacheAt = 0;
+    await loadAdminUserList(false, true);
+    if (failures.length) alert(succeeded + " account(s) updated. Failed: " + failures.join(", "));
+    else alert(succeeded + " account(s) successfully " + (action === "ban" ? "banned." : "unbanned."));
 }
 
 async function loadAdminPendingIdeas() {
