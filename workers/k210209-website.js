@@ -20,7 +20,7 @@ const SITE_CSP = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' https: data: blob:",
   `connect-src 'self' ${SUPABASE_ORIGIN} wss://qzubciaxoknwddcfuzuj.supabase.co`,
-  `frame-src 'self' ${WORKER_APP_ORIGINS}`,
+  `frame-src 'self' ${WORKER_APP_ORIGINS} https://drive.google.com`,
   "media-src 'self' https: data: blob:",
   `form-action 'self' ${SUPABASE_ORIGIN}`,
   "object-src 'none'",
