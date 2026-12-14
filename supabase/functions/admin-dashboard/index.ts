@@ -131,41 +131,18 @@ Deno.serve(async (request: Request) => {
       .upsert({ user_id: authData.user.id, role: "master" }, { onConflict: "user_id" });
     if (roleUpsertError) throw roleUpsertError;
 
-    const users = [];
+    let totalSignedIn = 0;
     const pageSize = 1000;
     for (let page = 1; page <= 100; page++) {
       const { data, error } = await service.auth.admin.listUsers({ page, perPage: pageSize });
       if (error) throw error;
       const batch = data?.users || [];
-      for (const user of batch) {
-        users.push({
-          id: user.id,
-          email: user.email || null,
-          name: user.user_metadata?.full_name || user.user_metadata?.name || "Anonymous",
-          last_sign_in_at: user.last_sign_in_at || null,
-        });
-      }
+      totalSignedIn += batch.filter((user) => Boolean(user.last_sign_in_at)).length;
       if (batch.length < pageSize) break;
     }
 
-    const { data: adminRoles, error: adminRolesError } = await service
-      .from("admin_roles")
-      .select("user_id,role");
-    if (adminRolesError) throw adminRolesError;
-
-    const { data: pendingIdeas, error: pendingIdeasError } = await service
-      .from("game_ideas")
-      .select("id,user_name,idea,created_at")
-      .eq("approved", false)
-      .order("created_at", { ascending: false })
-      .limit(200);
-    if (pendingIdeasError) throw pendingIdeasError;
-
     return jsonResponse({
-      users: users.map(({ id, email, name }) => ({ id, email, name })),
-      adminRoles: adminRoles || [],
-      pendingIdeas: pendingIdeas || [],
-      totalSignedIn: users.filter((user) => user.last_sign_in_at).length,
+      totalSignedIn,
       generatedAt: new Date().toISOString(),
     }, 200, origin);
   } catch (error) {
