@@ -2188,15 +2188,15 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
         <div class="account-container admin-db-container" style="margin-bottom:30px;border-color:rgba(245,158,11,.3);">
             <h3 style="color:#f59e0b;font-size:1.35rem;margin-bottom:14px;">Account Sign-ins</h3>
             <div style="background:#090909;border:1px solid rgba(245,158,11,.22);border-radius:14px;padding:20px;">
-                <div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Total accounts that have signed in</div>
+                <div style="color:#999;font-size:.76rem;text-transform:uppercase;letter-spacing:1px;">Total registered accounts</div>
                 <div id="adminUserCountValue" style="color:#f59e0b;font-size:2.35rem;font-weight:800;margin-top:6px;">--</div>
-                <div style="color:#777;font-size:.72rem;margin-top:5px;">Unique accounts with at least one successful sign-in.</div>
+                <div style="color:#777;font-size:.72rem;margin-top:5px;">All accounts registered on K210209 Studios.</div>
             </div>
         </div>
 
         <div class="account-container admin-db-container" style="margin-bottom:30px;">
             <h3 style="color:#f59e0b;font-size:1.35rem;margin-bottom:14px;">Registered Email Addresses</h3>
-            <p style="color:#888;font-size:.82rem;margin-bottom:14px;">Registered accounts and their join dates. Visible only to master administrators. The sign-in total above counts accounts that have successfully signed in at least once.</p>
+            <p style="color:#888;font-size:.82rem;margin-bottom:14px;">Registered accounts and their join dates. Visible only to master administrators. The total above counts all registered accounts, including accounts that have never signed in.</p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
                 <input id="adminSignedInEmailSearch" class="form-input" type="search" autocomplete="off" placeholder="Search email addresses..." aria-label="Search registered account emails" style="flex:1;min-width:190px;">
                 <select id="adminAccountSort" class="form-input" aria-label="Sort accounts" style="flex:1;min-width:190px;max-width:280px;">
@@ -3515,7 +3515,7 @@ async function getAdminDashboard(forceRefresh = false) {
         adminDashboardInFlight = (async () => {
             const { data, error } = await supabaseClient.functions.invoke("admin-dashboard");
             if (error) throw error;
-            if (!data || !Number.isFinite(Number(data.totalSignedIn))) {
+            if (!data || !Number.isFinite(Number(data.totalRegistered))) {
                 throw new Error("The administrator dashboard returned an invalid response.");
             }
             adminDashboardCache = data;
@@ -3662,7 +3662,7 @@ async function loadAdminUserList(silent = false, forceRefresh = false) {
     adminRefreshInFlight = true;
     try {
         const dashboard = await getAdminDashboard(forceRefresh);
-        if (count) count.textContent = Number(dashboard.totalSignedIn || 0).toLocaleString();
+        if (count) count.textContent = Number(dashboard.totalRegistered || 0).toLocaleString();
         renderAdminSignedInEmails(dashboard.accounts || []);
         await loadAdminPendingIdeas();
     } catch (error) {
