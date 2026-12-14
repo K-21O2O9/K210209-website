@@ -1301,15 +1301,37 @@ section{
 ========================================= */
 footer{
     margin-top:80px;
-    padding:35px 8%;
+    padding:32px clamp(16px,5vw,64px);
     border-top:1px solid rgba(255,255,255,0.06);
     display:flex;
+    flex-direction:column;
     justify-content:center;
     align-items:center;
+    gap:10px;
     text-align:center;
+    width:100%;
 }
 footer p{
     color:#8a8a8a;
+    margin:0;
+    max-width:100%;
+    line-height:1.7;
+    overflow-wrap:anywhere;
+}
+footer .footer-links{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:center;
+    column-gap:14px;
+    row-gap:8px;
+    max-width:100%;
+}
+footer .footer-links a{display:inline-block;padding:3px 0;line-height:1.6;white-space:normal}
+@media(max-width:560px){
+    footer{margin-top:48px;padding:26px 18px;gap:12px}
+    footer p{font-size:.88rem}
+    footer .footer-links{flex-direction:column;gap:7px}
 }
 @media(max-width:768px){
     .hero h1{ font-size:3rem; }
@@ -2719,9 +2741,14 @@ K210209♤ Studios<br>
     </div>
 </div>
 
-<footer>
+<footer aria-label="Website footer">
     <p>© 2026 K210209♤ Studios — All Rights Reserved</p>
-    <p style="margin-top:10px;font-size:.9rem;"><a href="legal.html" style="color:#ff7777;text-decoration:none;">Legal &amp; Policies</a> · <a href="SECURITY.md" style="color:#aaa;text-decoration:none;">Security reporting</a> · <a href="legal/PROJECT_LEGAL_ARCHIVE.md" style="color:#aaa;text-decoration:none;">Project legal archive</a> · <a href="legal/THIRD_PARTY_LICENSES.md" style="color:#aaa;text-decoration:none;">Third-party licences</a></p>
+    <p class="footer-links">
+        <a href="legal.html" style="color:#ff7777;text-decoration:none;">Legal &amp; Policies</a>
+        <a href="SECURITY.md" style="color:#aaa;text-decoration:none;">Security reporting</a>
+        <a href="legal/PROJECT_LEGAL_ARCHIVE.md" style="color:#aaa;text-decoration:none;">Project legal archive</a>
+        <a href="legal/THIRD_PARTY_LICENSES.md" style="color:#aaa;text-decoration:none;">Third-party licences</a>
+    </p>
 </footer>
 
 <script>
