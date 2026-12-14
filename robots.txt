@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://k210209-studios.online/sitemap.xml
