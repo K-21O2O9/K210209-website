@@ -51,8 +51,9 @@ assert.match(gameWorker, /new TextDecoder\("utf-8", \{ fatal: true \}\)/);
 assert.match(gameWorker, /https:\/\/esm\.sh/);
 
 assert.match(index, /if \(!GLOBAL_USER \|\| !isMasterAdmin\(GLOBAL_USER\.id\)\)/);
-assert.match(index, /approveGameIdea\(\$\{escapeJSArg\(item\.id\)\}\)/);
-assert.match(index, /rejectGameIdea\(\$\{escapeJSArg\(item\.id\)\}\)/);
+assert.match(index, /data-approve-idea/);
+assert.match(index, /approveAdminGameIdea\(button\.dataset\.approveIdea\)/);
+assert.doesNotMatch(index, /onclick=["\'](?:approve|reject)GameIdea/);
 assert.match(index, /trustedStudioWorker/);
 assert.match(index, /GAME_ISOLATION_ORIGIN = "https:\/\/k210209-game-isolation\.k210209-studios\.workers\.dev"/);
 assert.match(index, /LOCAL_GAME_PATHS\.has\(requestedUrl\.pathname\)/);
