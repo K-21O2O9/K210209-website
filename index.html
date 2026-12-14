@@ -1930,7 +1930,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                             <p>An adaptive browser-based PDF editor for opening, editing, annotating, and exporting PDF documents. Runs directly in your browser without a Render-hosted server.</p>
                             <div style="display:flex; gap:12px; flex-wrap:wrap;">
                                 <a href="https://pagecraft-elz.pages.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
-                                <button class="download-btn" onclick="openDocuBlendGuide()">About App</button>
+                                <button class="download-btn" onclick="openPageCraftGuide()">About App</button>
                             </div>
                         </div>
                     </div>
@@ -2906,7 +2906,7 @@ function openForge3DGuide() {
     setModalContent("Forge 3D", "K210209♤ STUDIOS | 3D Modelling Studio", content);
 }
 
-function openDocuBlendGuide() {
+function openPageCraftGuide() {
     document.getElementById("guideModal").style.display = "block";
     const content = `<div><b>PAGECRAFT</b><br><br>PageCraft is an adaptive PDF editor designed for practical document work directly in your browser. Open PDFs, make edits and annotations, and export your finished documents.<br><br>PageCraft is published as a static web app, so it does not require a Render-hosted application server.<br><br><span style="color:#ff7b7b;">Made by K210209♤ Studios</span></div>`;
     setModalContent("PageCraft", "K210209♤ STUDIOS | Adaptive PDF Editor", content);
