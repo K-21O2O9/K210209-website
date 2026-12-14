@@ -1549,10 +1549,16 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                         <h3>SONIKO</h3>
                         <p>Step into Soniko — a dangerous, unpredictable challenge where every decision matters. Watch the official gameplay preview below.</p>
                         <div class="soniko-video-frame" style="width:100%;overflow:hidden;border-radius:14px;background:#000;aspect-ratio:16/9">
-                            <video id="sonikoFeaturedVideo" controls playsinline preload="metadata" controlsList="nodownload" style="display:block;width:100%;height:100%;object-fit:contain;background:#000">
-                                <source src="https://drive.google.com/uc?export=download&id=17e6FJUNLR3_s0V91AtSKqYYCgQcPyP3u" type="video/mp4">
-                                Your browser does not support embedded video playback.
-                            </video>
+                            <iframe
+                                id="sonikoFeaturedVideo"
+                                src="https://drive.google.com/file/d/17e6FJUNLR3_s0V91AtSKqYYCgQcPyP3u/preview"
+                                title="SONIKO official gameplay preview"
+                                loading="lazy"
+                                allow="autoplay; fullscreen"
+                                allowfullscreen
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                style="display:block;width:100%;height:100%;border:0;background:#000"
+                            ></iframe>
                         </div>
                         <p class="soniko-video-note">Official SONIKO gameplay preview · plays directly on this page.</p>
                     </div>
