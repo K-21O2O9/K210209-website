@@ -29,7 +29,7 @@ const SECURITY_HEADERS = {
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
-    "frame-ancestors https://k210209-studios.online",
+    "frame-ancestors https://k210209-studios.online https://www.k210209-studios.online",
     "upgrade-insecure-requests"
   ].join("; ")
 };
