@@ -131,7 +131,7 @@ Deno.serve(async (request: Request) => {
       .upsert({ user_id: authData.user.id, role: "master" }, { onConflict: "user_id" });
     if (roleUpsertError) throw roleUpsertError;
 
-    const signedInEmails: string[] = [];
+    const accounts: Array<{ email: string; created_at: string; email_confirmed_at: string | null; last_sign_in_at: string | null }> = [];
     let totalSignedIn = 0;
     const pageSize = 1000;
     for (let page = 1; page <= 100; page++) {
@@ -139,17 +139,23 @@ Deno.serve(async (request: Request) => {
       if (error) throw error;
       const batch = data?.users || [];
       for (const user of batch) {
-        if (!user.last_sign_in_at) continue;
-        totalSignedIn += 1;
         const userEmail = String(user.email || "").trim().toLowerCase();
-        if (userEmail) signedInEmails.push(userEmail);
+        if (user.last_sign_in_at) totalSignedIn += 1;
+        if (userEmail) {
+          accounts.push({
+            email: userEmail,
+            created_at: user.created_at,
+            email_confirmed_at: user.email_confirmed_at || null,
+            last_sign_in_at: user.last_sign_in_at || null,
+          });
+        }
       }
       if (batch.length < pageSize) break;
     }
 
     return jsonResponse({
       totalSignedIn,
-      signedInEmails,
+      accounts,
       generatedAt: new Date().toISOString(),
     }, 200, origin);
   } catch (error) {
