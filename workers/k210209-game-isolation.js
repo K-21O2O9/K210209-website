@@ -1,4 +1,4 @@
-const UPSTREAM = "https://k210209-website.k210209-studios.workers.dev";
+const UPSTREAM = "https://k210209-studios.online";
 const MAX_HTML_BYTES = 2 * 1024 * 1024;
 const GAME_PAGES = new Set([
   "/DWF1.html",
@@ -29,7 +29,7 @@ const SECURITY_HEADERS = {
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
-    "frame-ancestors https://k210209-website.k210209-studios.workers.dev",
+    "frame-ancestors https://k210209-studios.online",
     "upgrade-insecure-requests"
   ].join("; ")
 };
