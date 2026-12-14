@@ -2753,8 +2753,6 @@ K210209♤ Studios<br>
             </select>
             <button class="btn btn-secondary" onclick="applyMute()">Apply Mute</button>
             <hr style="border-color:rgba(255,255,255,0.1); margin:5px 0;">
-            <button class="btn btn-primary" onclick="applyBan()" style="background:#8b0000;">PERMANENT BAN</button>
-            <button class="btn btn-secondary" onclick="removeRestrictions()" style="border-color:#25D366; color:#25D366; background: rgba(37, 211, 102, 0.05); margin-top: 10px;">LIFT RESTRICTIONS (UNBAN)</button>
         </div>
     </div>
 </div>
@@ -3114,7 +3112,7 @@ async function checkGlobalBan(force = false) {
         clearAccountBlockScreen();
         return false;
     }
-    if (accountBanCheckInFlight) return Boolean(document.getElementById("accountAccessBlocker"));
+    if (accountBanCheckInFlight) return true;
     accountBanCheckInFlight = true;
     try {
         const { data, error } = await supabaseClient.functions.invoke("account-restrictions", { body: { action: "status" } });
@@ -3693,22 +3691,6 @@ async function applyMute() {
     const {error} = await supabaseClient.from('user_restrictions').insert([{ user_id: targetModerateUserId, restriction_type: 'mute', expires_at: expires.toISOString() }]);
     if(error) alert("Error applying mute: " + error.message);
     else { alert("Player has been successfully muted."); closeAdminModal(); }
-}
-
-async function applyBan() {
-    if(!targetModerateUserId) return;
-    if(!confirm("WARNING: This will permanently ban the player from accessing the K210209 website and ecosystem. Proceed?")) return;
-    const {error} = await supabaseClient.from('user_restrictions').insert([{ user_id: targetModerateUserId, restriction_type: 'ban', expires_at: null }]);
-    if(error) alert("Error applying ban: " + error.message);
-    else { alert("Player permanently banned."); closeAdminModal(); }
-}
-
-async function removeRestrictions() {
-    if(!targetModerateUserId) return;
-    if(!confirm("Are you sure you want to lift all bans and mutes for this player?")) return;
-    const {error} = await supabaseClient.from('user_restrictions').delete().eq('user_id', targetModerateUserId);
-    if(error) alert("Error removing restrictions: " + error.message);
-    else { alert("Success! Player restrictions lifted. The player is unbanned and unmuted."); closeAdminModal(); }
 }
 
 async function deleteMessage(msgId) {
