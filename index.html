@@ -3951,6 +3951,17 @@ function rebindWebGameOverlayEvents() {
             event.preventDefault();
             const requestedUrl = new URL(this.href, window.location.href);
             const isLocalGame = requestedUrl.origin === window.location.origin;
+            const trustedStudioPages = requestedUrl.protocol === "https:" &&
+                !requestedUrl.username && !requestedUrl.password &&
+                requestedUrl.hostname === "pagecraft-elz.pages.dev";
+
+            // PageCraft is a full browser editor hosted on Cloudflare Pages.
+            // Open it as a top-level page rather than inside the game iframe.
+            if (trustedStudioPages) {
+                window.location.assign(requestedUrl.href);
+                return;
+            }
+
             const trustedStudioWorker = requestedUrl.protocol === "https:" &&
                 !requestedUrl.username && !requestedUrl.password &&
                 requestedUrl.hostname.endsWith(".k210209-studios.workers.dev");
