@@ -2067,6 +2067,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
                 <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); padding: 35px; border-radius: 16px;">
                     <h4 style="margin-bottom: 20px; font-size: 1.2rem; color: white;">Email Login / Registration</h4>
+                    <div style="margin-bottom:15px;padding:13px 15px;border:1px solid rgba(245,158,11,.28);border-radius:12px;background:rgba(245,158,11,.06);color:#e7c98b;font-size:.88rem;line-height:1.6;">Email verification is required for new accounts. After signing up, open the verification email sent to the exact address you entered and confirm it before logging in. Check your spam/junk folder too.</div>
                     <input type="email" id="authEmail" class="form-input" placeholder="Email Address" style="margin-bottom: 15px;" />
                     <input type="password" id="authPassword" class="form-input" placeholder="Password" style="margin-bottom: 15px;" />
                     <div id="authMessage" style="margin-bottom: 20px; font-weight: 600; font-size: 0.95rem;" aria-live="polite"></div>
@@ -2195,8 +2196,16 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
         <div class="account-container admin-db-container" style="margin-bottom:30px;">
             <h3 style="color:#f59e0b;font-size:1.35rem;margin-bottom:14px;">Registered Email Addresses</h3>
-            <p style="color:#888;font-size:.82rem;margin-bottom:14px;">Emails belonging to accounts with at least one successful sign-in. Visible only to master administrators.</p>
-            <input id="adminSignedInEmailSearch" class="form-input" type="search" autocomplete="off" placeholder="Search email addresses..." aria-label="Search signed-in account emails" style="margin-bottom:12px;">
+            <p style="color:#888;font-size:.82rem;margin-bottom:14px;">Registered accounts and their join dates. Visible only to master administrators. The sign-in total above counts accounts that have successfully signed in at least once.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                <input id="adminSignedInEmailSearch" class="form-input" type="search" autocomplete="off" placeholder="Search email addresses..." aria-label="Search registered account emails" style="flex:1;min-width:190px;">
+                <select id="adminAccountSort" class="form-input" aria-label="Sort accounts" style="flex:1;min-width:190px;max-width:280px;">
+                    <option value="email-asc">Alphabetical: A–Z</option>
+                    <option value="email-desc">Alphabetical: Z–A</option>
+                    <option value="joined-asc">Joined date: oldest first</option>
+                    <option value="joined-desc">Joined date: newest first</option>
+                </select>
+            </div>
             <div id="adminSignedInEmailList" style="max-height:50vh;overflow-y:auto;padding:8px 12px;background:#090909;border:1px solid rgba(255,255,255,.08);border-radius:14px;" aria-live="polite">
                 <div style="padding:14px;color:#888;text-align:center;">Loading registered email addresses...</div>
             </div>
@@ -2813,9 +2822,9 @@ function switchView(viewName, pushState = true) {
         loadAdminUserList(false);
         adminRefreshTimer = setInterval(() => {
             const adminView = document.getElementById("view-admin");
-            if (adminView && adminView.style.display === "block" && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) loadAdminUserList(true);
+            if (adminView && adminView.style.display === "block" && GLOBAL_USER && isMasterAdmin(GLOBAL_USER.id)) loadAdminUserList(true, true);
             else { clearInterval(adminRefreshTimer); adminRefreshTimer = null; }
-        }, 60000);
+        }, 15000);
     } else {
         if (adminRefreshTimer) clearInterval(adminRefreshTimer);
         adminRefreshTimer = null;
@@ -3075,7 +3084,7 @@ async function signUpWithEmail() {
     msg.innerText = "Creating account...";
 
     try {
-        const { error } = await supabaseClient.auth.signUp({ email, password });
+        const { data, error } = await supabaseClient.auth.signUp({ email, password });
 
         if (error) {
             const rateLimited =
@@ -3089,8 +3098,9 @@ async function signUpWithEmail() {
             return;
         }
 
+        const registeredEmail = String(data?.user?.email || email).trim();
         msg.style.color = "#4ade80";
-        msg.innerText = "Account request received. Please check your email inbox to confirm your account.";
+        msg.innerText = "Account created. IMPORTANT: You must verify " + registeredEmail + " using the confirmation link sent to that email address before you can log in. Check your inbox and spam/junk folder.";
     } catch (error) {
         console.error("Sign-up failed:", error);
         msg.style.color = "#ff3b3b";
@@ -3422,11 +3432,11 @@ let adminDashboardCache = null;
 let adminDashboardCacheAt = 0;
 let adminDashboardInFlight = null;
 
-async function getAdminDashboard() {
+async function getAdminDashboard(forceRefresh = false) {
     if (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id)) {
         throw new Error("Master administrator access required.");
     }
-    if (adminDashboardCache && Date.now() - adminDashboardCacheAt < 12000) {
+    if (!forceRefresh && adminDashboardCache && Date.now() - adminDashboardCacheAt < 12000) {
         return adminDashboardCache;
     }
     if (!adminDashboardInFlight) {
@@ -3447,30 +3457,45 @@ async function getAdminDashboard() {
     return adminDashboardInFlight;
 }
 
-function renderAdminSignedInEmails(emails) {
+function renderAdminSignedInEmails(accounts) {
     const container = document.getElementById("adminSignedInEmailList");
     if (!container) return;
-    const safeEmails = Array.isArray(emails)
-        ? [...new Set(emails.map(value => String(value || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+    const safeAccounts = Array.isArray(accounts)
+        ? accounts.filter(account => account && String(account.email || "").trim())
         : [];
-    if (!safeEmails.length) {
-        container.innerHTML = "<div style='padding:14px;color:#888;text-align:center;'>No email addresses are available for signed-in accounts.</div>";
-        return;
-    }
-    container.innerHTML = safeEmails.map(email =>
-        "<div data-signed-in-email='" + escapeHTML(email.toLowerCase()) + "' style='padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.06);overflow-wrap:anywhere;color:#ddd;'>" +
-        escapeHTML(email) + "</div>"
-    ).join("");
     const search = document.getElementById("adminSignedInEmailSearch");
-    if (search) {
-        search.oninput = () => {
-            const query = search.value.trim().toLowerCase();
-            container.querySelectorAll("[data-signed-in-email]").forEach(row => {
-                row.style.display = !query || row.dataset.signedInEmail.includes(query) ? "" : "none";
-            });
-        };
-        search.dispatchEvent(new Event("input"));
-    }
+    const sort = document.getElementById("adminAccountSort");
+    const render = () => {
+        const query = String(search?.value || "").trim().toLowerCase();
+        const mode = sort?.value || "email-asc";
+        const filtered = safeAccounts.filter(account => String(account.email).toLowerCase().includes(query));
+        filtered.sort((a, b) => {
+            if (mode.startsWith("email")) {
+                const result = String(a.email).localeCompare(String(b.email), undefined, { sensitivity: "base" });
+                return mode === "email-desc" ? -result : result;
+            }
+            const dateA = Date.parse(a.created_at || "") || 0;
+            const dateB = Date.parse(b.created_at || "") || 0;
+            return mode === "joined-desc" ? dateB - dateA : dateA - dateB;
+        });
+        if (!filtered.length) {
+            container.innerHTML = "<div style='padding:14px;color:#888;text-align:center;'>No registered accounts match this search.</div>";
+            return;
+        }
+        container.innerHTML = filtered.map(account => {
+            const email = String(account.email || "").trim();
+            const joined = account.created_at && Number.isFinite(Date.parse(account.created_at))
+                ? new Date(account.created_at).toLocaleString()
+                : "Join date unavailable";
+            const verified = account.email_confirmed_at ? "Verified" : "Awaiting email verification";
+            return "<div data-signed-in-email='" + escapeHTML(email.toLowerCase()) + "' style='padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.06);overflow-wrap:anywhere;'>" +
+                "<div style='color:#eee;font-weight:650;'>" + escapeHTML(email) + "</div>" +
+                "<div style='display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;color:#888;font-size:.76rem;'><span>Joined: " + escapeHTML(joined) + "</span><span>" + escapeHTML(verified) + "</span></div></div>";
+        }).join("");
+    };
+    if (search) search.oninput = render;
+    if (sort) sort.onchange = render;
+    render();
 }
 
 async function loadAdminPendingIdeas() {
@@ -3520,14 +3545,14 @@ function filterAdminUserCards() {
     });
 }
 
-async function loadAdminUserList(silent = false) {
+async function loadAdminUserList(silent = false, forceRefresh = false) {
     if (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id) || adminRefreshInFlight) return;
     const count = document.getElementById("adminUserCountValue");
     adminRefreshInFlight = true;
     try {
-        const dashboard = await getAdminDashboard();
+        const dashboard = await getAdminDashboard(forceRefresh);
         if (count) count.textContent = Number(dashboard.totalSignedIn || 0).toLocaleString();
-        renderAdminSignedInEmails(dashboard.signedInEmails || []);
+        renderAdminSignedInEmails(dashboard.accounts || []);
         await loadAdminPendingIdeas();
     } catch (error) {
         console.error("Admin dashboard refresh failed:", error);
