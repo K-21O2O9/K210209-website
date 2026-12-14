@@ -2179,12 +2179,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
             </div>
         </div>
 
-        <div class="account-container admin-db-container">
-            <h3 style="color: #f59e0b; font-size: 1.5rem; margin-bottom: 20px;">Registered Player Accounts</h3>
-            <div id="adminUserList" style="max-height: 75vh; overflow-y: auto; padding-right: 15px;">
-                <!-- User data populated by JS -->
-            </div>
-        </div>
     </section>
 </div>
 
@@ -3403,15 +3397,12 @@ async function getAdminDashboard() {
         adminDashboardInFlight = (async () => {
             const { data, error } = await supabaseClient.functions.invoke("admin-dashboard");
             if (error) throw error;
-            if (!data || !Array.isArray(data.users) || !Array.isArray(data.adminRoles)) {
+            if (!data || !Number.isFinite(Number(data.totalSignedIn))) {
                 throw new Error("The administrator dashboard returned an invalid response.");
             }
             adminDashboardCache = data;
             adminDashboardCacheAt = Date.now();
 
-            window.adminRoleByUserId = Object.fromEntries(
-                data.adminRoles.map(entry => [String(entry.user_id), entry.role])
-            );
             return data;
         })().finally(() => {
             adminDashboardInFlight = null;
@@ -3469,38 +3460,22 @@ function filterAdminUserCards() {
 
 async function loadAdminUserList(silent = false) {
     if (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id) || adminRefreshInFlight) return;
-    const list = document.getElementById("adminUserList");
     const count = document.getElementById("adminUserCountValue");
-    if (!list) return;
     adminRefreshInFlight = true;
-    if (!silent && !list.dataset.loaded) list.innerHTML = "<div style='text-align:center;padding:35px;color:#aaa;'>Loading registered accounts…</div>";
     try {
         const dashboard = await getAdminDashboard();
-        const users = dashboard.users;
-        await loadAdminPendingIdeas();
         if (count) count.textContent = Number(dashboard.totalSignedIn || 0).toLocaleString();
-        if (!users.length) list.innerHTML = "<div style='padding:20px;color:#aaa;text-align:center;'>No registered accounts found.</div>";
-        else {
-            let html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin-top:15px;padding-bottom:20px;">';
-            users.forEach(u => {
-                const email = String(u.email || ""), name = String(u.name || "Anonymous");
-                const staff = isAdmin(u.id), color = staff ? "#ff3b3b" : "#f59e0b";
-                html += `<div data-admin-user-card data-email="${escapeHTML(email)}" data-name="${escapeHTML(name)}" style="background:linear-gradient(145deg,#161616,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-left:3px solid ${color};border-radius:16px;padding:19px;">
-                <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;"><h4 style="color:white;font-size:1.1rem;overflow-wrap:anywhere;">${escapeHTML(name)}</h4><span style="font-size:.72rem;font-weight:800;color:${color};">${staff ? "Staff" : "Player"}</span></div>
-                <p style="color:#ddd;font-size:.93rem;margin-bottom:12px;overflow-wrap:anywhere;">✉ ${escapeHTML(email || "No email returned")}</p>
-                <div style="background:#050505;padding:9px 11px;border-radius:9px;font:.72rem monospace;color:#777;overflow-wrap:anywhere;">ID: ${escapeHTML(String(u.id || ""))}</div>
-                <button onclick="openAdminModal(${escapeJSArg(u.id)},${escapeJSArg(name)})" style="margin-top:13px;width:100%;padding:11px;background:transparent;border:1px solid rgba(255,255,255,.15);color:#ddd;border-radius:10px;cursor:pointer;">Moderate Player</button></div>`;
-            });
-            list.innerHTML = html + "</div>";
-        }
-        list.dataset.loaded = "true"; filterAdminUserCards();
+        await loadAdminPendingIdeas();
     } catch (error) {
-        console.error("Admin database refresh failed:", error);
-        const message = escapeHTML(error?.message || "Unknown database error");
-        if (!list.dataset.loaded) list.innerHTML = "<div style='padding:20px;color:#ff7777;'>Could not load registered accounts: " + message + "</div>";
+        console.error("Admin dashboard refresh failed:", error);
         const ideas = document.getElementById("adminPendingIdeasList");
-        if (ideas && !ideas.dataset.loaded) ideas.innerHTML = "<div style='padding:18px;color:#ff7777;'>Could not load pending submissions: " + message + "</div>";
-    } finally { adminRefreshInFlight = false; }
+        if (ideas && !ideas.dataset.loaded) {
+            const message = escapeHTML(error?.message || "Unknown database error");
+            ideas.innerHTML = "<div style='padding:18px;color:#ff7777;'>Could not load pending submissions: " + message + "</div>";
+        }
+    } finally {
+        adminRefreshInFlight = false;
+    }
 }
 
 function openAdminModal(userId, userName) {
