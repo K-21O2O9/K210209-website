@@ -54,6 +54,11 @@ assert.match(gameWorker, /reader\.read\(\)/);
 assert.match(gameWorker, /entries\.length > 50/);
 assert.match(gameWorker, /new TextDecoder\("utf-8", \{ fatal: true \}\)/);
 assert.match(gameWorker, /https:\/\/esm\.sh/);
+assert.match(gameWorker, /https:\/\/raw\.githubusercontent\.com\/K-21O2O9\/K210209-website\/main\//);
+assert.match(gameWorker, /GAME_ASSET_PATH/);
+assert.match(gameWorker, /redirect: "follow"/);
+assert.match(gameWorker, /if \(!isGamePage\)/);
+assert.doesNotMatch(gameWorker, /const UPSTREAM = "https:\/\/k210209-studios\.online"/);
 
 assert.match(index, /if \(!GLOBAL_USER \|\| !isMasterAdmin\(GLOBAL_USER\.id\)\)/);
 assert.match(index, /data-approve-idea/);
