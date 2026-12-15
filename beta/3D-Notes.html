@@ -802,10 +802,96 @@
   }
 
   @media (max-width: 640px) {
-    .brand-copy { display: none; }
+    /* Compact two-row mobile command bar: mode switch above, actions below. */
+    .hud-topbar {
+      left: calc(8px + var(--safe-l));
+      right: calc(8px + var(--safe-r));
+      top: calc(8px + var(--safe-t));
+      min-height: 0;
+      padding: 7px;
+      gap: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      border-radius: 15px;
+    }
+
+    .brand-cluster {
+      flex: 0 0 34px;
+      width: 34px;
+      gap: 0;
+    }
+
+    .brand-emblem,
+    .brand-copy,
     .kbd-tag { display: none; }
-    .hud-topbar { padding: 6px 8px; gap: 6px; }
+
+    .brand-cluster > #hamburgerBtn {
+      width: 34px;
+      min-width: 34px;
+      height: 38px;
+      min-height: 38px;
+      padding: 0;
+    }
+
+    .mode-pill {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      gap: 3px;
+      padding: 3px;
+    }
+
+    .mode-seg {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 38px;
+      min-height: 38px;
+      padding: 0 7px;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .mode-seg svg { flex: 0 0 14px; }
+
+    .top-controls {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .top-controls > .btn,
+    #clearAllContainer,
+    #clearAllContainer > .btn {
+      width: 100%;
+      min-width: 0;
+      height: 38px;
+      min-height: 38px;
+      padding: 0 5px;
+      justify-content: center;
+    }
+
+    #clearAllContainer {
+      display: flex;
+      overflow: hidden;
+    }
+
+    #clearAllContainer > .btn {
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
     .top-btn-label { display: none; }
+  }
+
+  @media (max-width: 360px) {
+    .hud-topbar { padding: 6px; gap: 6px; }
+    .mode-seg { padding: 0 5px; gap: 4px; font-size: 11px; }
+    .top-controls { gap: 5px; }
+    #clearAllContainer > .btn { font-size: 9px; }
   }
 </style>
 </head>
