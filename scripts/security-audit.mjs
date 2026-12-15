@@ -44,6 +44,8 @@ assert.match(siteWorker, /X-Frame-Options/);
 assert.match(siteWorker, /https:\/\/esm\.sh/);
 assert.match(siteWorker, /GAME_ISOLATION_ORIGIN/);
 assert.match(siteWorker, /frame-src.*GAME_ISOLATION_ORIGIN/);
+assert.match(siteWorker, /GAME_ISOLATION_ORIGIN = "https:\\/\\/k210209-game-isolation\\.k210209-studios\\.workers\\.dev"/);
+assert.doesNotMatch(siteWorker, /k210209identity/);
 assert.match(gameWorker, /frame-ancestors.*k210209-website\.k210209-studios\.workers\.dev/);
 
 assert.match(gameWorker, /const MAX_HTML_BYTES = 2 \* 1024 \* 1024/);
