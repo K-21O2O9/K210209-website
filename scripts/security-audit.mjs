@@ -55,7 +55,7 @@ assert.match(index, /data-approve-idea/);
 assert.match(index, /approveAdminGameIdea\(button\.dataset\.approveIdea\)/);
 assert.doesNotMatch(index, /onclick=["\'](?:approve|reject)GameIdea/);
 assert.match(index, /trustedStudioWorker/);
-assert.match(index, /GAME_ISOLATION_ORIGIN = "https:\/\/k210209-game-isolation\.k210209-studios\.workers\.dev"/);
+assert.match(index, /GAME_ISOLATION_ORIGIN = "https:\/\/k210209-game-isolation\.k210209identity\.workers\.dev"/);
 assert.match(index, /LOCAL_GAME_PATHS\.has\(requestedUrl\.pathname\)/);
 assert.match(index, /encodeGameState\(collectLocalGameState\(requestedUrl\.pathname\)\)/);
 assert.match(index, /sandbox="allow-scripts allow-same-origin/);
