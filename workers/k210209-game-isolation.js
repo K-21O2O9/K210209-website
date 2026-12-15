@@ -199,12 +199,12 @@ export default {
       return withHeaders(new Response("Game document is too large or invalid.", { status: 502 }));
     }
 
-    if (!/<head(?:\\s[^>]*)?>/i.test(html) || !/<\\/head>/i.test(html)) {
+    if (!/<head(?:\s[^>]*)?>/i.test(html) || !/<\/head>/i.test(html)) {
       return withHeaders(new Response("Game document could not be safely initialized", { status: 502 }));
     }
 
     if (url.pathname === "/DWF1.html" || url.pathname === "/Blood-bound.html") {
-      html = html.replace(/<head((?:\\s[^>]*)?)>/i, (_match, attributes) => `<head${attributes}>${STATE_BOOTSTRAP}`);
+      html = html.replace(/<head((?:\s[^>]*)?)>/i, (_match, attributes) => `<head${attributes}>${STATE_BOOTSTRAP}`);
     }
 
     const response = new Response(html, {
