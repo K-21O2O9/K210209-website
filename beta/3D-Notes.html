@@ -1,0 +1,4149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Thought Atlas — K210209 Studios</title>
+<style>
+  :root {
+    --bg-void: #07090e;
+    --bg-obsidian: #0c0f17;
+    --bg-glass: rgba(16, 20, 30, 0.84);
+    --bg-glass-strong: rgba(19, 24, 36, 0.94);
+    --bg-surface: #171c28;
+    --bg-surface-hover: #202738;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-bright: rgba(255, 255, 255, 0.16);
+    --coral: #ff6b52;
+    --coral-light: #ff8c6b;
+    --coral-glow: rgba(255, 107, 82, 0.34);
+    --coral-tint: rgba(255, 107, 82, 0.14);
+    --text-main: #f2f4f8;
+    --text-dim: #9aa3b5;
+    --text-faint: #626b7e;
+    --danger: #f45b69;
+    --danger-tint: rgba(244, 91, 105, 0.14);
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --vvh: 100dvh;
+    --vv-offset-top: 0px;
+    --kb-inset: 0px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-void);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    line-height: 1.46;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--coral); }
+
+  #viewport {
+    position: fixed;
+    top: var(--vv-offset-top);
+    left: 0;
+    width: 100vw;
+    height: var(--vvh);
+    overflow: hidden;
+    background: var(--bg-void);
+  }
+
+  #cosmosCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    z-index: 1;
+    cursor: default;
+  }
+
+  #cosmosCanvas.is-move { cursor: grab; }
+  #cosmosCanvas.is-dragging { cursor: grabbing; }
+  #cosmosCanvas.is-linking { cursor: crosshair; }
+
+  /* Top Command Bar */
+  .hud-topbar {
+    position: absolute;
+    top: calc(12px + var(--safe-t));
+    left: calc(12px + var(--safe-l));
+    right: calc(12px + var(--safe-r));
+    z-index: 30;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 12px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55);
+  }
+
+  .brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-emblem {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--coral-light), var(--coral));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 6px 18px var(--coral-glow);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-main);
+    display: block;
+    white-space: nowrap;
+  }
+
+  .brand-studio {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    color: var(--text-dim);
+    display: block;
+    white-space: nowrap;
+  }
+
+  /* Hamburger Popover Menu */
+  .hamburger-menu {
+    position: absolute;
+    top: calc(74px + var(--safe-t));
+    left: calc(12px + var(--safe-l));
+    z-index: 40;
+    width: 232px;
+    max-width: calc(100vw - 24px);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border-bright);
+    border-radius: 16px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+    transform-origin: top left;
+    transform: translateY(-6px) scale(0.97);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+  }
+
+  .hamburger-menu.open {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .menu-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    padding: 4px 10px 2px;
+  }
+
+  .menu-item {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    text-align: left;
+  }
+
+  .menu-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .menu-item:hover:not(:disabled) {
+    background: var(--bg-surface-hover);
+    border-color: var(--border-subtle);
+  }
+
+  .menu-item:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .menu-item:disabled {
+    opacity: 0.34;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .menu-item.accent {
+    background: var(--coral-tint);
+    border-color: rgba(255, 107, 82, 0.32);
+    color: var(--coral-light);
+  }
+
+  .menu-item.accent:hover:not(:disabled) {
+    background: rgba(255, 107, 82, 0.22);
+    color: #ffffff;
+  }
+
+  .menu-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-dim);
+  }
+
+  .menu-divider {
+    height: 1px;
+    background: var(--border-subtle);
+    margin: 4px 6px;
+  }
+
+  /* Segmented Interact / Move Toggle */
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 12px;
+    background: rgba(7, 9, 14, 0.85);
+    border: 1px solid var(--border-subtle);
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .mode-seg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .mode-seg:hover { color: var(--text-main); }
+
+  .mode-seg.active {
+    background: linear-gradient(135deg, var(--coral-light), var(--coral));
+    color: #ffffff;
+    box-shadow: 0 4px 14px var(--coral-glow);
+  }
+
+  .kbd-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.25);
+    opacity: 0.85;
+  }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* Buttons & Form Inputs */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--bg-surface-hover);
+    border-color: var(--border-bright);
+  }
+
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+
+  .btn:disabled {
+    opacity: 0.34;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .btn-coral {
+    background: linear-gradient(135deg, var(--coral-light), var(--coral));
+    border: none;
+    color: #fff;
+    box-shadow: 0 6px 18px var(--coral-glow);
+  }
+
+  .btn-coral:hover:not(:disabled) { filter: brightness(1.07); }
+
+  .btn-danger {
+    background: var(--danger-tint);
+    border-color: rgba(244, 91, 105, 0.32);
+    color: #ff8591;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(244, 91, 105, 0.24);
+    border-color: rgba(244, 91, 105, 0.55);
+    color: #fff;
+  }
+
+  .btn-sq {
+    width: 36px;
+    padding: 0;
+  }
+
+  .field, .select-field, .area-field {
+    width: 100%;
+    background: rgba(7, 9, 14, 0.85);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    padding: 9px 11px;
+    outline: none;
+    transition: border-color 0.15s ease;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .field:focus, .select-field:focus, .area-field:focus {
+    border-color: var(--coral);
+    background: rgba(14, 18, 28, 0.98);
+    box-shadow: 0 0 0 3px rgba(255, 107, 82, 0.24);
+  }
+
+  .panel-body > div:focus-within > .micro-label {
+    color: var(--coral-light);
+  }
+
+  .area-field {
+    resize: vertical;
+    min-height: 78px;
+    line-height: 1.5;
+  }
+
+  /* Side Panels (Desktop) / Bottom Sheets (Tablet & Mobile) */
+  .panel-sheet {
+    position: absolute;
+    top: calc(76px + var(--safe-t));
+    bottom: calc(14px + var(--safe-b));
+    width: 332px;
+    max-width: calc(100vw - 24px);
+    z-index: 24;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    overflow: hidden;
+  }
+
+  .sheet-handle {
+    display: none;
+    position: relative;
+    width: 44px;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.28);
+    margin: 10px auto 2px;
+    flex-shrink: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .sheet-handle::after {
+    content: "";
+    position: absolute;
+    inset: -12px -28px;
+  }
+
+  .panel-head {
+    touch-action: pan-x;
+  }
+
+  .panel-left { left: calc(12px + var(--safe-l)); }
+  .panel-left.collapsed {
+    transform: translateX(calc(-100% - 28px));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .panel-right { right: calc(12px + var(--safe-r)); }
+  .panel-right.collapsed {
+    transform: translateX(calc(100% + 28px));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .panel-heading {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .panel-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .tab-pill {
+    flex: 1;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .tab-pill:hover { color: var(--text-main); }
+  .tab-pill.active {
+    background: var(--coral-tint);
+    color: var(--coral-light);
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 15px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .micro-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mono-stat {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* Explorer Tree */
+  .bubble-card {
+    border-radius: 13px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+  }
+
+  .bubble-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+
+  .bubble-card-head:hover { background: var(--bg-surface-hover); }
+
+  .celestial-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: background 0.14s ease;
+    min-height: 40px;
+  }
+
+  .celestial-row:hover { background: rgba(255, 255, 255, 0.04); }
+  .celestial-row.selected { background: var(--coral-tint); }
+
+  .celestial-icon-wrap {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Element Type Grid */
+  .type-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .type-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .type-option:hover { color: var(--text-main); background: var(--bg-surface-hover); }
+  .type-option.active {
+    border-color: var(--border-bright);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    font-weight: 600;
+  }
+
+  .inset-box {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .preset-chip {
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-dim);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .preset-chip:hover { color: var(--text-main); background: var(--bg-surface-hover); }
+  .preset-chip.active {
+    background: var(--coral-tint);
+    border-color: rgba(255, 107, 82, 0.45);
+    color: var(--coral-light);
+  }
+
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    font-size: 11.5px;
+  }
+
+  .tag-pill button {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    cursor: pointer;
+    display: inline-flex;
+  }
+
+  .tag-pill button:hover { color: var(--coral-light); }
+
+  .color-dot-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .color-dot-btn.active { border-color: #ffffff; transform: scale(1.12); }
+
+  .tiny-del-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .tiny-del-btn:hover {
+    background: var(--danger-tint);
+    color: #ff8591;
+  }
+
+  /* Bottom Desktop Legend */
+  .bottom-bar {
+    position: absolute;
+    bottom: calc(14px + var(--safe-b));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    border-radius: 14px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+    max-width: calc(100vw - 24px);
+  }
+
+  /* Empty Cosmos Card */
+  .empty-cosmos {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 16;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 26px 28px;
+    width: 348px;
+    max-width: calc(100vw - 28px);
+    border-radius: 18px;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .empty-cosmos.visible { display: flex; }
+
+  /* Undo Toast */
+  .undo-toast {
+    position: fixed;
+    bottom: calc(68px + var(--safe-b));
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-bright);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+  }
+
+  .undo-toast.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Responsive Adaptation for Tablets & Mobile */
+  @media (max-width: 1023px) {
+    .panel-sheet {
+      width: calc(100vw - 20px);
+      left: 10px;
+      right: 10px;
+      top: auto;
+      bottom: calc(14px + var(--safe-b));
+      height: min(54dvh, calc(var(--vvh) - 82px - var(--safe-t)));
+      border-radius: 20px;
+    }
+    .panel-sheet.is-expanded {
+      height: calc(var(--vvh) - 76px - var(--safe-t));
+    }
+    body.keyboard-open .panel-sheet,
+    body.input-focused .panel-sheet {
+      top: calc(68px + var(--safe-t));
+      bottom: 6px;
+      height: auto;
+      max-height: calc(var(--vvh) - 74px - var(--safe-t));
+      border-radius: 16px;
+    }
+    body.keyboard-open .panel-head,
+    body.input-focused .panel-head {
+      padding: 8px 14px;
+    }
+    body.keyboard-open .panel-body,
+    body.input-focused .panel-body {
+      padding-top: 10px;
+      padding-bottom: 18px;
+    }
+    .sheet-handle { display: block; }
+    .panel-left.collapsed,
+    .panel-right.collapsed {
+      transform: translateY(calc(100% + 44px));
+    }
+    .btn, .mode-seg { min-height: 40px; }
+    .bottom-bar { display: none; }
+    .hamburger-menu {
+      width: 248px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    body.keyboard-open .panel-sheet,
+    body.input-focused .panel-sheet {
+      bottom: 8px;
+      max-height: calc(var(--vvh) - 84px - var(--safe-t));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .brand-copy { display: none; }
+    .kbd-tag { display: none; }
+    .hud-topbar { padding: 6px 8px; gap: 6px; }
+    .top-btn-label { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+
+  <!-- Photorealistic 3D Deep Space Canvas -->
+  <canvas id="cosmosCanvas"></canvas>
+
+  <!-- Top Command Bar -->
+  <header class="hud-topbar">
+    <div class="brand-cluster">
+      <button id="hamburgerBtn" class="btn btn-sq" title="Workspace Menu" aria-haspopup="true" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
+          <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <div class="brand-emblem" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <circle cx="12" cy="12" r="3.4" />
+          <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-28 12 12)" />
+          <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(28 12 12)" />
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <span class="brand-name">THOUGHT ATLAS</span>
+        <span class="brand-studio">K210209 STUDIOS</span>
+      </div>
+    </div>
+
+    <!-- Segmented Interact vs Move Mode Switcher -->
+    <div class="mode-pill" role="group" aria-label="Workspace Interaction Mode">
+      <button id="modeInteractBtn" class="mode-seg active" title="Inspect, link, and edit thoughts & bubbles (M)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 4l7.2 16 2.6-6.2L20 11.2 4 4z" stroke-linejoin="round" />
+        </svg>
+        <span>Interact</span>
+        <span class="kbd-tag">M</span>
+      </button>
+      <button id="modeMoveBtn" class="mode-seg" title="Arrange bubbles and nodes in 3D space without editing data (M)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Move</span>
+      </button>
+    </div>
+
+    <!-- Creation & Workspace Actions -->
+    <div class="top-controls">
+      <button id="addBubbleBtn" class="btn" title="Create Main-Idea Bubble">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 8.5v7M8.5 12h7" stroke-linecap="round" />
+        </svg>
+        <span class="top-btn-label">+ Bubble</span>
+      </button>
+
+      <button id="addThoughtBtn" class="btn btn-coral" title="Create Celestial Thought">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+        </svg>
+        <span class="top-btn-label">+ Thought</span>
+      </button>
+
+      <button id="frameAllBtn" class="btn btn-sq" title="Center & Frame Cosmos">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <circle cx="12" cy="12" r="6.5" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <div id="clearAllContainer" style="display:flex;align-items:center;gap:6px;"></div>
+    </div>
+  </header>
+
+  <!-- Adaptive Hamburger Menu -->
+  <nav id="hamburgerMenu" class="hamburger-menu" role="menu" aria-label="Workspace Navigation and Actions">
+    <div class="menu-section-label">Panels</div>
+    <button id="menuExplorerBtn" class="menu-item" role="menuitem">
+      <span class="menu-item-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9" />
+          <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" />
+        </svg>
+        <span>Explorer</span>
+      </span>
+      <span id="menuExplorerStatus" class="menu-badge">Open</span>
+    </button>
+
+    <button id="menuInspectorBtn" class="menu-item" role="menuitem">
+      <span class="menu-item-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke-linecap="round" />
+          <circle cx="12" cy="12" r="4" />
+        </svg>
+        <span>Inspector</span>
+      </span>
+      <span id="menuInspectorStatus" class="menu-badge">Closed</span>
+    </button>
+
+    <div class="menu-divider"></div>
+    <div class="menu-section-label">Create</div>
+
+    <button id="menuBubbleBtn" class="menu-item" role="menuitem">
+      <span class="menu-item-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 8.5v7M8.5 12h7" stroke-linecap="round" />
+        </svg>
+        <span>+ Bubble</span>
+      </span>
+    </button>
+
+    <button id="menuThoughtBtn" class="menu-item accent" role="menuitem">
+      <span class="menu-item-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+        </svg>
+        <span>+ Thought</span>
+      </span>
+    </button>
+
+    <div class="menu-divider"></div>
+    <div class="menu-section-label">Display</div>
+
+    <button id="menuFullscreenBtn" class="menu-item" role="menuitem">
+      <span class="menu-item-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span id="menuFullscreenLabel">Enter Fullscreen</span>
+      </span>
+    </button>
+  </nav>
+
+  <!-- Empty Cosmos Overlay -->
+  <div id="emptyCosmosCard" class="empty-cosmos">
+    <div style="font-size:15px;font-weight:700;">Deep Space Empty</div>
+    <div style="font-size:12.5px;color:var(--text-dim);">Create a main-idea Bubble, add a celestial Thought, or restore the sample cosmos.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+      <button id="emptyBubbleBtn" class="btn">+ Bubble</button>
+      <button id="emptyThoughtBtn" class="btn btn-coral">+ Thought</button>
+      <button id="emptySampleBtn" class="btn">Load Sample</button>
+    </div>
+  </div>
+
+  <!-- LEFT PANEL / SHEET: ATLAS EXPLORER -->
+  <aside id="leftPanel" class="panel-sheet panel-left">
+    <div class="sheet-handle"></div>
+    <div class="panel-head">
+      <span class="panel-heading">Atlas Explorer</span>
+      <button id="closeLeftBtn" class="btn btn-sq" style="height:30px;width:30px;" title="Close Explorer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="panel-tabs">
+      <button class="tab-pill active" data-left-tab="network">Network</button>
+      <button class="tab-pill" data-left-tab="discover">Discover</button>
+      <button class="tab-pill" data-left-tab="archive">JSON</button>
+    </div>
+
+    <!-- Tab 1: Network Tree -->
+    <div id="tab-network" class="panel-body">
+      <input id="searchField" class="field" type="search" placeholder="Filter bubbles, bodies, tags..." autocomplete="off" />
+
+      <div class="micro-label">
+        <span>Bubbles &amp; Celestial Bodies</span>
+        <span id="telemetryCount" class="mono-stat">0B · 0N · 0E</span>
+      </div>
+
+      <div id="explorerList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+
+    <!-- Tab 2: Unlinked Discovery -->
+    <div id="tab-discover" class="panel-body" style="display:none;">
+      <div class="micro-label"><span>Gravitational Suggestions</span></div>
+      <div style="font-size:12px;color:var(--text-dim);">Unlinked nodes sharing tags or thematic resonance across bubbles.</div>
+      <div id="discoverList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- Tab 3: Local-First JSON Portability -->
+    <div id="tab-archive" class="panel-body" style="display:none;">
+      <div class="inset-box">
+        <div style="font-size:12.5px;font-weight:700;">Local-First Persistence</div>
+        <div style="font-size:12px;color:var(--text-dim);">All edits save instantaneously to browser storage. Export or import complete JSON snapshots anytime.</div>
+        <div style="display:flex;gap:7px;margin-top:4px;">
+          <button id="exportJsonBtn" class="btn btn-coral" style="flex:1;">Export JSON</button>
+          <button id="importJsonBtn" class="btn" style="flex:1;">Import JSON</button>
+          <input id="importJsonFile" type="file" accept=".json" style="display:none;" />
+        </div>
+        <button id="resetSampleBtn" class="btn" style="width:100%;">Load Sample Cosmos</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT PANEL / SHEET: INSPECTOR (INTERACT MODE ONLY) -->
+  <aside id="rightPanel" class="panel-sheet panel-right collapsed">
+    <div class="sheet-handle"></div>
+    <div class="panel-head">
+      <span id="rightPanelTitle" class="panel-heading">Inspector</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="inspectorDelBtn" class="btn btn-danger" style="height:30px;padding:0 10px;">Delete</button>
+        <button id="closeRightBtn" class="btn btn-sq" style="height:30px;width:30px;" title="Close Inspector">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- NODE INSPECTOR -->
+    <div id="nodeInspectorView" class="panel-body" style="display:none;">
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="micro-label" for="nodeTitleField">Title</label>
+        <input id="nodeTitleField" class="field" type="text" placeholder="Thought title" />
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <span class="micro-label">Celestial Class</span>
+        <div id="nodeClassGrid" class="type-selector"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="micro-label" for="nodeBubbleField">Host Bubble</label>
+        <select id="nodeBubbleField" class="select-field"></select>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="micro-label" for="nodeNotesField">Notes &amp; Observations</label>
+        <textarea id="nodeNotesField" class="area-field" placeholder="Record notes, hypotheses, or references..."></textarea>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="connectNodeBtn" class="btn btn-coral">Connect To...</button>
+        <button id="forkNodeBtn" class="btn">What-If Fork</button>
+      </div>
+
+      <!-- Tags -->
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <span class="micro-label">Tags</span>
+        <div id="nodeTagsWrap" class="chip-wrap"></div>
+        <div style="display:flex;gap:6px;">
+          <input id="tagInputField" class="field" type="text" placeholder="Add tag..." />
+          <button id="addTagBtn" class="btn">Add</button>
+        </div>
+      </div>
+
+      <!-- Connections -->
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <div class="micro-label">
+          <span>Filaments</span>
+          <span id="nodeLinkCount" class="mono-stat">0</span>
+        </div>
+        <div id="nodeLinksWrap" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+
+      <!-- Version History -->
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <div class="micro-label">
+          <span>Evolution Snapshots</span>
+          <button id="saveSnapshotBtn" class="btn" style="height:26px;padding:0 9px;font-size:11px;">Snapshot</button>
+        </div>
+        <div id="nodeHistoryWrap" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- BUBBLE INSPECTOR -->
+    <div id="bubbleInspectorView" class="panel-body" style="display:none;">
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="micro-label" for="bubbleTitleField">Bubble Main Idea</label>
+        <input id="bubbleTitleField" class="field" type="text" placeholder="Bubble title" />
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <span class="micro-label">Spectral Aura</span>
+        <div id="bubbleColorDots" class="chip-wrap"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="micro-label" for="bubbleScopeField">Domain Scope</label>
+        <textarea id="bubbleScopeField" class="area-field" placeholder="Core theme for this Bubble..."></textarea>
+      </div>
+
+      <button id="spawnInBubbleBtn" class="btn btn-coral" style="width:100%;">+ Add Thought Inside Bubble</button>
+    </div>
+
+    <!-- CONNECTION INSPECTOR -->
+    <div id="edgeInspectorView" class="panel-body" style="display:none;">
+      <div class="inset-box">
+        <div class="micro-label"><span>Endpoints</span></div>
+        <div id="edgeEndpointsLabel" style="font-size:13px;font-weight:700;"></div>
+        <div id="edgeBridgeType" class="mono-stat" style="color:var(--coral-light);"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="micro-label" for="edgeLabelField">Relationship Label</label>
+        <input id="edgeLabelField" class="field" type="text" placeholder="e.g. supports, questions, leads to" />
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <span class="micro-label">Presets</span>
+        <div id="edgePresetChips" class="chip-wrap"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+        <button id="edgeStyleSolidBtn" class="btn">Solid Filament</button>
+        <button id="edgeStyleDashedBtn" class="btn">Dashed Branch</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+        <button id="edgeDirOneBtn" class="btn">One-Way</button>
+        <button id="edgeDirTwoBtn" class="btn">Two-Way</button>
+      </div>
+
+      <button id="edgeFlipBtn" class="btn" style="width:100%;">Reverse Direction</button>
+    </div>
+  </aside>
+
+  <!-- Bottom Desktop Legend -->
+  <div class="bottom-bar">
+    <span id="bottomLegendText" class="desktop-hint" style="font-size:11.5px;color:var(--text-dim);">
+      Interact Mode · Tap body or bubble to edit · Drag outer ring to connect · Double-tap space to spawn
+    </span>
+  </div>
+
+  <!-- Undo Toast -->
+  <div id="undoToast" class="undo-toast" role="status">
+    <span id="undoToastText">Saved</span>
+    <button id="undoActionBtn" class="btn btn-coral" style="height:28px;padding:0 10px;font-size:11.5px;display:none;">Undo</button>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================================
+     1. STORAGE & CELESTIAL TYPE DEFINITIONS (WITH BESPOKE ASTRONOMICAL SVGS)
+     ========================================================================== */
+  const STORAGE_KEY = 'thought_atlas_k210209_cosmos_v1';
+
+  const CELESTIAL_TYPES = {
+    thought: {
+      label: 'Thought',
+      subtitle: 'Exoplanet',
+      color: '#ff6b52',
+      radius: 16,
+      svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <defs>
+          <radialGradient id="icoPlanet" cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#ffd0c2"/>
+            <stop offset="52%" stop-color="#ff6b52"/>
+            <stop offset="100%" stop-color="#2b0d09"/>
+          </radialGradient>
+        </defs>
+        <circle cx="12" cy="12" r="7.5" fill="url(#icoPlanet)"/>
+        <path d="M5.4 10.2c4.2 1.5 8.9 1.5 13.2 0" stroke="rgba(255,255,255,0.34)" stroke-width="1.15" stroke-linecap="round"/>
+      </svg>`
+    },
+    question: {
+      label: 'Question',
+      subtitle: 'Pulsar',
+      color: '#5cc8ff',
+      radius: 16,
+      svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2v20M4.5 12h15" stroke="#5cc8ff" stroke-width="1.25" stroke-linecap="round" opacity="0.65"/>
+        <ellipse cx="12" cy="12" rx="7.8" ry="2.7" transform="rotate(-24 12 12)" stroke="#9be0ff" stroke-width="1.3"/>
+        <circle cx="12" cy="12" r="3" fill="#e6f7ff"/>
+      </svg>`
+    },
+    discovery: {
+      label: 'Discovery',
+      subtitle: 'Supernova',
+      color: '#ffbe55',
+      radius: 17,
+      svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="7.5" stroke="#ffbe55" stroke-width="1" stroke-dasharray="2 2" opacity="0.72"/>
+        <path d="M12 2.5l1.5 6.8L20.5 11l-7 1.7L12 19.5l-1.5-6.8L3.5 11l7-1.7L12 2.5z" fill="#ffbe55"/>
+        <circle cx="12" cy="11" r="2.3" fill="#fff9eb"/>
+      </svg>`
+    },
+    project: {
+      label: 'Project',
+      subtitle: 'Ringed Giant',
+      color: '#4ade80',
+      radius: 16,
+      svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <defs>
+          <radialGradient id="icoGiant" cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#bbf7d0"/>
+            <stop offset="58%" stop-color="#4ade80"/>
+            <stop offset="100%" stop-color="#113821"/>
+          </radialGradient>
+        </defs>
+        <circle cx="12" cy="12" r="5.5" fill="url(#icoGiant)"/>
+        <ellipse cx="12" cy="12" rx="10" ry="3.3" transform="rotate(-22 12 12)" stroke="#bbf7d0" stroke-width="1.35"/>
+      </svg>`
+    },
+    reference: {
+      label: 'Reference',
+      subtitle: 'Asteroid',
+      color: '#b794f4',
+      radius: 15,
+      svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <polygon points="12,3.5 19,8 17.5,16.5 11,20.5 5,15.5 6.2,7.5" fill="#b794f4" fill-opacity="0.34" stroke="#d6bcfa" stroke-width="1.35" stroke-linejoin="round"/>
+        <path d="M12 3.5l1.5 8.5 5.5-4M13.5 12L11 20.5M13.5 12L5 15.5" stroke="#e9d8fd" stroke-width="1.05"/>
+      </svg>`
+    },
+    branch: {
+      label: 'Branch',
+      subtitle: 'Wormhole',
+      color: '#f472b6',
+      radius: 16,
+      svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <ellipse cx="12" cy="12" rx="8.5" ry="3.6" transform="rotate(-24 12 12)" stroke="#fbcfe8" stroke-width="1.3"/>
+        <circle cx="12" cy="12" r="4.6" fill="#130812" stroke="#f472b6" stroke-width="1.5"/>
+        <circle cx="12" cy="12" r="2.2" fill="#f9a8d4" opacity="0.45"/>
+      </svg>`
+    }
+  };
+
+  const BUBBLE_PALETTE = ['#ff6b52', '#5cc8ff', '#4ade80', '#ffbe55', '#b794f4', '#f472b6'];
+  const EDGE_PRESETS = ['supports', 'questions', 'leads to', 'depends on', 'contrasts', 'derived from'];
+
+  function loadSavedData() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (err) {}
+    return null;
+  }
+
+  function saveWorkspaceData(payload) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (err) {}
+  }
+
+  /* ==========================================================================
+     2. GROUNDED SAMPLE COSMOS
+     ========================================================================== */
+  function buildSampleCosmos() {
+    const now = Date.now();
+    const day = 86400000;
+    return {
+      bubbles: [
+        {
+          id: 'b_engine',
+          title: 'Spatial Engine',
+          color: '#ff6b52',
+          description: 'Damped orbital camera, level-of-detail celestial labels, and depth-sorted 3D hit detection.',
+          cx: -245, cy: 18, cz: 30,
+          radius: 172
+        },
+        {
+          id: 'b_fields',
+          title: 'Field Observations',
+          color: '#5cc8ff',
+          description: 'Physical drafting desk experiments, spatial memory recall, and tactile card clustering.',
+          cx: 240, cy: 26, cz: -45,
+          radius: 168
+        },
+        {
+          id: 'b_roadmap',
+          title: 'Studio Roadmap',
+          color: '#4ade80',
+          description: 'Offline JSON portability, zero-dependency boot architecture, and touch gesture polish.',
+          cx: 0, cy: -46, cz: 265,
+          radius: 150
+        }
+      ],
+      nodes: [
+        {
+          id: 'n1', bubbleId: 'b_engine', type: 'project',
+          title: 'Inertial Spherical Orbit',
+          description: 'Interpolate yaw, pitch, and focal distance on every animation frame so camera rotation and pinch zoom glide smoothly.',
+          tags: ['camera', 'projection', '60fps'],
+          x: -248, y: 26, z: 26,
+          createdAt: now - 15 * day,
+          versions: [
+            { version: 1, title: 'Direct Euler Orbit', description: 'First prototype using raw mouse deltas without exponential damping.', timestamp: now - 15 * day }
+          ]
+        },
+        {
+          id: 'n2', bubbleId: 'b_engine', type: 'discovery',
+          title: 'Screen-Plane Node Dragging',
+          description: 'Projecting pointer deltas onto the camera right and up basis vectors keeps dragged bodies locked beneath the cursor at any angle.',
+          tags: ['camera', 'interaction'],
+          x: -325, y: 72, z: -42,
+          createdAt: now - 11 * day,
+          versions: []
+        },
+        {
+          id: 'n3', bubbleId: 'b_engine', type: 'question',
+          title: 'Label density at wide zoom?',
+          description: 'When zoomed out past 1150 units, collapse long node labels while keeping Bubble crown headers crisp.',
+          tags: ['typography', 'lod'],
+          x: -172, y: -44, z: 96,
+          createdAt: now - 8 * day,
+          versions: []
+        },
+        {
+          id: 'n4', bubbleId: 'b_fields', type: 'thought',
+          title: 'Index Cards on a Drafting Table',
+          description: 'People remember where a note lives by cluster color and relative spatial position rather than nested folder trees.',
+          tags: ['spatial', 'recall', 'notebooks'],
+          x: 235, y: 34, z: -44,
+          createdAt: now - 10 * day,
+          versions: []
+        },
+        {
+          id: 'n5', bubbleId: 'b_fields', type: 'branch',
+          title: 'Strict Move vs Interact Lock',
+          description: 'Experimental workflow: lock all text fields when arranging clusters so layout adjustments never trigger accidental edits.',
+          tags: ['interaction', 'spatial', 'branch'],
+          x: 312, y: 80, z: 24,
+          createdAt: now - 4 * day,
+          versions: []
+        },
+        {
+          id: 'n6', bubbleId: 'b_fields', type: 'reference',
+          title: 'Spatial Hypertext & Memory',
+          description: 'Notes on visual proximity, implicit grouping, and emergent structure in open-ended thinking canvases.',
+          tags: ['reading', 'spatial'],
+          x: 174, y: -38, z: -115,
+          createdAt: now - 17 * day,
+          versions: []
+        },
+        {
+          id: 'n7', bubbleId: 'b_roadmap', type: 'discovery',
+          title: 'Zero-Dependency Boot',
+          description: 'Generating procedural nebulae, starfields, and 3D celestial shaders directly on canvas eliminates network failures.',
+          tags: ['offline', 'architecture'],
+          x: -8, y: -40, z: 258,
+          createdAt: now - 6 * day,
+          versions: []
+        },
+        {
+          id: 'n8', bubbleId: 'b_roadmap', type: 'thought',
+          title: 'Deterministic JSON Snapshots',
+          description: 'Keeping the entire cosmos serializable in a single human-readable JSON file ensures permanent data ownership.',
+          tags: ['offline', 'json', 'backup'],
+          x: 56, y: -12, z: 315,
+          createdAt: now - 2 * day,
+          versions: []
+        }
+      ],
+      edges: [
+        { id: 'e1', source: 'n2', target: 'n1', label: 'supports', directed: true, dashed: false },
+        { id: 'e2', source: 'n1', target: 'n3', label: 'questions', directed: true, dashed: false },
+        { id: 'e3', source: 'n4', target: 'n5', label: 'leads to', directed: true, dashed: true },
+        { id: 'e4', source: 'n6', target: 'n4', label: 'derived from', directed: true, dashed: false },
+        { id: 'e5', source: 'n4', target: 'n1', label: 'supports', directed: true, dashed: false },
+        { id: 'e6', source: 'n7', target: 'n8', label: 'supports', directed: false, dashed: false }
+      ]
+    };
+  }
+
+  /* ==========================================================================
+     3. APPLICATION STATE & CAMERA
+     ========================================================================== */
+  const restored = loadSavedData();
+  const initialData = (restored && Array.isArray(restored.nodes)) ? restored : buildSampleCosmos();
+
+  const state = {
+    mode: 'interact', // 'interact' | 'move'
+    bubbles: Array.isArray(initialData.bubbles) ? initialData.bubbles : [],
+    nodes: initialData.nodes || [],
+    edges: (initialData.edges || []).map(e => ({ directed: true, dashed: false, ...e })),
+    selectedNodeId: null,
+    selectedBubbleId: null,
+    selectedEdgeId: null,
+    hoveredNodeId: null,
+    hoveredBubbleId: null,
+    hoveredEdgeId: null,
+    linkingFromId: null,
+    searchQuery: '',
+    clearArmed: false,
+    undoRecord: null,
+    menuOpen: false,
+    userExitedFullscreen: false
+  };
+
+  const cam = {
+    yaw: 0.44,
+    pitch: 0.30,
+    dist: 770,
+    tx: 0,
+    ty: 0,
+    tz: 80,
+    goalYaw: 0.44,
+    goalPitch: 0.30,
+    goalDist: 770,
+    goalTx: 0,
+    goalTy: 0,
+    goalTz: 80,
+    fov: 560
+  };
+
+  function persistState() {
+    saveWorkspaceData({
+      bubbles: state.bubbles,
+      nodes: state.nodes,
+      edges: state.edges
+    });
+  }
+
+  /* ==========================================================================
+     3B. FULLSCREEN & HAMBURGER MENU CONTROLS
+     ========================================================================== */
+  function isFullscreenActive() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function enterFullscreen() {
+    if (isFullscreenActive()) return;
+    const el = document.documentElement;
+    try {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) {
+        const res = req.call(el);
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {});
+        }
+      }
+    } catch (err) {}
+  }
+
+  function exitFullscreen() {
+    if (!isFullscreenActive()) return;
+    try {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) {
+        const res = ex.call(document);
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {});
+        }
+      }
+    } catch (err) {}
+  }
+
+  function toggleFullscreenManual() {
+    if (isFullscreenActive()) {
+      state.userExitedFullscreen = true;
+      exitFullscreen();
+    } else {
+      state.userExitedFullscreen = false;
+      enterFullscreen();
+    }
+  }
+
+  function syncFullscreenUI() {
+    const active = isFullscreenActive();
+    const label = document.getElementById('menuFullscreenLabel');
+    if (label) {
+      label.textContent = active ? 'Exit Fullscreen' : 'Enter Fullscreen';
+    }
+    document.body.classList.toggle('is-fullscreen', active);
+    updateVisualViewportMetrics();
+  }
+
+  document.addEventListener('fullscreenchange', syncFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+
+  // Fullscreen & VisualViewport Keyboard Adaptation so typing fields and context remain visible
+  function updateVisualViewportMetrics() {
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    if (vv) {
+      root.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+      root.style.setProperty('--vv-offset-top', `${Math.round(vv.offsetTop)}px`);
+      const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      root.style.setProperty('--kb-inset', `${Math.round(kbHeight)}px`);
+      document.body.classList.toggle('keyboard-open', kbHeight > 110);
+    } else {
+      root.style.setProperty('--vvh', `${window.innerHeight}px`);
+      root.style.setProperty('--vv-offset-top', '0px');
+      root.style.setProperty('--kb-inset', '0px');
+      document.body.classList.remove('keyboard-open');
+    }
+  }
+
+  function ensureFocusedFieldVisible(el) {
+    if (!el || !el.closest('.panel-sheet')) return;
+    const scroller = el.closest('.panel-body');
+    if (!scroller) return;
+    const targetBox = el.closest('.inset-box') || el.parentElement || el;
+    const sRect = scroller.getBoundingClientRect();
+    const tRect = targetBox.getBoundingClientRect();
+    const desiredTop = sRect.top + Math.max(12, (sRect.height - tRect.height) * 0.34);
+    const delta = tRect.top - desiredTop;
+    if (Math.abs(delta) > 6) {
+      scroller.scrollBy({ top: delta, behavior: 'smooth' });
+    }
+  }
+
+  function initFullscreenAndSwipeAdaptation() {
+    updateVisualViewportMetrics();
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        updateVisualViewportMetrics();
+        const active = document.activeElement;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) {
+          ensureFocusedFieldVisible(active);
+        }
+      });
+      window.visualViewport.addEventListener('scroll', updateVisualViewportMetrics);
+    }
+    window.addEventListener('resize', updateVisualViewportMetrics);
+
+    // Keep focused input/textarea centered with context visible in fullscreen mode
+    document.addEventListener('focusin', (e) => {
+      const el = e.target;
+      if (!el || !el.closest('.panel-sheet')) return;
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') {
+        document.body.classList.add('input-focused');
+        updateVisualViewportMetrics();
+        ensureFocusedFieldVisible(el);
+        setTimeout(() => ensureFocusedFieldVisible(el), 160);
+        setTimeout(() => ensureFocusedFieldVisible(el), 340);
+      }
+    });
+
+    document.addEventListener('focusout', () => {
+      setTimeout(() => {
+        const active = document.activeElement;
+        const stillTyping = active && active.closest('.panel-sheet') &&
+          (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT');
+        if (!stillTyping) {
+          document.body.classList.remove('input-focused');
+          updateVisualViewportMetrics();
+        }
+      }, 60);
+    });
+
+    // Tactile Swipe Gestures for Sheet Expansion, Collapse, Dismiss & Tab Switching
+    const TAB_ORDER = ['network', 'discover', 'archive'];
+
+    function attachSheetSwipe(panelEl, side) {
+      if (!panelEl) return;
+      let startX = 0;
+      let startY = 0;
+      let lastX = 0;
+      let lastY = 0;
+      let mode = null; // 'vertical-sheet' | 'horizontal-panel' | 'body-pull'
+      let startedInBody = false;
+
+      panelEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        const t = e.touches[0];
+        startX = lastX = t.clientX;
+        startY = lastY = t.clientY;
+        mode = null;
+
+        const target = e.target;
+        if (target.closest('button, input, textarea, select, option')) {
+          startedInBody = false;
+          return;
+        }
+
+        const inHandleOrHead = Boolean(target.closest('.sheet-handle, .panel-head'));
+        const bodyEl = target.closest('.panel-body');
+        startedInBody = Boolean(bodyEl);
+
+        if (inHandleOrHead) {
+          mode = window.innerWidth < 1024 ? 'vertical-sheet' : 'horizontal-panel';
+        } else if (bodyEl) {
+          mode = 'body-pull';
+        }
+      }, { passive: true });
+
+      panelEl.addEventListener('touchmove', (e) => {
+        if (!mode || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        lastX = t.clientX;
+        lastY = t.clientY;
+
+        if (mode === 'vertical-sheet') {
+          if (Math.abs(dy) > Math.abs(dx)) {
+            e.preventDefault();
+            panelEl.style.transition = 'none';
+            const clampedY = dy < 0 ? Math.max(-90, dy * 0.45) : Math.max(0, dy);
+            panelEl.style.transform = `translateY(${clampedY}px)`;
+          }
+        } else if (mode === 'body-pull') {
+          const activeBody = Array.from(panelEl.querySelectorAll('.panel-body')).find(b => b.style.display !== 'none');
+          if (!activeBody) return;
+          // Allow downward swipe when scrolled to top to step down / dismiss sheet
+          if (activeBody.scrollTop <= 0 && dy > 14 && Math.abs(dy) > Math.abs(dx) * 1.35) {
+            panelEl.style.transition = 'none';
+            panelEl.style.transform = `translateY(${Math.max(0, dy - 14)}px)`;
+          }
+        }
+      }, { passive: false });
+
+      panelEl.addEventListener('touchend', () => {
+        if (!mode) return;
+        const dx = lastX - startX;
+        const dy = lastY - startY;
+
+        panelEl.style.transition = '';
+        panelEl.style.transform = '';
+
+        if (window.innerWidth < 1024) {
+          if (mode === 'vertical-sheet') {
+            if (dy < -42) {
+              panelEl.classList.add('is-expanded');
+            } else if (dy > 42) {
+              if (panelEl.classList.contains('is-expanded')) {
+                panelEl.classList.remove('is-expanded');
+              } else {
+                panelEl.classList.add('collapsed');
+                syncMenuPanelBadges();
+              }
+            }
+          } else if (mode === 'body-pull') {
+            const activeBody = Array.from(panelEl.querySelectorAll('.panel-body')).find(b => b.style.display !== 'none');
+            if (activeBody && activeBody.scrollTop <= 0 && dy > 58 && Math.abs(dy) > Math.abs(dx) * 1.35) {
+              if (panelEl.classList.contains('is-expanded')) {
+                panelEl.classList.remove('is-expanded');
+              } else {
+                panelEl.classList.add('collapsed');
+                syncMenuPanelBadges();
+              }
+            } else if (activeBody && activeBody.scrollTop <= 0 && !panelEl.classList.contains('is-expanded') && dy < -64 && Math.abs(dy) > Math.abs(dx) * 1.35) {
+              panelEl.classList.add('is-expanded');
+            }
+          }
+        } else {
+          // Desktop/Landscape side-panel swipe dismiss
+          if (side === 'left' && dx < -68 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            panelEl.classList.add('collapsed');
+            syncMenuPanelBadges();
+          } else if (side === 'right' && dx > 68 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            panelEl.classList.add('collapsed');
+            syncMenuPanelBadges();
+          }
+        }
+
+        // Horizontal swipe across Explorer tabs (Network / Discover / JSON)
+        if (side === 'left' && !startedInBody || (side === 'left' && Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.75)) {
+          if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.75) {
+            const activeTabBtn = panelEl.querySelector('[data-left-tab].active');
+            const currIdx = TAB_ORDER.indexOf(activeTabBtn?.dataset.leftTab || 'network');
+            const nextIdx = dx < 0
+              ? Math.min(TAB_ORDER.length - 1, currIdx + 1)
+              : Math.max(0, currIdx - 1);
+            if (nextIdx !== currIdx) {
+              const nextBtn = panelEl.querySelector(`[data-left-tab="${TAB_ORDER[nextIdx]}"]`);
+              if (nextBtn) nextBtn.click();
+            }
+          }
+        }
+
+        mode = null;
+      });
+    }
+
+    attachSheetSwipe(document.getElementById('leftPanel'), 'left');
+    attachSheetSwipe(document.getElementById('rightPanel'), 'right');
+  }
+
+  // Attempt fullscreen on initial load, plus arm a seamless first-interaction fallback
+  // in case the browser requires a user gesture for fullscreen.
+  enterFullscreen();
+  function onFirstUserGestureForFullscreen() {
+    if (!isFullscreenActive() && !state.userExitedFullscreen) {
+      enterFullscreen();
+    }
+    window.removeEventListener('pointerdown', onFirstUserGestureForFullscreen, true);
+    window.removeEventListener('keydown', onFirstUserGestureForFullscreen, true);
+  }
+  window.addEventListener('pointerdown', onFirstUserGestureForFullscreen, true);
+  window.addEventListener('keydown', onFirstUserGestureForFullscreen, true);
+
+  function setHamburgerMenuOpen(open) {
+    state.menuOpen = Boolean(open);
+    const menu = document.getElementById('hamburgerMenu');
+    const btn = document.getElementById('hamburgerBtn');
+    menu.classList.toggle('open', state.menuOpen);
+    btn.setAttribute('aria-expanded', state.menuOpen ? 'true' : 'false');
+    if (state.menuOpen) {
+      syncMenuPanelBadges();
+      syncFullscreenUI();
+    }
+  }
+
+  function syncMenuPanelBadges() {
+    const leftCollapsed = document.getElementById('leftPanel').classList.contains('collapsed');
+    const rightCollapsed = document.getElementById('rightPanel').classList.contains('collapsed');
+    const expBadge = document.getElementById('menuExplorerStatus');
+    const insBadge = document.getElementById('menuInspectorStatus');
+    if (expBadge) expBadge.textContent = leftCollapsed ? 'Closed' : 'Open';
+    if (insBadge) insBadge.textContent = rightCollapsed ? 'Closed' : 'Open';
+  }
+
+  /* ==========================================================================
+     4. MODE SWITCHER (STRICT MOVE MODE VS INTERACT MODE)
+     ========================================================================== */
+  function setWorkspaceMode(nextMode) {
+    if (nextMode !== 'move' && nextMode !== 'interact') return;
+    state.mode = nextMode;
+    state.linkingFromId = null;
+    state.clearArmed = false;
+
+    if (nextMode === 'move') {
+      // Strictly lock editing: clear edit selections & close inspector sheet
+      state.selectedNodeId = null;
+      state.selectedBubbleId = null;
+      state.selectedEdgeId = null;
+      document.getElementById('rightPanel').classList.add('collapsed');
+      document.getElementById('bottomLegendText').textContent =
+        'Move Mode · Drag bodies or bubbles to arrange in 3D · Drag space to orbit · Editing locked';
+    } else {
+      document.getElementById('bottomLegendText').textContent =
+        'Interact Mode · Tap body or bubble to edit · Drag outer ring to connect · Double-tap space to spawn';
+    }
+
+    syncModeUI();
+    syncMenuPanelBadges();
+    renderAll();
+  }
+
+  function syncModeUI() {
+    const isMove = state.mode === 'move';
+    document.getElementById('modeInteractBtn').classList.toggle('active', !isMove);
+    document.getElementById('modeMoveBtn').classList.toggle('active', isMove);
+    canvas.classList.toggle('is-move', isMove);
+    canvas.classList.remove('is-linking');
+
+    // Disable creation & destructive actions in Move Mode
+    [
+      'addBubbleBtn', 'addThoughtBtn',
+      'menuBubbleBtn', 'menuThoughtBtn', 'menuInspectorBtn',
+      'emptyBubbleBtn', 'emptyThoughtBtn', 'emptySampleBtn',
+      'exportJsonBtn', 'importJsonBtn', 'resetSampleBtn'
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = isMove;
+    });
+
+    renderClearAllButton();
+  }
+
+  /* ==========================================================================
+     5. PROCEDURAL DEEP SPACE BACKDROP & 3D CELESTIAL RENDERING ENGINE
+     ========================================================================== */
+  const canvas = document.getElementById('cosmosCanvas');
+  const ctx = canvas.getContext('2d');
+  let viewW = 0;
+  let viewH = 0;
+  let dpr = 1;
+
+  // High-Resolution Astrophotography Nebula & Galactic Dust Layer (cached offscreen)
+  const nebulaCanvas = document.createElement('canvas');
+  function paintNebulaBackdrop(targetW, targetH) {
+    const W = Math.max(1, Math.round(targetW || 1600));
+    const H = Math.max(1, Math.round(targetH || 1000));
+    nebulaCanvas.width = W;
+    nebulaCanvas.height = H;
+
+    const nctx = nebulaCanvas.getContext('2d');
+    const maxDim = Math.max(W, H);
+
+    const bg = nctx.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, maxDim * 0.78);
+    bg.addColorStop(0, '#0f1422');
+    bg.addColorStop(0.55, '#080b13');
+    bg.addColorStop(1, '#04060a');
+    nctx.fillStyle = bg;
+    nctx.fillRect(0, 0, W, H);
+
+    // Seamless Galactic Plane Luminous Star-Cloud Glow (no dark cut line)
+    nctx.save();
+    nctx.translate(W * 0.5, H * 0.5);
+    nctx.rotate(-0.34);
+
+    const span = maxDim * 1.6;
+    const bandHalf = maxDim * 0.34;
+    const band = nctx.createLinearGradient(0, -bandHalf, 0, bandHalf);
+    band.addColorStop(0, 'rgba(18, 25, 42, 0)');
+    band.addColorStop(0.28, 'rgba(28, 40, 68, 0.11)');
+    band.addColorStop(0.5, 'rgba(46, 60, 96, 0.18)');
+    band.addColorStop(0.72, 'rgba(28, 40, 68, 0.11)');
+    band.addColorStop(1, 'rgba(18, 25, 42, 0)');
+    nctx.fillStyle = band;
+    nctx.fillRect(-span, -bandHalf, span * 2, bandHalf * 2);
+    nctx.restore();
+
+    // Volumetric emission & reflection nebulae scaled smoothly to viewport
+    const clouds = [
+      { x: W * 0.26, y: H * 0.31, r: maxDim * 0.32, c1: 'rgba(255, 107, 82, 0.075)', c2: 'rgba(255, 107, 82, 0)' },
+      { x: W * 0.74, y: H * 0.65, r: maxDim * 0.36, c1: 'rgba(64, 134, 224, 0.085)', c2: 'rgba(64, 134, 224, 0)' },
+      { x: W * 0.54, y: H * 0.26, r: maxDim * 0.28, c1: 'rgba(139, 92, 246, 0.055)', c2: 'rgba(139, 92, 246, 0)' },
+      { x: W * 0.40, y: H * 0.74, r: maxDim * 0.26, c1: 'rgba(56, 189, 248, 0.05)', c2: 'rgba(56, 189, 248, 0)' }
+    ];
+    clouds.forEach(cl => {
+      const g = nctx.createRadialGradient(cl.x, cl.y, 8, cl.x, cl.y, cl.r);
+      g.addColorStop(0, cl.c1);
+      g.addColorStop(1, cl.c2);
+      nctx.fillStyle = g;
+      nctx.beginPath();
+      nctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
+      nctx.fill();
+    });
+  }
+
+  // Authentic Harvard Spectral Classification (O, B, A, F, G, K, M)
+  const SPECTRAL_CLASSES = [
+    { code: 'O', hex: '#9bb8ff', weight: 0.05 }, // Blue supergiant
+    { code: 'B', hex: '#cad8ff', weight: 0.14 }, // Blue-white
+    { code: 'A', hex: '#f8f7ff', weight: 0.24 }, // Pure white
+    { code: 'F', hex: '#fff4e8', weight: 0.22 }, // Yellow-white
+    { code: 'G', hex: '#fff0c8', weight: 0.16 }, // Solar yellow
+    { code: 'K', hex: '#ffd2a1', weight: 0.12 }, // Warm orange
+    { code: 'M', hex: '#ffad75', weight: 0.07 }  // Deep amber-red
+  ];
+
+  // Pre-rendered Optical Airy Disk & Corona Sprites per Spectral Class for 60fps rendering
+  const starGlowSprites = new Map();
+  SPECTRAL_CLASSES.forEach(sc => {
+    const sprite = document.createElement('canvas');
+    sprite.width = 48;
+    sprite.height = 48;
+    const sctx = sprite.getContext('2d');
+    const g = sctx.createRadialGradient(24, 24, 0.5, 24, 24, 24);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.14, sc.hex);
+    g.addColorStop(0.42, rgbaFromHex(sc.hex, 0.26));
+    g.addColorStop(1, rgbaFromHex(sc.hex, 0));
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 48, 48);
+    starGlowSprites.set(sc.hex, sprite);
+  });
+
+  function pickSpectralClass() {
+    const r = Math.random();
+    let acc = 0;
+    for (let i = 0; i < SPECTRAL_CLASSES.length; i++) {
+      acc += SPECTRAL_CLASSES[i].weight;
+      if (r <= acc) return SPECTRAL_CLASSES[i].hex;
+    }
+    return '#f8f7ff';
+  }
+
+  // Multi-Shell 3D Parallax Starfield with Galactic Plane Concentration
+  const stars = Array.from({ length: 720 }, (_, i) => {
+    const theta = Math.random() * Math.PI * 2;
+    // Concentrate 42% of stars gently toward a tilted galactic band for realistic depth
+    const inGalacticPlane = i % 5 < 2;
+    let phi;
+    if (inGalacticPlane) {
+      const spread = (Math.random() - 0.5) * 0.44 + (Math.random() - 0.5) * 0.22;
+      phi = Math.PI * 0.5 + spread;
+    } else {
+      phi = Math.acos(2 * Math.random() - 1);
+    }
+
+    const radius = 1450 + Math.random() * 1150;
+    const rawX = radius * Math.sin(phi) * Math.cos(theta);
+    const rawY = radius * Math.cos(phi);
+    const rawZ = radius * Math.sin(phi) * Math.sin(theta);
+
+    // Tilt galactic plane by 24 degrees
+    const tilt = 0.42;
+    const x = rawX * Math.cos(tilt) - rawY * Math.sin(tilt);
+    const y = rawX * Math.sin(tilt) + rawY * Math.cos(tilt);
+    const z = rawZ;
+
+    const magnitudeClass = i % 48 === 0 ? 'beacon' : i % 11 === 0 ? 'bright' : 'field';
+    return {
+      x,
+      y,
+      z,
+      magnitudeClass,
+      size: magnitudeClass === 'beacon' ? 2.4 : magnitudeClass === 'bright' ? 1.45 : 0.65 + Math.random() * 0.75,
+      color: pickSpectralClass(),
+      phase: Math.random() * Math.PI * 2,
+      speed: 1.1 + Math.random() * 1.6
+    };
+  });
+
+  const projectedNodes = new Map();
+  const projectedBubbles = new Map();
+  const projectedEdges = [];
+
+  function resizeViewport() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = Math.max(1, rect.width);
+    viewH = Math.max(1, rect.height);
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    paintNebulaBackdrop(viewW, viewH);
+  }
+  window.addEventListener('resize', resizeViewport);
+  resizeViewport();
+
+  function projectWorldToScreen(wx, wy, wz, ignoreTarget = false) {
+    const dx = ignoreTarget ? wx : wx - cam.tx;
+    const dy = ignoreTarget ? wy : wy - cam.ty;
+    const dz = ignoreTarget ? wz : wz - cam.tz;
+
+    const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+    const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+
+    const rx = dx * cosY - dz * sinY;
+    const rz1 = dx * sinY + dz * cosY;
+
+    const ry = dy * cosP - rz1 * sinP;
+    const rz = dy * sinP + rz1 * cosP;
+
+    const depth = (ignoreTarget ? 950 : cam.dist) + rz;
+    if (depth < 12) return null;
+
+    const scale = cam.fov / depth;
+    return {
+      x: viewW * 0.5 + rx * scale,
+      y: viewH * 0.5 - ry * scale,
+      depth,
+      scale
+    };
+  }
+
+  function updateBubbleEnvelopes() {
+    state.bubbles.forEach(b => {
+      const members = state.nodes.filter(n => n.bubbleId === b.id);
+      if (members.length === 0) {
+        b.radius += (122 - b.radius) * 0.14;
+        return;
+      }
+
+      if (!(pointer.active && pointer.action === 'drag-bubble' && pointer.targetId === b.id)) {
+        let mx = 0, my = 0, mz = 0;
+        members.forEach(m => { mx += m.x; my += m.y; mz += m.z; });
+        mx /= members.length;
+        my /= members.length;
+        mz /= members.length;
+        b.cx += (mx - b.cx) * 0.16;
+        b.cy += (my - b.cy) * 0.16;
+        b.cz += (mz - b.cz) * 0.16;
+      }
+
+      let targetR = 114;
+      members.forEach(m => {
+        const d = Math.hypot(m.x - b.cx, m.y - b.cy, m.z - b.cz) + 62;
+        if (d > targetR) targetR = d;
+      });
+      b.radius += (targetR - b.radius) * 0.16;
+    });
+  }
+
+  let lastFrameMs = performance.now();
+
+  function renderCosmosLoop(nowMs) {
+    const dt = Math.min(0.05, (nowMs - lastFrameMs) * 0.001);
+    lastFrameMs = nowMs;
+    const t = nowMs * 0.001;
+    const ease = 1 - Math.exp(-11 * dt);
+
+    cam.yaw += (cam.goalYaw - cam.yaw) * ease;
+    cam.pitch += (cam.goalPitch - cam.pitch) * ease;
+    cam.dist += (cam.goalDist - cam.dist) * ease;
+    cam.tx += (cam.goalTx - cam.tx) * ease;
+    cam.ty += (cam.goalTy - cam.ty) * ease;
+    cam.tz += (cam.goalTz - cam.tz) * ease;
+
+    updateBubbleEnvelopes();
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // 1. Deep Space Astrophotography Nebula Backdrop
+    ctx.drawImage(nebulaCanvas, 0, 0, viewW, viewH);
+
+    // 2. Multi-Layer Parallax Starfield with Spectral Airy Disks & Optical Diffraction Spikes
+    for (let i = 0; i < stars.length; i++) {
+      const st = stars[i];
+      const sp = projectWorldToScreen(st.x, st.y, st.z, true);
+      if (!sp || sp.x < -16 || sp.x > viewW + 16 || sp.y < -16 || sp.y > viewH + 16) continue;
+
+      const twinkle = 0.64 + 0.36 * Math.sin(t * st.speed + st.phase);
+      ctx.globalAlpha = twinkle;
+
+      if (st.magnitudeClass === 'field') {
+        ctx.fillStyle = st.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, st.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const sprite = starGlowSprites.get(st.color);
+        const haloSize = st.magnitudeClass === 'beacon' ? 18 : 10;
+        if (sprite) {
+          ctx.drawImage(sprite, sp.x - haloSize * 0.5, sp.y - haloSize * 0.5, haloSize, haloSize);
+        }
+
+        if (st.magnitudeClass === 'beacon') {
+          // Tapered 4-point primary & subtle secondary optical diffraction spikes
+          const spike = 9.5;
+          const diag = 4.2;
+          ctx.strokeStyle = rgbaFromHex(st.color, 0.72);
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(sp.x - spike, sp.y);
+          ctx.lineTo(sp.x + spike, sp.y);
+          ctx.moveTo(sp.x, sp.y - spike);
+          ctx.lineTo(sp.x, sp.y + spike);
+          ctx.stroke();
+
+          ctx.strokeStyle = rgbaFromHex(st.color, 0.35);
+          ctx.lineWidth = 0.55;
+          ctx.beginPath();
+          ctx.moveTo(sp.x - diag, sp.y - diag);
+          ctx.lineTo(sp.x + diag, sp.y + diag);
+          ctx.moveTo(sp.x + diag, sp.y - diag);
+          ctx.lineTo(sp.x - diag, sp.y + diag);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // 3. Volumetric Celestial Bubbles (Back-to-Front Depth Sorted)
+    projectedBubbles.clear();
+    const sortedBubbles = [];
+    state.bubbles.forEach((b, idx) => {
+      const p = projectWorldToScreen(b.cx, b.cy, b.cz);
+      if (!p) return;
+      const sr = b.radius * p.scale;
+      const entry = { bubble: b, proj: p, sr, idx, crownBox: null };
+      projectedBubbles.set(b.id, entry);
+      sortedBubbles.push(entry);
+    });
+    sortedBubbles.sort((a, b) => b.proj.depth - a.proj.depth);
+
+    sortedBubbles.forEach(entry => {
+      const { bubble, proj, sr, idx } = entry;
+      const isSelected = state.mode === 'interact' && state.selectedBubbleId === bubble.id;
+      const isHovered = state.hoveredBubbleId === bubble.id;
+
+      ctx.save();
+
+      // Volumetric Spherical Atmosphere with Fresnel Edge
+      const sphereGrad = ctx.createRadialGradient(
+        proj.x - sr * 0.3, proj.y - sr * 0.3, sr * 0.05,
+        proj.x, proj.y, sr
+      );
+      sphereGrad.addColorStop(0, rgbaFromHex(bubble.color, isSelected ? 0.14 : 0.08));
+      sphereGrad.addColorStop(0.75, rgbaFromHex(bubble.color, 0.025));
+      sphereGrad.addColorStop(0.94, rgbaFromHex(bubble.color, isSelected ? 0.18 : 0.095));
+      sphereGrad.addColorStop(1, rgbaFromHex(bubble.color, isSelected ? 0.28 : 0.14));
+
+      ctx.fillStyle = sphereGrad;
+      ctx.beginPath();
+      ctx.arc(proj.x, proj.y, sr, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Specular Rim Border
+      ctx.strokeStyle = rgbaFromHex(bubble.color, isSelected ? 0.68 : isHovered ? 0.48 : 0.28);
+      ctx.lineWidth = isSelected ? 1.8 : 1.15;
+      ctx.beginPath();
+      ctx.arc(proj.x, proj.y, sr, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Equatorial Orbital Meridian Arc
+      if (sr > 32) {
+        const tilt = 0.26 + (idx % 3) * 0.14;
+        ctx.strokeStyle = rgbaFromHex(bubble.color, isSelected ? 0.34 : 0.16);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(proj.x, proj.y, sr * 0.97, sr * 0.31, tilt, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Floating Crown Header Pill
+      if (sr > 24) {
+        const memberCount = state.nodes.filter(n => n.bubbleId === bubble.id).length;
+        const caption = `${bubble.title}  ·  ${memberCount}`;
+        ctx.font = '700 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        const tw = ctx.measureText(caption).width;
+        const pw = tw + 24;
+        const ph = 22;
+        const px = proj.x - pw * 0.5;
+        const py = proj.y - sr - 14;
+
+        ctx.fillStyle = isSelected ? 'rgba(19, 24, 36, 0.96)' : 'rgba(16, 20, 30, 0.88)';
+        traceRoundedRect(ctx, px, py, pw, ph, 11);
+        ctx.fill();
+
+        ctx.strokeStyle = isSelected ? bubble.color : 'rgba(255, 255, 255, 0.15)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = bubble.color;
+        ctx.beginPath();
+        ctx.arc(px + 10.5, py + ph * 0.5, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f2f4f8';
+        ctx.textAlign = 'left';
+        ctx.fillText(caption, px + 19, py + 14.5);
+
+        entry.crownBox = { x: px, y: py, w: pw, h: ph };
+      }
+
+      ctx.restore();
+    });
+
+    // 4. Project Celestial Bodies
+    projectedNodes.clear();
+    const query = state.searchQuery.toLowerCase();
+    const sortedBodies = [];
+
+    state.nodes.forEach(node => {
+      const p = projectWorldToScreen(node.x, node.y, node.z);
+      if (!p) return;
+      const spec = CELESTIAL_TYPES[node.type] || CELESTIAL_TYPES.thought;
+      const isSelected = state.mode === 'interact' && state.selectedNodeId === node.id;
+      const isHovered = state.hoveredNodeId === node.id;
+      const sr = spec.radius * p.scale * (isSelected ? 1.16 : isHovered ? 1.08 : 1);
+      const info = { node, proj: p, sr };
+      projectedNodes.set(node.id, info);
+
+      const matches = !query ||
+        node.title.toLowerCase().includes(query) ||
+        (node.description && node.description.toLowerCase().includes(query)) ||
+        (node.tags || []).some(tg => tg.toLowerCase().includes(query));
+
+      sortedBodies.push({ ...info, muted: !matches });
+    });
+
+    // 5. Gravitational Filaments & Cross-Bubble Wormhole Bridges
+    projectedEdges.length = 0;
+    const nodeLookup = new Map(state.nodes.map(n => [n.id, n]));
+
+    state.edges.forEach((edge, idx) => {
+      const infoA = projectedNodes.get(edge.source);
+      const infoB = projectedNodes.get(edge.target);
+      if (!infoA || !infoB) return;
+
+      const pA = infoA.proj;
+      const pB = infoB.proj;
+      const nA = nodeLookup.get(edge.source);
+      const nB = nodeLookup.get(edge.target);
+      const isCrossBubble = nA && nB && nA.bubbleId !== nB.bubbleId;
+
+      const isSelected = state.mode === 'interact' && state.selectedEdgeId === edge.id;
+      const isHovered = state.mode === 'interact' && state.hoveredEdgeId === edge.id;
+      const isNeighbor = state.mode === 'interact' &&
+        (edge.source === state.selectedNodeId || edge.target === state.selectedNodeId);
+      const active = isSelected || isHovered || isNeighbor;
+
+      const spanPx = Math.hypot(pB.x - pA.x, pB.y - pA.y);
+      const arcLift = isCrossBubble ? Math.min(104, Math.max(36, spanPx * 0.23)) : 24 * Math.min(pA.scale, pB.scale);
+      const midX = (pA.x + pB.x) * 0.5;
+      const midY = (pA.y + pB.y) * 0.5 - arcLift;
+      const apexX = 0.25 * pA.x + 0.5 * midX + 0.25 * pB.x;
+      const apexY = 0.25 * pA.y + 0.5 * midY + 0.25 * pB.y;
+
+      projectedEdges.push({ edge, pA, pB, midX, midY, apexX, apexY });
+
+      ctx.save();
+      if (edge.dashed) ctx.setLineDash([5, 5]);
+      else if (isCrossBubble) ctx.setLineDash([9, 4]);
+
+      ctx.strokeStyle = isSelected
+        ? '#ff6b52'
+        : isHovered
+          ? '#ff8c6b'
+          : isNeighbor
+            ? 'rgba(255, 107, 82, 0.76)'
+            : isCrossBubble
+              ? 'rgba(154, 163, 181, 0.38)'
+              : 'rgba(154, 163, 181, 0.23)';
+      ctx.lineWidth = isSelected ? 2.4 : isHovered ? 2.1 : isNeighbor ? 1.75 : 1.25;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.quadraticCurveTo(midX, midY, pB.x, pB.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Directional Vector Arrow
+      if (edge.directed !== false) {
+        const u = 0.76;
+        const inv = 1 - u;
+        const ax = inv * inv * pA.x + 2 * inv * u * midX + u * u * pB.x;
+        const ay = inv * inv * pA.y + 2 * inv * u * midY + u * u * pB.y;
+        const tx = 2 * inv * (midX - pA.x) + 2 * u * (pB.x - midX);
+        const ty = 2 * inv * (midY - pA.y) + 2 * u * (pB.y - midY);
+        const ang = Math.atan2(ty, tx);
+        const sz = active ? 8.5 : 6;
+
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(ang);
+        ctx.fillStyle = active ? '#ff8c6b' : 'rgba(154, 163, 181, 0.62)';
+        ctx.beginPath();
+        ctx.moveTo(sz * 0.62, 0);
+        ctx.lineTo(-sz * 0.62, -sz * 0.45);
+        ctx.lineTo(-sz * 0.62, sz * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Photonic Energy Pulse along Filament
+      const pu = (t * 0.36 + idx * 0.21) % 1;
+      const pinv = 1 - pu;
+      const px = pinv * pinv * pA.x + 2 * pinv * pu * midX + pu * pu * pB.x;
+      const py = pinv * pinv * pA.y + 2 * pinv * pu * midY + pu * pu * pB.y;
+      ctx.fillStyle = active ? '#ff8c6b' : 'rgba(255, 107, 82, 0.55)';
+      ctx.beginPath();
+      ctx.arc(px, py, active ? 2.8 : 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Filament Relationship Pill
+      if (edge.label && (active || cam.dist < 560)) {
+        ctx.font = `${active ? '600' : '500'} 10px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+        const tw = ctx.measureText(edge.label).width;
+        if (active) {
+          ctx.fillStyle = isSelected ? 'rgba(255, 107, 82, 0.96)' : 'rgba(19, 24, 36, 0.92)';
+          traceRoundedRect(ctx, apexX - tw * 0.5 - 7, apexY - 13, tw + 14, 17, 6);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+        } else {
+          ctx.fillStyle = 'rgba(154, 163, 181, 0.82)';
+        }
+        ctx.textAlign = 'center';
+        ctx.fillText(edge.label, apexX, apexY - 1.5);
+      }
+    });
+
+    // Live Drag-to-Link Tether (Interact Mode Only)
+    if (state.mode === 'interact' && state.linkingFromId && pointer.x !== null) {
+      const origin = projectedNodes.get(state.linkingFromId);
+      if (origin) {
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#ff6b52';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(origin.proj.x, origin.proj.y);
+        ctx.lineTo(pointer.x, pointer.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 6. Depth-Sorted Realistic 3D Celestial Bodies
+    sortedBodies.sort((a, b) => b.proj.depth - a.proj.depth);
+
+    sortedBodies.forEach(item => {
+      const { node, proj, sr, muted } = item;
+      const spec = CELESTIAL_TYPES[node.type] || CELESTIAL_TYPES.thought;
+      const isSelected = state.mode === 'interact' && state.selectedNodeId === node.id;
+      const isHovered = state.hoveredNodeId === node.id;
+
+      ctx.save();
+      if (muted) ctx.globalAlpha = 0.2;
+
+      // Outer Gravitational Link Halo (Interact Mode on Selected Body)
+      if (isSelected) {
+        const haloR = sr * 1.66;
+        ctx.strokeStyle = 'rgba(255, 107, 82, 0.78)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.arc(proj.x, proj.y, haloR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (isHovered && state.mode === 'move') {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(proj.x, proj.y, sr * 1.42, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Render Realistic Shaded 3D Celestial Body
+      renderCelestialBody(ctx, proj.x, proj.y, sr, node.type, spec.color, isSelected, t, node.id);
+
+      // Level-of-Detail Floating Label
+      if (cam.dist < 1180 || isSelected || isHovered) {
+        const fontSize = Math.max(10.5, Math.min(13, Math.round(11.5 * Math.sqrt(proj.scale))));
+        ctx.font = `${isSelected ? '700' : '600'} ${fontSize}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+        ctx.textAlign = 'center';
+
+        const ly = proj.y + sr + 17;
+        const caption = node.title.length > 26 && !isSelected && !isHovered && cam.dist > 640
+          ? node.title.slice(0, 24) + '...'
+          : node.title;
+        const tw = ctx.measureText(caption).width;
+
+        ctx.fillStyle = isSelected ? 'rgba(255, 107, 82, 0.95)' : 'rgba(16, 20, 30, 0.88)';
+        traceRoundedRect(ctx, proj.x - tw * 0.5 - 8, ly - fontSize, tw + 16, fontSize + 6, 7);
+        ctx.fill();
+
+        ctx.strokeStyle = isSelected ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.09)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f2f4f8';
+        ctx.fillText(caption, proj.x, ly);
+      }
+
+      ctx.restore();
+    });
+
+    ctx.restore();
+    requestAnimationFrame(renderCosmosLoop);
+  }
+
+  /* ==========================================================================
+     REALISTIC CELESTIAL SHADERS (EXOPLANET, PULSAR, SUPERNOVA, GAS GIANT, ASTEROID, WORMHOLE)
+     ========================================================================== */
+  function hashSeed(str) {
+    let h = 2166136261;
+    const s = String(str || 'atlas');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) / 4294967295;
+  }
+
+  function renderCelestialBody(c, x, y, r, type, color, isSelected, t, seedKey) {
+    const seed = hashSeed(seedKey);
+
+    // Volumetric Atmospheric / Ionized Corona Glow
+    const coronaR = r * (isSelected ? 2.85 : 2.25);
+    const corona = c.createRadialGradient(x, y, r * 0.12, x, y, coronaR);
+    corona.addColorStop(0, rgbaFromHex(color, 0.34));
+    corona.addColorStop(0.55, rgbaFromHex(color, 0.1));
+    corona.addColorStop(1, 'rgba(7, 9, 14, 0)');
+    c.fillStyle = corona;
+    c.beginPath();
+    c.arc(x, y, coronaR, 0, Math.PI * 2);
+    c.fill();
+
+    if (type === 'project') {
+      // 1. RINGED GAS GIANT (Banded Zonal Cloud Belts + Multi-Band Cassini Rings + Planet Shadow on Rings)
+      const tilt = -0.35 + (seed - 0.5) * 0.14;
+      const bodyR = r * 0.86;
+
+      c.save();
+      c.translate(x, y);
+      c.rotate(tilt);
+
+      // Back half of outer & inner Saturnian rings
+      drawGasGiantRingHalf(c, bodyR, color, Math.PI, Math.PI * 2);
+
+      // Cast planetary shadow cone across the back-right ring plane
+      c.save();
+      c.beginPath();
+      c.ellipse(0, 0, bodyR * 2.15, bodyR * 0.64, 0, Math.PI, Math.PI * 2);
+      c.clip();
+      const shadowGrad = c.createLinearGradient(0, -bodyR * 0.65, bodyR * 1.4, -bodyR * 0.1);
+      shadowGrad.addColorStop(0, 'rgba(4, 6, 11, 0.86)');
+      shadowGrad.addColorStop(0.75, 'rgba(4, 6, 11, 0.62)');
+      shadowGrad.addColorStop(1, 'rgba(4, 6, 11, 0)');
+      c.fillStyle = shadowGrad;
+      c.fillRect(0, -bodyR * 0.75, bodyR * 2.2, bodyR * 0.8);
+      c.restore();
+
+      c.restore();
+
+      // Banded Gas Giant Sphere with 3D Terminator
+      drawGasGiantSphere(c, x, y, bodyR, color, isSelected, tilt, seed);
+
+      // Front half of ring system (occludes front hemisphere cleanly)
+      c.save();
+      c.translate(x, y);
+      c.rotate(tilt);
+      drawGasGiantRingHalf(c, bodyR, color, 0, Math.PI);
+      c.restore();
+      return;
+    }
+
+    if (type === 'question') {
+      // 2. MAGNETAR / PULSAR (Collimated Relativistic Jets + Warped Accretion Torus + Neutron Core)
+      const pulse = 0.9 + 0.1 * Math.sin(t * 5.2 + seed * 6);
+      const tilt = -0.42 + (seed - 0.5) * 0.2;
+
+      c.save();
+      c.translate(x, y);
+      c.rotate(tilt);
+
+      // Outer synchrotron plasma beam sheath
+      const outerJet = c.createLinearGradient(0, -r * 2.05 * pulse, 0, r * 2.05 * pulse);
+      outerJet.addColorStop(0, 'rgba(92, 200, 255, 0)');
+      outerJet.addColorStop(0.32, 'rgba(92, 200, 255, 0.34)');
+      outerJet.addColorStop(0.5, 'rgba(224, 247, 255, 0.92)');
+      outerJet.addColorStop(0.68, 'rgba(92, 200, 255, 0.34)');
+      outerJet.addColorStop(1, 'rgba(92, 200, 255, 0)');
+      c.strokeStyle = outerJet;
+      c.lineWidth = Math.max(2.2, r * 0.22);
+      c.beginPath();
+      c.moveTo(0, -r * 2.05 * pulse);
+      c.lineTo(0, r * 2.05 * pulse);
+      c.stroke();
+
+      // Crisp inner white-hot beam axis
+      c.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      c.lineWidth = Math.max(0.9, r * 0.07);
+      c.beginPath();
+      c.moveTo(0, -r * 1.65 * pulse);
+      c.lineTo(0, r * 1.65 * pulse);
+      c.stroke();
+
+      // Back half of accretion disk
+      c.strokeStyle = 'rgba(125, 211, 252, 0.45)';
+      c.lineWidth = Math.max(1.4, r * 0.14);
+      c.beginPath();
+      c.ellipse(0, 0, r * 1.48, r * 0.44, 0, Math.PI, Math.PI * 2);
+      c.stroke();
+      c.restore();
+
+      // Ultra-dense luminous neutron star core
+      drawTerminatorSphere(c, x, y, r * 0.54, '#bae6fd', isSelected, true);
+
+      // Front half of accretion disk
+      c.save();
+      c.translate(x, y);
+      c.rotate(tilt);
+      c.strokeStyle = '#e0f2fe';
+      c.lineWidth = Math.max(1.4, r * 0.14);
+      c.beginPath();
+      c.ellipse(0, 0, r * 1.48, r * 0.44, 0, 0, Math.PI);
+      c.stroke();
+      c.restore();
+      return;
+    }
+
+    if (type === 'discovery') {
+      // 3. SUPERNOVA / MAIN-SEQUENCE STAR (Limb-Darkened Photosphere + Shockwave + 8-Point Diffraction Spikes)
+      const flare = r * (1.88 + 0.14 * Math.sin(t * 3.2 + seed * 5));
+      const diagFlare = flare * 0.46;
+
+      // Expanding filamentary shockwave ring
+      c.strokeStyle = rgbaFromHex(color, 0.32);
+      c.lineWidth = 1;
+      c.setLineDash([3, 3]);
+      c.beginPath();
+      c.arc(x, y, r * 1.24, 0, Math.PI * 2);
+      c.stroke();
+      c.setLineDash([]);
+
+      // Secondary 45-degree optical spikes
+      c.fillStyle = rgbaFromHex('#fde68a', 0.48);
+      c.beginPath();
+      c.moveTo(x - diagFlare, y - diagFlare);
+      c.quadraticCurveTo(x, y, x + diagFlare, y - diagFlare);
+      c.quadraticCurveTo(x, y, x + diagFlare, y + diagFlare);
+      c.quadraticCurveTo(x, y, x - diagFlare, y + diagFlare);
+      c.quadraticCurveTo(x, y, x - diagFlare, y - diagFlare);
+      c.fill();
+
+      // Primary 4-point optical diffraction spikes
+      c.fillStyle = rgbaFromHex('#fffbeb', 0.92);
+      c.beginPath();
+      c.moveTo(x, y - flare);
+      c.quadraticCurveTo(x, y, x + flare, y);
+      c.quadraticCurveTo(x, y, x, y + flare);
+      c.quadraticCurveTo(x, y, x - flare, y);
+      c.quadraticCurveTo(x, y, x, y - flare);
+      c.fill();
+
+      // Limb-darkened stellar photosphere
+      const starGrad = c.createRadialGradient(x, y, r * 0.05, x, y, r * 0.72);
+      starGrad.addColorStop(0, '#ffffff');
+      starGrad.addColorStop(0.45, '#fef3c7');
+      starGrad.addColorStop(0.82, color);
+      starGrad.addColorStop(1, shiftHexLightness(color, -0.35));
+      c.fillStyle = starGrad;
+      c.beginPath();
+      c.arc(x, y, r * 0.72, 0, Math.PI * 2);
+      c.fill();
+
+      if (isSelected) {
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = 1.6;
+        c.stroke();
+      }
+      return;
+    }
+
+    if (type === 'reference') {
+      // 4. SILICATE / METALLIC ASTEROID (3D Shaded Polyhedron + Ridge Lighting + Impact Craters)
+      const rot = (seed - 0.5) * 0.7;
+      const basePts = [
+        [0.02, -1.06], [0.88, -0.54], [0.94, 0.24],
+        [0.44, 0.94], [-0.36, 1.02], [-0.94, 0.44], [-0.76, -0.62]
+      ];
+      const pts = basePts.map(([px, py]) => [
+        px * Math.cos(rot) - py * Math.sin(rot),
+        px * Math.sin(rot) + py * Math.cos(rot)
+      ]);
+
+      const grad = c.createRadialGradient(
+        x - r * 0.38, y - r * 0.38, r * 0.08,
+        x, y, r * 1.15
+      );
+      grad.addColorStop(0, '#ede9fe');
+      grad.addColorStop(0.48, color);
+      grad.addColorStop(0.86, '#312052');
+      grad.addColorStop(1, '#120b21');
+
+      c.fillStyle = grad;
+      c.strokeStyle = isSelected ? '#ffffff' : 'rgba(233, 216, 253, 0.55)';
+      c.lineWidth = isSelected ? 1.8 : 1.1;
+      c.beginPath();
+      pts.forEach(([px, py], idx) => {
+        if (idx === 0) c.moveTo(x + px * r, y + py * r);
+        else c.lineTo(x + px * r, y + py * r);
+      });
+      c.closePath();
+      c.fill();
+      c.stroke();
+
+      // Facet ridge creases & shaded impact craters
+      c.save();
+      c.clip();
+      c.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      c.lineWidth = 0.85;
+      c.beginPath();
+      c.moveTo(x + pts[0][0] * r, y + pts[0][1] * r);
+      c.lineTo(x + 0.1 * r, y + 0.05 * r);
+      c.lineTo(x + pts[2][0] * r, y + pts[2][1] * r);
+      c.moveTo(x + 0.1 * r, y + 0.05 * r);
+      c.lineTo(x + pts[4][0] * r, y + pts[4][1] * r);
+      c.stroke();
+
+      // Shaded impact craters
+      const craters = [
+        { cx: -0.26, cy: -0.22, cr: 0.22 },
+        { cx: 0.24, cy: 0.34, cr: 0.17 },
+        { cx: -0.34, cy: 0.32, cr: 0.13 }
+      ];
+      craters.forEach(ct => {
+        c.fillStyle = 'rgba(15, 10, 28, 0.34)';
+        c.beginPath();
+        c.arc(x + ct.cx * r, y + ct.cy * r, ct.cr * r, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        c.lineWidth = 0.75;
+        c.beginPath();
+        c.arc(x + ct.cx * r, y + ct.cy * r, ct.cr * r, -0.4, 2.2);
+        c.stroke();
+      });
+      c.restore();
+      return;
+    }
+
+    if (type === 'branch') {
+      // 5. RELATIVISTIC WORMHOLE / KERR SINGULARITY (Lensed Photon Halo + Event Horizon + Accretion Stream)
+      const tilt = -0.38 + (seed - 0.5) * 0.24;
+
+      // Gravitational lensing outer aura
+      const lensGrad = c.createRadialGradient(x, y, r * 0.42, x, y, r * 1.38);
+      lensGrad.addColorStop(0, 'rgba(244, 114, 182, 0.65)');
+      lensGrad.addColorStop(0.45, 'rgba(244, 114, 182, 0.22)');
+      lensGrad.addColorStop(1, 'rgba(244, 114, 182, 0)');
+      c.fillStyle = lensGrad;
+      c.beginPath();
+      c.arc(x, y, r * 1.38, 0, Math.PI * 2);
+      c.fill();
+
+      // Back half of relativistic accretion stream
+      c.save();
+      c.translate(x, y);
+      c.rotate(tilt);
+      c.strokeStyle = 'rgba(251, 207, 232, 0.55)';
+      c.lineWidth = Math.max(1.5, r * 0.16);
+      c.beginPath();
+      c.ellipse(0, 0, r * 1.56, r * 0.44, 0, Math.PI, Math.PI * 2);
+      c.stroke();
+      c.restore();
+
+      // Event horizon throat with razor-thin Einstein photon ring
+      c.fillStyle = '#07050c';
+      c.beginPath();
+      c.arc(x, y, r * 0.68, 0, Math.PI * 2);
+      c.fill();
+
+      c.strokeStyle = isSelected ? '#ffffff' : '#fbcfe8';
+      c.lineWidth = isSelected ? 1.8 : 1.35;
+      c.beginPath();
+      c.arc(x, y, r * 0.68, 0, Math.PI * 2);
+      c.stroke();
+
+      // Front half of accretion stream
+      c.save();
+      c.translate(x, y);
+      c.rotate(tilt);
+      c.strokeStyle = '#f9a8d4';
+      c.lineWidth = Math.max(1.6, r * 0.16);
+      c.beginPath();
+      c.ellipse(0, 0, r * 1.56, r * 0.44, 0, 0, Math.PI);
+      c.stroke();
+      c.restore();
+      return;
+    }
+
+    // 6. TERRESTRIAL EXOPLANET (Thought): 3D Shaded Sphere + Cloud Wisps + Specular Glint + Rayleigh Limb
+    drawExoplanetSphere(c, x, y, r, color, isSelected, seed);
+  }
+
+  function drawExoplanetSphere(c, x, y, r, color, isSelected, seed) {
+    // Base planetary body with realistic 3D day/night terminator
+    drawTerminatorSphere(c, x, y, r, color, isSelected, false);
+
+    // Subtle atmospheric cloud wisps & specular ocean glint clipped to sphere
+    c.save();
+    c.beginPath();
+    c.arc(x, y, r * 0.98, 0, Math.PI * 2);
+    c.clip();
+
+    const tilt = -0.32 + (seed - 0.5) * 0.3;
+    c.translate(x, y);
+    c.rotate(tilt);
+
+    c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    c.lineWidth = Math.max(1, r * 0.11);
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-r * 0.68, -r * 0.24);
+    c.quadraticCurveTo(-r * 0.1, -r * 0.34, r * 0.36, -r * 0.18);
+    c.moveTo(-r * 0.52, r * 0.22);
+    c.quadraticCurveTo(0, r * 0.12, r * 0.45, r * 0.26);
+    c.stroke();
+    c.restore();
+
+    // Sunlit Rayleigh scattering crescent highlight along top-left limb
+    c.save();
+    c.strokeStyle = rgbaFromHex(shiftHexLightness(color, 0.58), isSelected ? 0.95 : 0.72);
+    c.lineWidth = Math.max(1.1, r * 0.08);
+    c.beginPath();
+    c.arc(x, y, r * 0.98, Math.PI * 0.85, Math.PI * 1.65);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawGasGiantSphere(c, x, y, r, color, isSelected, tilt, seed) {
+    c.save();
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.clip();
+
+    // Base color fill
+    c.fillStyle = color;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
+
+    // Zonal atmospheric cloud bands aligned with ring plane
+    c.save();
+    c.translate(x, y);
+    c.rotate(tilt);
+    const bandOffsets = [-0.58, -0.26, 0.08, 0.42, 0.7];
+    bandOffsets.forEach((by, idx) => {
+      c.fillStyle = idx % 2 === 0
+        ? 'rgba(255, 255, 255, 0.16)'
+        : 'rgba(10, 24, 16, 0.22)';
+      c.fillRect(-r * 1.2, by * r, r * 2.4, r * 0.16);
+    });
+    c.restore();
+
+    // Overlay 3D spherical lighting & deep night shadow terminator
+    const shade = c.createRadialGradient(
+      x - r * 0.36, y - r * 0.36, r * 0.06,
+      x, y, r * 1.06
+    );
+    shade.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+    shade.addColorStop(0.48, 'rgba(255, 255, 255, 0)');
+    shade.addColorStop(0.84, 'rgba(6, 10, 16, 0.68)');
+    shade.addColorStop(1, 'rgba(4, 6, 11, 0.94)');
+    c.fillStyle = shade;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
+    c.restore();
+
+    c.strokeStyle = isSelected ? '#ffffff' : rgbaFromHex(shiftHexLightness(color, 0.38), 0.55);
+    c.lineWidth = isSelected ? 1.75 : 1.05;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.stroke();
+  }
+
+  function drawGasGiantRingHalf(c, bodyR, color, startAngle, endAngle) {
+    // Outer A-Ring
+    c.strokeStyle = rgbaFromHex('#dcfce7', 0.48);
+    c.lineWidth = Math.max(1.4, bodyR * 0.17);
+    c.beginPath();
+    c.ellipse(0, 0, bodyR * 2.02, bodyR * 0.60, 0, startAngle, endAngle);
+    c.stroke();
+
+    // Cassini Division dark gap + Bright B-Ring
+    c.strokeStyle = rgbaFromHex(color, 0.68);
+    c.lineWidth = Math.max(1.6, bodyR * 0.20);
+    c.beginPath();
+    c.ellipse(0, 0, bodyR * 1.66, bodyR * 0.49, 0, startAngle, endAngle);
+    c.stroke();
+
+    // Inner C-Ring
+    c.strokeStyle = rgbaFromHex('#bbf7d0', 0.32);
+    c.lineWidth = Math.max(0.9, bodyR * 0.09);
+    c.beginPath();
+    c.ellipse(0, 0, bodyR * 1.36, bodyR * 0.39, 0, startAngle, endAngle);
+    c.stroke();
+  }
+
+  function drawTerminatorSphere(c, x, y, r, color, isSelected, selfLuminous = false) {
+    const grad = selfLuminous
+      ? c.createRadialGradient(x, y, r * 0.06, x, y, r)
+      : c.createRadialGradient(x - r * 0.36, y - r * 0.36, r * 0.08, x, y, r * 1.06);
+
+    if (selfLuminous) {
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.55, shiftHexLightness(color, 0.35));
+      grad.addColorStop(1, color);
+    } else {
+      grad.addColorStop(0, shiftHexLightness(color, 0.45));
+      grad.addColorStop(0.5, color);
+      grad.addColorStop(0.86, shiftHexLightness(color, -0.52));
+      grad.addColorStop(1, '#080b12');
+    }
+
+    c.fillStyle = grad;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+
+    // Fresnel Atmospheric Rim
+    c.strokeStyle = isSelected ? '#ffffff' : rgbaFromHex(shiftHexLightness(color, 0.38), 0.56);
+    c.lineWidth = isSelected ? 1.8 : 1.1;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.stroke();
+  }
+
+  function traceRoundedRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function rgbaFromHex(hex, a) {
+    const clean = hex.replace('#', '');
+    const n = parseInt(clean.length === 3 ? clean.split('').map(ch => ch + ch).join('') : clean, 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+  }
+
+  function shiftHexLightness(hex, delta) {
+    const clean = hex.replace('#', '');
+    const n = parseInt(clean.length === 3 ? clean.split('').map(ch => ch + ch).join('') : clean, 16);
+    const adj = (ch) => Math.max(0, Math.min(255, Math.round(ch + (delta >= 0 ? (255 - ch) * delta : ch * delta))));
+    return `rgb(${adj((n >> 16) & 255)}, ${adj((n >> 8) & 255)}, ${adj(n & 255)})`;
+  }
+
+  /* ==========================================================================
+     6. POINTER, TOUCH & HIT-DETECTION (STRICT MOVE VS INTERACT)
+     ========================================================================== */
+  const pointer = {
+    active: false,
+    action: null, // 'orbit' | 'pan' | 'drag-node' | 'drag-bubble' | 'drag-link'
+    targetId: null,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastY: 0,
+    x: null,
+    y: null,
+    moved: false,
+    pinchDist: 0,
+    pinchMidX: 0,
+    pinchMidY: 0
+  };
+
+  function hitTestNode(sx, sy) {
+    let bestId = null;
+    let bestDepth = Infinity;
+    for (const [id, info] of projectedNodes.entries()) {
+      const hitR = Math.max(22, info.sr * 1.34);
+      if (Math.hypot(sx - info.proj.x, sy - info.proj.y) <= hitR && info.proj.depth < bestDepth) {
+        bestDepth = info.proj.depth;
+        bestId = id;
+      }
+    }
+    return bestId;
+  }
+
+  function hitTestLinkHalo(sx, sy) {
+    if (state.mode !== 'interact' || !state.selectedNodeId) return false;
+    const info = projectedNodes.get(state.selectedNodeId);
+    if (!info) return false;
+    const d = Math.hypot(sx - info.proj.x, sy - info.proj.y);
+    return d > info.sr * 1.15 && d <= info.sr * 2.05;
+  }
+
+  function hitTestEdgeApex(sx, sy) {
+    let bestId = null;
+    let bestDist = 20;
+    for (const item of projectedEdges) {
+      const d = Math.hypot(sx - item.apexX, sy - item.apexY);
+      if (d < bestDist) {
+        bestDist = d;
+        bestId = item.edge.id;
+      }
+    }
+    return bestId;
+  }
+
+  function hitTestBubbleCrown(sx, sy) {
+    for (const [id, item] of projectedBubbles.entries()) {
+      const b = item.crownBox;
+      if (b && sx >= b.x - 5 && sx <= b.x + b.w + 5 && sy >= b.y - 5 && sy <= b.y + b.h + 5) {
+        return id;
+      }
+    }
+    return null;
+  }
+
+  function hitTestBubbleSphere(sx, sy) {
+    let bestId = null;
+    let bestDepth = Infinity;
+    for (const [id, item] of projectedBubbles.entries()) {
+      if (Math.hypot(sx - item.proj.x, sy - item.proj.y) <= item.sr && item.proj.depth < bestDepth) {
+        bestDepth = item.proj.depth;
+        bestId = id;
+      }
+    }
+    return bestId;
+  }
+
+  function deltaScreenToWorld(dx, dy, depth) {
+    const scale = depth / cam.fov;
+    const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+    const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+    return {
+      wx: (dx * cosY - dy * sinP * sinY) * scale,
+      wy: (-dy * cosP) * scale,
+      wz: (-dx * sinY - dy * sinP * cosY) * scale
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.menuOpen) setHamburgerMenuOpen(false);
+    canvas.setPointerCapture(e.pointerId);
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+
+    pointer.active = true;
+    pointer.startX = sx;
+    pointer.startY = sy;
+    pointer.lastX = sx;
+    pointer.lastY = sy;
+    pointer.moved = false;
+
+    if (e.button === 2 || e.shiftKey) {
+      pointer.action = 'pan';
+      canvas.classList.add('is-dragging');
+      return;
+    }
+
+    // STRICT MOVE MODE: ONLY SPATIAL ARRANGEMENT OF BODIES, BUBBLES & CAMERA
+    if (state.mode === 'move') {
+      const hitNodeId = hitTestNode(sx, sy);
+      if (hitNodeId) {
+        pointer.action = 'drag-node';
+        pointer.targetId = hitNodeId;
+        canvas.classList.add('is-dragging');
+        return;
+      }
+
+      const hitBubbleId = hitTestBubbleCrown(sx, sy) || hitTestBubbleSphere(sx, sy);
+      if (hitBubbleId) {
+        pointer.action = 'drag-bubble';
+        pointer.targetId = hitBubbleId;
+        canvas.classList.add('is-dragging');
+        return;
+      }
+
+      pointer.action = 'orbit';
+      canvas.classList.add('is-dragging');
+      return;
+    }
+
+    // INTERACT MODE: FULL SELECTION, LINKING & EDITING
+    const hitNodeId = hitTestNode(sx, sy);
+
+    if (state.linkingFromId) {
+      if (hitNodeId && hitNodeId !== state.linkingFromId) {
+        createFilament(state.linkingFromId, hitNodeId, 'supports', true);
+      }
+      state.linkingFromId = null;
+      canvas.classList.remove('is-linking');
+      pointer.active = false;
+      return;
+    }
+
+    if (hitTestLinkHalo(sx, sy)) {
+      pointer.action = 'drag-link';
+      state.linkingFromId = state.selectedNodeId;
+      canvas.classList.add('is-linking');
+      return;
+    }
+
+    if (hitNodeId) {
+      pointer.action = 'drag-node';
+      pointer.targetId = hitNodeId;
+      selectNode(hitNodeId);
+      canvas.classList.add('is-dragging');
+      return;
+    }
+
+    const hitCrownId = hitTestBubbleCrown(sx, sy);
+    if (hitCrownId) {
+      pointer.action = 'drag-bubble';
+      pointer.targetId = hitCrownId;
+      selectBubble(hitCrownId);
+      canvas.classList.add('is-dragging');
+      return;
+    }
+
+    const hitEdgeId = hitTestEdgeApex(sx, sy);
+    if (hitEdgeId) {
+      selectEdge(hitEdgeId);
+      pointer.active = false;
+      return;
+    }
+
+    pointer.action = 'orbit';
+    canvas.classList.add('is-dragging');
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    pointer.x = sx;
+    pointer.y = sy;
+
+    if (!pointer.active) {
+      state.hoveredNodeId = hitTestNode(sx, sy);
+      state.hoveredBubbleId = state.hoveredNodeId ? null : hitTestBubbleCrown(sx, sy);
+      state.hoveredEdgeId = (state.mode === 'interact' && !state.hoveredNodeId && !state.hoveredBubbleId)
+        ? hitTestEdgeApex(sx, sy)
+        : null;
+      return;
+    }
+
+    const dx = sx - pointer.lastX;
+    const dy = sy - pointer.lastY;
+    if (Math.hypot(sx - pointer.startX, sy - pointer.startY) > 4) {
+      pointer.moved = true;
+    }
+
+    if (pointer.action === 'drag-node' && pointer.targetId) {
+      const node = state.nodes.find(n => n.id === pointer.targetId);
+      const info = projectedNodes.get(pointer.targetId);
+      if (node && info) {
+        const d = deltaScreenToWorld(dx, dy, info.proj.depth);
+        node.x += d.wx;
+        node.y += d.wy;
+        node.z += d.wz;
+
+        // Reassign Bubble membership if moved inside another Bubble's sphere
+        for (const b of state.bubbles) {
+          if (Math.hypot(node.x - b.cx, node.y - b.cy, node.z - b.cz) <= b.radius) {
+            if (node.bubbleId !== b.id) {
+              node.bubbleId = b.id;
+              renderExplorerList();
+              if (state.mode === 'interact') renderInspector();
+            }
+            break;
+          }
+        }
+      }
+    } else if (pointer.action === 'drag-bubble' && pointer.targetId) {
+      const bubble = state.bubbles.find(b => b.id === pointer.targetId);
+      const item = projectedBubbles.get(pointer.targetId);
+      if (bubble && item) {
+        const d = deltaScreenToWorld(dx, dy, item.proj.depth);
+        bubble.cx += d.wx;
+        bubble.cy += d.wy;
+        bubble.cz += d.wz;
+        state.nodes.forEach(n => {
+          if (n.bubbleId === bubble.id) {
+            n.x += d.wx;
+            n.y += d.wy;
+            n.z += d.wz;
+          }
+        });
+      }
+    } else if (pointer.action === 'pan') {
+      const d = deltaScreenToWorld(-dx, -dy, cam.dist);
+      cam.goalTx += d.wx;
+      cam.goalTy += d.wy;
+      cam.goalTz += d.wz;
+    } else if (pointer.action === 'orbit') {
+      cam.goalYaw += dx * 0.0068;
+      cam.goalPitch = Math.max(-1.32, Math.min(1.32, cam.goalPitch - dy * 0.0068));
+    }
+
+    pointer.lastX = sx;
+    pointer.lastY = sy;
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+
+    if (pointer.active) {
+      if (pointer.action === 'drag-link' && state.linkingFromId) {
+        const targetId = hitTestNode(sx, sy);
+        if (targetId && targetId !== state.linkingFromId) {
+          createFilament(state.linkingFromId, targetId, 'supports', true);
+        }
+        state.linkingFromId = null;
+        canvas.classList.remove('is-linking');
+      } else if (pointer.moved && (pointer.action === 'drag-node' || pointer.action === 'drag-bubble')) {
+        persistState();
+      }
+    }
+
+    pointer.active = false;
+    pointer.action = null;
+    pointer.targetId = null;
+    canvas.classList.remove('is-dragging');
+  });
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 1.11 : 0.9;
+    cam.goalDist = Math.max(35, Math.min(12000, cam.goalDist * factor));
+  }, { passive: false });
+
+  // Double-click / double-tap empty space spawns a Thought in Interact Mode
+  canvas.addEventListener('dblclick', (e) => {
+    if (state.mode !== 'interact') return;
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    if (hitTestNode(sx, sy) || hitTestBubbleCrown(sx, sy)) return;
+
+    const d = deltaScreenToWorld(sx - viewW * 0.5, sy - viewH * 0.5, cam.dist);
+    const wx = Math.round(cam.tx + d.wx);
+    const wy = Math.round(cam.ty + d.wy);
+    const wz = Math.round(cam.tz + d.wz);
+
+    let hostBubbleId = state.bubbles[0]?.id || '';
+    for (const b of state.bubbles) {
+      if (Math.hypot(wx - b.cx, wy - b.cy, wz - b.cz) <= b.radius) {
+        hostBubbleId = b.id;
+        break;
+      }
+    }
+    spawnThought('thought', { x: wx, y: wy, z: wz, bubbleId: hostBubbleId }, true);
+  });
+
+  // Two-Finger Pinch Zoom & Pan for Tablets and Mobile
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      pointer.active = false;
+      pointer.pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      pointer.pinchMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+      pointer.pinchMidY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+      if (pointer.pinchDist > 0) {
+        cam.goalDist = Math.max(35, Math.min(12000, cam.goalDist * (pointer.pinchDist / Math.max(12, d))));
+        const pan = deltaScreenToWorld(-(midX - pointer.pinchMidX), -(midY - pointer.pinchMidY), cam.dist);
+        cam.goalTx += pan.wx;
+        cam.goalTy += pan.wy;
+        cam.goalTz += pan.wz;
+      }
+      pointer.pinchDist = d;
+      pointer.pinchMidX = midX;
+      pointer.pinchMidY = midY;
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', () => { pointer.pinchDist = 0; });
+
+  /* ==========================================================================
+     7. CRUD ACTIONS (GUARDED BY INTERACT MODE)
+     ========================================================================== */
+  function spawnBubble(focusTitle = true) {
+    if (state.mode !== 'interact') return;
+    const idx = state.bubbles.length;
+    const angle = idx * 2.15;
+    const radius = 270 + Math.floor(idx / 3) * 145;
+    const bubble = {
+      id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      title: `Main Idea ${idx + 1}`,
+      color: BUBBLE_PALETTE[idx % BUBBLE_PALETTE.length],
+      description: '',
+      cx: Math.round(Math.cos(angle) * radius),
+      cy: Math.round(((idx % 3) - 1) * 44),
+      cz: Math.round(Math.sin(angle) * radius),
+      radius: 136
+    };
+    state.bubbles.push(bubble);
+    persistState();
+    selectBubble(bubble.id);
+    flyCameraTo(bubble.cx, bubble.cy, bubble.cz, 480);
+    renderAll();
+    if (focusTitle) {
+      setTimeout(() => {
+        const el = document.getElementById('bubbleTitleField');
+        el.focus();
+        el.select();
+      }, 45);
+    }
+  }
+
+  function spawnThought(type = 'thought', opts = {}, focusTitle = true) {
+    if (state.mode !== 'interact') return;
+    const spec = CELESTIAL_TYPES[type] || CELESTIAL_TYPES.thought;
+    const hostId = opts.bubbleId !== undefined
+      ? opts.bubbleId
+      : (state.selectedBubbleId || state.nodes.find(n => n.id === state.selectedNodeId)?.bubbleId || state.bubbles[0]?.id || '');
+
+    const host = state.bubbles.find(b => b.id === hostId);
+    const node = {
+      id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      bubbleId: hostId,
+      type,
+      title: `Untitled ${spec.label}`,
+      description: '',
+      tags: [],
+      x: opts.x !== undefined ? opts.x : (host ? host.cx : cam.tx) + Math.round((Math.random() - 0.5) * 80),
+      y: opts.y !== undefined ? opts.y : (host ? host.cy : cam.ty) + Math.round((Math.random() - 0.5) * 60),
+      z: opts.z !== undefined ? opts.z : (host ? host.cz : cam.tz) + Math.round((Math.random() - 0.5) * 80),
+      createdAt: Date.now(),
+      versions: []
+    };
+
+    state.nodes.push(node);
+    persistState();
+    selectNode(node.id);
+    renderAll();
+    if (focusTitle) {
+      setTimeout(() => {
+        const el = document.getElementById('nodeTitleField');
+        el.focus();
+        el.select();
+      }, 45);
+    }
+  }
+
+  function createFilament(sourceId, targetId, label = 'supports', directed = true, dashed = false) {
+    if (state.mode !== 'interact') return;
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    const exists = state.edges.some(
+      e => (e.source === sourceId && e.target === targetId) || (e.source === targetId && e.target === sourceId)
+    );
+    if (exists) {
+      showUndoToast('Bodies are already connected');
+      return;
+    }
+    const edge = {
+      id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      source: sourceId,
+      target: targetId,
+      label,
+      directed,
+      dashed
+    };
+    state.edges.push(edge);
+    persistState();
+    selectEdge(edge.id);
+    renderAll();
+    showUndoToast('Gravitational filament created');
+  }
+
+  function forkThoughtNode(sourceId) {
+    if (state.mode !== 'interact') return;
+    const orig = state.nodes.find(n => n.id === sourceId);
+    if (!orig) return;
+    const branch = {
+      id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      bubbleId: orig.bubbleId,
+      type: 'branch',
+      title: `${orig.title} (Fork)`,
+      description: orig.description,
+      tags: [...new Set([...(orig.tags || []), 'branch'])],
+      x: orig.x + 72,
+      y: orig.y + 42,
+      z: orig.z + 62,
+      createdAt: Date.now(),
+      versions: []
+    };
+    state.nodes.push(branch);
+    state.edges.push({
+      id: 'e_' + Date.now() + '_fork',
+      source: orig.id,
+      target: branch.id,
+      label: 'alternative fork',
+      directed: true,
+      dashed: true
+    });
+    persistState();
+    selectNode(branch.id);
+    flyCameraTo(branch.x, branch.y, branch.z, 430);
+    renderAll();
+    showUndoToast('What-If wormhole fork created');
+  }
+
+  function removeNodeById(nodeId) {
+    if (state.mode !== 'interact') return;
+    const idx = state.nodes.findIndex(n => n.id === nodeId);
+    if (idx === -1) return;
+    const removedNode = JSON.parse(JSON.stringify(state.nodes[idx]));
+    const removedEdges = JSON.parse(JSON.stringify(state.edges.filter(e => e.source === nodeId || e.target === nodeId)));
+    state.undoRecord = { kind: 'node', node: removedNode, edges: removedEdges };
+    state.nodes.splice(idx, 1);
+    state.edges = state.edges.filter(e => e.source !== nodeId && e.target !== nodeId);
+    if (state.selectedNodeId === nodeId) {
+      state.selectedNodeId = null;
+      document.getElementById('rightPanel').classList.add('collapsed');
+    }
+    persistState();
+    renderAll();
+    showUndoToast(`Deleted "${removedNode.title}"`, true);
+  }
+
+  function removeEdgeById(edgeId) {
+    if (state.mode !== 'interact') return;
+    const idx = state.edges.findIndex(e => e.id === edgeId);
+    if (idx === -1) return;
+    const removedEdge = JSON.parse(JSON.stringify(state.edges[idx]));
+    state.undoRecord = { kind: 'edge', edge: removedEdge };
+    state.edges.splice(idx, 1);
+    if (state.selectedEdgeId === edgeId) {
+      state.selectedEdgeId = null;
+      document.getElementById('rightPanel').classList.add('collapsed');
+    }
+    persistState();
+    renderAll();
+    showUndoToast('Filament removed', true);
+  }
+
+  function removeBubbleById(bubbleId) {
+    if (state.mode !== 'interact') return;
+    const idx = state.bubbles.findIndex(b => b.id === bubbleId);
+    if (idx === -1) return;
+    const removedBubble = JSON.parse(JSON.stringify(state.bubbles[idx]));
+    const memberIds = state.nodes.filter(n => n.bubbleId === bubbleId).map(n => n.id);
+    state.undoRecord = { kind: 'bubble', bubble: removedBubble, memberIds };
+    state.bubbles.splice(idx, 1);
+    state.nodes.forEach(n => { if (n.bubbleId === bubbleId) n.bubbleId = ''; });
+    if (state.selectedBubbleId === bubbleId) {
+      state.selectedBubbleId = null;
+      document.getElementById('rightPanel').classList.add('collapsed');
+    }
+    persistState();
+    renderAll();
+    showUndoToast(`Removed Bubble "${removedBubble.title}"`, true);
+  }
+
+  function executeUndo() {
+    if (state.mode !== 'interact' || !state.undoRecord) return;
+    const rec = state.undoRecord;
+    if (rec.kind === 'node') {
+      state.nodes.push(rec.node);
+      state.edges.push(...rec.edges);
+      selectNode(rec.node.id);
+    } else if (rec.kind === 'edge') {
+      state.edges.push(rec.edge);
+      selectEdge(rec.edge.id);
+    } else if (rec.kind === 'bubble') {
+      state.bubbles.push(rec.bubble);
+      const idSet = new Set(rec.memberIds);
+      state.nodes.forEach(n => { if (idSet.has(n.id)) n.bubbleId = rec.bubble.id; });
+      selectBubble(rec.bubble.id);
+    } else if (rec.kind === 'all') {
+      state.bubbles = rec.bubbles;
+      state.nodes = rec.nodes;
+      state.edges = rec.edges;
+    }
+    state.undoRecord = null;
+    persistState();
+    renderAll();
+    hideUndoToast();
+  }
+
+  /* ==========================================================================
+     8. SELECTION & CAMERA NAVIGATION
+     ========================================================================== */
+  function selectNode(nodeId) {
+    if (state.mode !== 'interact') return;
+    state.selectedNodeId = nodeId;
+    state.selectedBubbleId = null;
+    state.selectedEdgeId = null;
+    openInspectorSheet();
+    renderInspector();
+    renderExplorerList();
+  }
+
+  function selectBubble(bubbleId) {
+    if (state.mode !== 'interact') return;
+    state.selectedBubbleId = bubbleId;
+    state.selectedNodeId = null;
+    state.selectedEdgeId = null;
+    openInspectorSheet();
+    renderInspector();
+    renderExplorerList();
+  }
+
+  function selectEdge(edgeId) {
+    if (state.mode !== 'interact') return;
+    state.selectedEdgeId = edgeId;
+    state.selectedNodeId = null;
+    state.selectedBubbleId = null;
+    openInspectorSheet();
+    renderInspector();
+    renderExplorerList();
+  }
+
+  function openInspectorSheet() {
+    if (state.mode !== 'interact') return;
+    document.getElementById('rightPanel').classList.remove('collapsed');
+    if (window.innerWidth < 1024) {
+      document.getElementById('leftPanel').classList.add('collapsed');
+    }
+    syncMenuPanelBadges();
+  }
+
+  function flyCameraTo(x, y, z, dist = 450) {
+    cam.goalTx = x;
+    cam.goalTy = y;
+    cam.goalTz = z;
+    cam.goalDist = dist;
+  }
+
+  function frameWholeCosmos() {
+    if (state.bubbles.length === 0 && state.nodes.length === 0) {
+      flyCameraTo(0, 0, 0, 680);
+      return;
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    state.bubbles.forEach(b => {
+      minX = Math.min(minX, b.cx - b.radius); maxX = Math.max(maxX, b.cx + b.radius);
+      minY = Math.min(minY, b.cy - b.radius); maxY = Math.max(maxY, b.cy + b.radius);
+      minZ = Math.min(minZ, b.cz - b.radius); maxZ = Math.max(maxZ, b.cz + b.radius);
+    });
+    state.nodes.forEach(n => {
+      minX = Math.min(minX, n.x - 42); maxX = Math.max(maxX, n.x + 42);
+      minY = Math.min(minY, n.y - 42); maxY = Math.max(maxY, n.y + 42);
+      minZ = Math.min(minZ, n.z - 42); maxZ = Math.max(maxZ, n.z + 42);
+    });
+    const span = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 380);
+    flyCameraTo((minX + maxX) * 0.5, (minY + maxY) * 0.5, (minZ + maxZ) * 0.5, Math.min(12000, Math.max(240, span * 1.15)));
+  }
+
+  /* ==========================================================================
+     9. UI RENDERING
+     ========================================================================== */
+  function renderAll() {
+    document.getElementById('telemetryCount').textContent =
+      `${state.bubbles.length}B · ${state.nodes.length}N · ${state.edges.length}E`;
+
+    const isEmpty = state.bubbles.length === 0 && state.nodes.length === 0;
+    document.getElementById('emptyCosmosCard').classList.toggle('visible', isEmpty);
+
+    renderExplorerList();
+    renderDiscoverList();
+    renderInspector();
+    syncMenuPanelBadges();
+  }
+
+  function renderClearAllButton() {
+    const slot = document.getElementById('clearAllContainer');
+    const isMove = state.mode === 'move';
+    if (!state.clearArmed) {
+      slot.innerHTML = `<button id="clearAllBtn" class="btn btn-danger" ${isMove ? 'disabled' : ''}>Clear All</button>`;
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        if (state.mode !== 'interact') return;
+        if (state.nodes.length === 0 && state.bubbles.length === 0) {
+          showUndoToast('Cosmos is already empty');
+          return;
+        }
+        state.clearArmed = true;
+        renderClearAllButton();
+      });
+    } else {
+      slot.innerHTML = `
+        <button id="confirmClearBtn" class="btn btn-coral">Confirm</button>
+        <button id="cancelClearBtn" class="btn">Cancel</button>
+      `;
+      document.getElementById('confirmClearBtn').addEventListener('click', () => {
+        state.clearArmed = false;
+        renderClearAllButton();
+        state.undoRecord = {
+          kind: 'all',
+          bubbles: JSON.parse(JSON.stringify(state.bubbles)),
+          nodes: JSON.parse(JSON.stringify(state.nodes)),
+          edges: JSON.parse(JSON.stringify(state.edges))
+        };
+        state.bubbles = [];
+        state.nodes = [];
+        state.edges = [];
+        state.selectedNodeId = null;
+        state.selectedBubbleId = null;
+        state.selectedEdgeId = null;
+        document.getElementById('rightPanel').classList.add('collapsed');
+        persistState();
+        renderAll();
+        showUndoToast('Workspace cleared', true);
+      });
+      document.getElementById('cancelClearBtn').addEventListener('click', () => {
+        state.clearArmed = false;
+        renderClearAllButton();
+      });
+    }
+  }
+
+  function renderExplorerList() {
+    const wrap = document.getElementById('explorerList');
+    const q = state.searchQuery.toLowerCase();
+    const isMove = state.mode === 'move';
+
+    const groups = [
+      ...state.bubbles.map(b => ({ id: b.id, title: b.title, color: b.color })),
+      { id: '', title: 'Deep Space (Unassigned)', color: '#626b7e' }
+    ];
+
+    const markup = groups.map(g => {
+      const members = state.nodes.filter(n => (n.bubbleId || '') === g.id).filter(n => {
+        if (!q) return true;
+        return n.title.toLowerCase().includes(q) ||
+          (n.description && n.description.toLowerCase().includes(q)) ||
+          (n.tags || []).some(t => t.toLowerCase().includes(q)) ||
+          g.title.toLowerCase().includes(q);
+      });
+
+      if (g.id === '' && members.length === 0) return '';
+      if (q && members.length === 0 && !g.title.toLowerCase().includes(q)) return '';
+
+      const rows = members.map(n => {
+        const spec = CELESTIAL_TYPES[n.type] || CELESTIAL_TYPES.thought;
+        const activeCls = !isMove && state.selectedNodeId === n.id ? 'selected' : '';
+        const delBtn = isMove ? '' : `
+          <button class="tiny-del-btn" data-exp-del-node="${n.id}" title="Delete body">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+            </svg>
+          </button>
+        `;
+        return `
+          <div class="celestial-row ${activeCls}" data-exp-node="${n.id}">
+            <span class="celestial-icon-wrap">${spec.svg}</span>
+            <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;">${escapeHtml(n.title)}</span>
+            ${delBtn}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bubble-card">
+          <div class="bubble-card-head" data-exp-bubble="${g.id}">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span style="width:9px;height:9px;border-radius:50%;background:${g.color};flex-shrink:0;"></span>
+              <span style="font-weight:700;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.title)}</span>
+            </div>
+            <span class="mono-stat">${members.length}</span>
+          </div>
+          ${rows}
+        </div>
+      `;
+    }).join('');
+
+    wrap.innerHTML = markup || `<div style="font-size:12px;color:var(--text-faint);text-align:center;padding:16px 0;">No matching celestial bodies.</div>`;
+
+    wrap.querySelectorAll('[data-exp-bubble]').forEach(el => {
+      el.addEventListener('click', () => {
+        const b = state.bubbles.find(item => item.id === el.dataset.expBubble);
+        if (b) {
+          flyCameraTo(b.cx, b.cy, b.cz, Math.max(390, b.radius * 3));
+          if (state.mode === 'interact') selectBubble(b.id);
+        }
+      });
+    });
+
+    wrap.querySelectorAll('[data-exp-node]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('[data-exp-del-node]')) return;
+        const n = state.nodes.find(item => item.id === el.dataset.expNode);
+        if (n) {
+          flyCameraTo(n.x, n.y, n.z, 420);
+          if (state.mode === 'interact') selectNode(n.id);
+        }
+      });
+    });
+
+    wrap.querySelectorAll('[data-exp-del-node]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.mode === 'interact') removeNodeById(btn.dataset.expDelNode);
+      });
+    });
+  }
+
+  function renderDiscoverList() {
+    const wrap = document.getElementById('discoverList');
+    const isMove = state.mode === 'move';
+    const existingPairs = new Set();
+    state.edges.forEach(e => {
+      existingPairs.add(`${e.source}|${e.target}`);
+      existingPairs.add(`${e.target}|${e.source}`);
+    });
+
+    const matches = [];
+    for (let i = 0; i < state.nodes.length; i++) {
+      for (let j = i + 1; j < state.nodes.length; j++) {
+        const a = state.nodes[i], b = state.nodes[j];
+        if (existingPairs.has(`${a.id}|${b.id}`)) continue;
+        const sharedTag = (a.tags || []).find(t => (b.tags || []).includes(t));
+        if (sharedTag) matches.push({ a, b, reason: `Shared tag: ${sharedTag}` });
+      }
+    }
+
+    if (matches.length === 0) {
+      wrap.innerHTML = `<div class="inset-box" style="font-size:12px;color:var(--text-faint);">No unlinked tag matches detected.</div>`;
+      return;
+    }
+
+    wrap.innerHTML = matches.slice(0, 6).map(m => `
+      <div class="inset-box">
+        <div style="font-size:12.5px;font-weight:600;">${escapeHtml(m.a.title)} &amp; ${escapeHtml(m.b.title)}</div>
+        <div style="font-size:11px;color:var(--coral-light);">${escapeHtml(m.reason)}</div>
+        <button class="btn btn-coral" style="height:30px;font-size:11.5px;" data-sug-link="${m.a.id}|${m.b.id}" ${isMove ? 'disabled' : ''}>Connect</button>
+      </div>
+    `).join('');
+
+    wrap.querySelectorAll('[data-sug-link]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.mode !== 'interact') return;
+        const [aId, bId] = btn.dataset.sugLink.split('|');
+        createFilament(aId, bId, 'supports', true);
+      });
+    });
+  }
+
+  function renderInspector() {
+    const rightPanel = document.getElementById('rightPanel');
+    if (state.mode === 'move') {
+      rightPanel.classList.add('collapsed');
+      return;
+    }
+
+    const nodeView = document.getElementById('nodeInspectorView');
+    const bubbleView = document.getElementById('bubbleInspectorView');
+    const edgeView = document.getElementById('edgeInspectorView');
+    const titleEl = document.getElementById('rightPanelTitle');
+
+    nodeView.style.display = 'none';
+    bubbleView.style.display = 'none';
+    edgeView.style.display = 'none';
+
+    const node = state.nodes.find(n => n.id === state.selectedNodeId);
+    if (node) {
+      titleEl.textContent = 'Celestial Inspector';
+      nodeView.style.display = 'flex';
+      document.getElementById('nodeTitleField').value = node.title;
+      document.getElementById('nodeNotesField').value = node.description || '';
+
+      const hostSelect = document.getElementById('nodeBubbleField');
+      hostSelect.innerHTML = `<option value="">Deep Space (Unassigned)</option>` +
+        state.bubbles.map(b => `<option value="${b.id}" ${node.bubbleId === b.id ? 'selected' : ''}>${escapeHtml(b.title)}</option>`).join('');
+
+      const classGrid = document.getElementById('nodeClassGrid');
+      classGrid.innerHTML = Object.entries(CELESTIAL_TYPES).map(([k, spec]) => `
+        <button type="button" class="type-option ${node.type === k ? 'active' : ''}" data-cel-class="${k}">
+          <span class="celestial-icon-wrap">${spec.svg}</span>
+          <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;">
+            <span>${spec.label}</span>
+            <span style="font-size:10px;color:var(--text-faint);">${spec.subtitle}</span>
+          </span>
+        </button>
+      `).join('');
+      classGrid.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          node.type = btn.dataset.celClass;
+          persistState();
+          renderInspector();
+          renderExplorerList();
+        });
+      });
+
+      const tagsWrap = document.getElementById('nodeTagsWrap');
+      tagsWrap.innerHTML = (node.tags || []).map(tag => `
+        <span class="tag-pill">
+          <span>${escapeHtml(tag)}</span>
+          <button type="button" data-rm-tag="${escapeHtml(tag)}">×</button>
+        </span>
+      `).join('');
+      tagsWrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          node.tags = node.tags.filter(t => t !== btn.dataset.rmTag);
+          persistState();
+          renderInspector();
+          renderDiscoverList();
+        });
+      });
+
+      const edges = state.edges.filter(e => e.source === node.id || e.target === node.id);
+      document.getElementById('nodeLinkCount').textContent = edges.length;
+      const linksWrap = document.getElementById('nodeLinksWrap');
+      linksWrap.innerHTML = edges.length === 0
+        ? `<div style="font-size:12px;color:var(--text-faint);">No gravitational filaments yet.</div>`
+        : edges.map(edge => {
+            const peerId = edge.source === node.id ? edge.target : edge.source;
+            const peer = state.nodes.find(n => n.id === peerId);
+            return `
+              <div class="inset-box">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                  <span style="font-size:12.5px;font-weight:600;cursor:pointer;" data-sel-edge="${edge.id}">${escapeHtml(peer?.title || 'Body')}</span>
+                  <button type="button" class="tiny-del-btn" data-del-edge="${edge.id}" title="Remove filament">×</button>
+                </div>
+                <input class="field" style="padding:6px 8px;font-size:12px;" data-edit-edge-lbl="${edge.id}" value="${escapeHtml(edge.label || '')}" />
+              </div>
+            `;
+          }).join('');
+
+      linksWrap.querySelectorAll('[data-sel-edge]').forEach(el => {
+        el.addEventListener('click', () => selectEdge(el.dataset.selEdge));
+      });
+      linksWrap.querySelectorAll('[data-del-edge]').forEach(btn => {
+        btn.addEventListener('click', () => removeEdgeById(btn.dataset.delEdge));
+      });
+      linksWrap.querySelectorAll('[data-edit-edge-lbl]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const edge = state.edges.find(e => e.id === inp.dataset.editEdgeLbl);
+          if (edge) { edge.label = inp.value; persistState(); }
+        });
+      });
+
+      const hist = node.versions || [];
+      const histWrap = document.getElementById('nodeHistoryWrap');
+      histWrap.innerHTML = hist.length === 0
+        ? `<div style="font-size:12px;color:var(--text-faint);">No saved snapshots.</div>`
+        : hist.slice().reverse().map((v, rIdx) => {
+            const realIdx = hist.length - 1 - rIdx;
+            return `
+              <div class="inset-box" style="flex-direction:row;align-items:center;justify-content:space-between;padding:8px 10px;">
+                <div style="min-width:0;">
+                  <div style="font-size:12px;font-weight:600;">v${v.version} · ${escapeHtml(v.title)}</div>
+                  <div class="mono-stat" style="font-size:10px;">${new Date(v.timestamp).toLocaleDateString()}</div>
+                </div>
+                <button type="button" class="btn" style="height:26px;padding:0 8px;font-size:11px;" data-rest-ver="${realIdx}">Restore</button>
+              </div>
+            `;
+          }).join('');
+
+      histWrap.querySelectorAll('[data-rest-ver]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const snap = node.versions[Number(btn.dataset.restVer)];
+          if (!snap) return;
+          node.title = snap.title;
+          node.description = snap.description;
+          persistState();
+          renderAll();
+          showUndoToast(`Restored snapshot v${snap.version}`);
+        });
+      });
+      return;
+    }
+
+    const bubble = state.bubbles.find(b => b.id === state.selectedBubbleId);
+    if (bubble) {
+      titleEl.textContent = 'Bubble Inspector';
+      bubbleView.style.display = 'flex';
+      document.getElementById('bubbleTitleField').value = bubble.title;
+      document.getElementById('bubbleScopeField').value = bubble.description || '';
+
+      const dotsWrap = document.getElementById('bubbleColorDots');
+      dotsWrap.innerHTML = BUBBLE_PALETTE.map(hex => `
+        <button type="button" class="color-dot-btn ${bubble.color === hex ? 'active' : ''}" style="background:${hex};" data-bub-col="${hex}"></button>
+      `).join('');
+      dotsWrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          bubble.color = btn.dataset.bubCol;
+          persistState();
+          renderInspector();
+          renderExplorerList();
+        });
+      });
+      return;
+    }
+
+    const edge = state.edges.find(e => e.id === state.selectedEdgeId);
+    if (edge) {
+      titleEl.textContent = 'Filament Inspector';
+      edgeView.style.display = 'flex';
+      const src = state.nodes.find(n => n.id === edge.source);
+      const tgt = state.nodes.find(n => n.id === edge.target);
+      document.getElementById('edgeEndpointsLabel').textContent =
+        `${src?.title || 'Body'} ${edge.directed !== false ? '→' : '↔'} ${tgt?.title || 'Body'}`;
+      document.getElementById('edgeBridgeType').textContent =
+        (src && tgt && src.bubbleId === tgt.bubbleId) ? 'INTRA-BUBBLE FILAMENT' : 'CROSS-BUBBLE WORMHOLE BRIDGE';
+      document.getElementById('edgeLabelField').value = edge.label || '';
+
+      const presetWrap = document.getElementById('edgePresetChips');
+      presetWrap.innerHTML = EDGE_PRESETS.map(p => `
+        <button type="button" class="preset-chip ${edge.label === p ? 'active' : ''}" data-edge-pre="${p}">${p}</button>
+      `).join('');
+      presetWrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          edge.label = btn.dataset.edgePre;
+          document.getElementById('edgeLabelField').value = edge.label;
+          persistState();
+          renderInspector();
+        });
+      });
+      return;
+    }
+
+    rightPanel.classList.add('collapsed');
+  }
+
+  /* ==========================================================================
+     10. TOAST & STRING ESCAPING
+     ========================================================================== */
+  let toastTimeout = null;
+  function showUndoToast(message, canUndo = false) {
+    const toast = document.getElementById('undoToast');
+    document.getElementById('undoToastText').textContent = message;
+    document.getElementById('undoActionBtn').style.display = canUndo ? 'inline-flex' : 'none';
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(hideUndoToast, canUndo ? 5000 : 2400);
+  }
+
+  function hideUndoToast() {
+    document.getElementById('undoToast').classList.remove('show');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* ==========================================================================
+     11. EVENT LISTENERS
+     ========================================================================== */
+  document.getElementById('modeInteractBtn').addEventListener('click', () => setWorkspaceMode('interact'));
+  document.getElementById('modeMoveBtn').addEventListener('click', () => setWorkspaceMode('move'));
+
+  document.getElementById('addBubbleBtn').addEventListener('click', () => spawnBubble(true));
+  document.getElementById('addThoughtBtn').addEventListener('click', () => spawnThought('thought', {}, true));
+  document.getElementById('frameAllBtn').addEventListener('click', frameWholeCosmos);
+
+  // Hamburger Menu Toggle & Outside-Click Close
+  document.getElementById('hamburgerBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    setHamburgerMenuOpen(!state.menuOpen);
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (!state.menuOpen) return;
+    if (!e.target.closest('#hamburgerMenu') && !e.target.closest('#hamburgerBtn')) {
+      setHamburgerMenuOpen(false);
+    }
+  });
+
+  // Hamburger Menu Items: Explorer, Inspector, + Bubble, + Thought, Fullscreen
+  document.getElementById('menuExplorerBtn').addEventListener('click', () => {
+    if (window.innerWidth < 1024) document.getElementById('rightPanel').classList.add('collapsed');
+    document.getElementById('leftPanel').classList.toggle('collapsed');
+    syncMenuPanelBadges();
+    setHamburgerMenuOpen(false);
+  });
+
+  document.getElementById('menuInspectorBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    if (window.innerWidth < 1024) document.getElementById('leftPanel').classList.add('collapsed');
+    document.getElementById('rightPanel').classList.toggle('collapsed');
+    syncMenuPanelBadges();
+    setHamburgerMenuOpen(false);
+  });
+
+  document.getElementById('menuBubbleBtn').addEventListener('click', () => {
+    setHamburgerMenuOpen(false);
+    spawnBubble(true);
+  });
+
+  document.getElementById('menuThoughtBtn').addEventListener('click', () => {
+    setHamburgerMenuOpen(false);
+    spawnThought('thought', {}, true);
+  });
+
+  document.getElementById('menuFullscreenBtn').addEventListener('click', () => {
+    setHamburgerMenuOpen(false);
+    toggleFullscreenManual();
+  });
+
+  document.getElementById('emptyBubbleBtn').addEventListener('click', () => spawnBubble(true));
+  document.getElementById('emptyThoughtBtn').addEventListener('click', () => spawnThought('thought', {}, true));
+  document.getElementById('emptySampleBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    const sample = buildSampleCosmos();
+    state.bubbles = sample.bubbles;
+    state.nodes = sample.nodes;
+    state.edges = sample.edges;
+    persistState();
+    renderAll();
+    frameWholeCosmos();
+  });
+
+  document.getElementById('closeLeftBtn').addEventListener('click', () => {
+    document.getElementById('leftPanel').classList.add('collapsed');
+    syncMenuPanelBadges();
+  });
+  document.getElementById('closeRightBtn').addEventListener('click', () => {
+    document.getElementById('rightPanel').classList.add('collapsed');
+    syncMenuPanelBadges();
+  });
+
+  document.querySelectorAll('[data-left-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.leftTab;
+      document.querySelectorAll('[data-left-tab]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['network', 'discover', 'archive'].forEach(tab => {
+        document.getElementById('tab-' + tab).style.display = tab === target ? 'flex' : 'none';
+      });
+    });
+  });
+
+  document.getElementById('searchField').addEventListener('input', (e) => {
+    state.searchQuery = e.target.value;
+    renderExplorerList();
+  });
+
+  document.getElementById('inspectorDelBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    if (state.selectedNodeId) removeNodeById(state.selectedNodeId);
+    else if (state.selectedBubbleId) removeBubbleById(state.selectedBubbleId);
+    else if (state.selectedEdgeId) removeEdgeById(state.selectedEdgeId);
+  });
+
+  // Node Inspector Inputs
+  document.getElementById('nodeTitleField').addEventListener('input', (e) => {
+    if (state.mode !== 'interact') return;
+    const node = state.nodes.find(n => n.id === state.selectedNodeId);
+    if (!node) return;
+    node.title = e.target.value || 'Untitled Thought';
+    persistState();
+    renderExplorerList();
+  });
+
+  document.getElementById('nodeBubbleField').addEventListener('change', (e) => {
+    if (state.mode !== 'interact') return;
+    const node = state.nodes.find(n => n.id === state.selectedNodeId);
+    if (!node) return;
+    node.bubbleId = e.target.value;
+    const host = state.bubbles.find(b => b.id === node.bubbleId);
+    if (host) {
+      node.x = host.cx + (Math.random() - 0.5) * 65;
+      node.y = host.cy + (Math.random() - 0.5) * 50;
+      node.z = host.cz + (Math.random() - 0.5) * 65;
+    }
+    persistState();
+    renderExplorerList();
+  });
+
+  document.getElementById('nodeNotesField').addEventListener('input', (e) => {
+    if (state.mode !== 'interact') return;
+    const node = state.nodes.find(n => n.id === state.selectedNodeId);
+    if (!node) return;
+    node.description = e.target.value;
+    persistState();
+  });
+
+  document.getElementById('connectNodeBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact' || !state.selectedNodeId) return;
+    state.linkingFromId = state.selectedNodeId;
+    canvas.classList.add('is-linking');
+    showUndoToast('Tap a target body to connect');
+  });
+
+  document.getElementById('forkNodeBtn').addEventListener('click', () => {
+    if (state.mode === 'interact' && state.selectedNodeId) forkThoughtNode(state.selectedNodeId);
+  });
+
+  function commitTag() {
+    if (state.mode !== 'interact') return;
+    const field = document.getElementById('tagInputField');
+    const clean = field.value.trim().toLowerCase().replace(/^#/, '');
+    const node = state.nodes.find(n => n.id === state.selectedNodeId);
+    if (clean && node && !(node.tags || []).includes(clean)) {
+      if (!node.tags) node.tags = [];
+      node.tags.push(clean);
+      field.value = '';
+      persistState();
+      renderInspector();
+      renderDiscoverList();
+    }
+  }
+  document.getElementById('addTagBtn').addEventListener('click', commitTag);
+  document.getElementById('tagInputField').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); commitTag(); }
+  });
+
+  document.getElementById('saveSnapshotBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    const node = state.nodes.find(n => n.id === state.selectedNodeId);
+    if (!node) return;
+    if (!node.versions) node.versions = [];
+    const ver = node.versions.length + 1;
+    node.versions.push({
+      version: ver,
+      title: node.title,
+      description: node.description || '',
+      timestamp: Date.now()
+    });
+    persistState();
+    renderInspector();
+    showUndoToast(`Saved snapshot v${ver}`);
+  });
+
+  // Bubble Inspector Inputs
+  document.getElementById('bubbleTitleField').addEventListener('input', (e) => {
+    if (state.mode !== 'interact') return;
+    const b = state.bubbles.find(item => item.id === state.selectedBubbleId);
+    if (!b) return;
+    b.title = e.target.value || 'Untitled Bubble';
+    persistState();
+    renderExplorerList();
+  });
+
+  document.getElementById('bubbleScopeField').addEventListener('input', (e) => {
+    if (state.mode !== 'interact') return;
+    const b = state.bubbles.find(item => item.id === state.selectedBubbleId);
+    if (!b) return;
+    b.description = e.target.value;
+    persistState();
+  });
+
+  document.getElementById('spawnInBubbleBtn').addEventListener('click', () => {
+    if (state.mode === 'interact' && state.selectedBubbleId) {
+      spawnThought('thought', { bubbleId: state.selectedBubbleId }, true);
+    }
+  });
+
+  // Connection Inspector Inputs
+  document.getElementById('edgeLabelField').addEventListener('input', (e) => {
+    if (state.mode !== 'interact') return;
+    const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+    if (!edge) return;
+    edge.label = e.target.value;
+    persistState();
+  });
+
+  document.getElementById('edgeStyleSolidBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+    if (!edge) return;
+    edge.dashed = false;
+    persistState();
+  });
+
+  document.getElementById('edgeStyleDashedBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+    if (!edge) return;
+    edge.dashed = true;
+    persistState();
+  });
+
+  document.getElementById('edgeDirOneBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+    if (!edge) return;
+    edge.directed = true;
+    persistState();
+    renderInspector();
+  });
+
+  document.getElementById('edgeDirTwoBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+    if (!edge) return;
+    edge.directed = false;
+    persistState();
+    renderInspector();
+  });
+
+  document.getElementById('edgeFlipBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+    if (!edge) return;
+    const swap = edge.source;
+    edge.source = edge.target;
+    edge.target = swap;
+    persistState();
+    renderInspector();
+  });
+
+  // JSON Export / Import / Sample
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    const blob = new Blob([JSON.stringify({
+      studio: 'K210209 Studios',
+      app: 'Thought Atlas',
+      exportedAt: new Date().toISOString(),
+      bubbles: state.bubbles,
+      nodes: state.nodes,
+      edges: state.edges
+    }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `thought-atlas-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showUndoToast('Exported JSON snapshot');
+  });
+
+  document.getElementById('importJsonBtn').addEventListener('click', () => {
+    if (state.mode === 'interact') document.getElementById('importJsonFile').click();
+  });
+
+  document.getElementById('importJsonFile').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.nodes)) throw new Error('Invalid');
+        state.bubbles = Array.isArray(parsed.bubbles) ? parsed.bubbles : [];
+        state.nodes = parsed.nodes;
+        state.edges = Array.isArray(parsed.edges) ? parsed.edges : [];
+        state.selectedNodeId = null;
+        state.selectedBubbleId = null;
+        state.selectedEdgeId = null;
+        document.getElementById('rightPanel').classList.add('collapsed');
+        persistState();
+        renderAll();
+        frameWholeCosmos();
+        showUndoToast('Imported JSON snapshot');
+      } catch (err) {
+        showUndoToast('Invalid JSON file');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('resetSampleBtn').addEventListener('click', () => {
+    if (state.mode !== 'interact') return;
+    const sample = buildSampleCosmos();
+    state.bubbles = sample.bubbles;
+    state.nodes = sample.nodes;
+    state.edges = sample.edges;
+    state.selectedNodeId = null;
+    state.selectedBubbleId = null;
+    state.selectedEdgeId = null;
+    document.getElementById('rightPanel').classList.add('collapsed');
+    persistState();
+    renderAll();
+    frameWholeCosmos();
+    showUndoToast('Sample cosmos restored');
+  });
+
+  document.getElementById('undoActionBtn').addEventListener('click', executeUndo);
+
+  // Keyboard Shortcuts
+  window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+    if (e.key === 'Escape') {
+      if (state.menuOpen) setHamburgerMenuOpen(false);
+      state.linkingFromId = null;
+      canvas.classList.remove('is-linking');
+      return;
+    }
+
+    if (isTyping) return;
+
+    if (e.key.toLowerCase() === 'm') {
+      e.preventDefault();
+      setWorkspaceMode(state.mode === 'interact' ? 'move' : 'interact');
+      return;
+    }
+
+    if ((e.key === 'Delete' || e.key === 'Backspace') && state.mode === 'interact') {
+      e.preventDefault();
+      if (state.selectedNodeId) removeNodeById(state.selectedNodeId);
+      else if (state.selectedBubbleId) removeBubbleById(state.selectedBubbleId);
+      else if (state.selectedEdgeId) removeEdgeById(state.selectedEdgeId);
+    }
+  });
+
+  // Collapse Explorer by default on compact screens so 3D cosmos has full breathing room
+  if (window.innerWidth < 1024) {
+    document.getElementById('leftPanel').classList.add('collapsed');
+  }
+
+  initFullscreenAndSwipeAdaptation();
+  syncFullscreenUI();
+  syncModeUI();
+  renderAll();
+  frameWholeCosmos();
+  requestAnimationFrame(renderCosmosLoop);
+})();
+</script>
+</body>
+</html>
