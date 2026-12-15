@@ -75,6 +75,24 @@ export default {
   async fetch(request, env) {
     const response = await env.ASSETS.fetch(request);
     const url = new URL(request.url);
+    let body = response.body;
+
+    // Keep the Scoundrel web edition discoverable even while static asset
+    // propagation catches up after a repository update. This is idempotent:
+    // the link is only inserted when the deployed asset bundle lacks it.
+    if ((url.pathname === "/" || url.pathname === "/index.html") &&
+        response.ok &&
+        (response.headers.get("content-type") || "").includes("text/html")) {
+      let html = await response.text();
+      if (!html.includes("https://scoundrel.k210209-studios.workers.dev")) {
+        html = html.replace(
+          '<a href="Scoundrel.apk" class="download-btn" download>Download APK</a>',
+          '<a href="https://scoundrel.k210209-studios.workers.dev" class="download-btn">Play Web Version</a>\\n            <a href="Scoundrel.apk" class="download-btn" download>Download APK</a>'
+        );
+      }
+      body = html;
+    }
+
     const headers = new Headers(response.headers);
 
     for (const [name, value] of Object.entries(BASE_HEADERS)) {
@@ -90,7 +108,7 @@ export default {
       headers.set("Content-Security-Policy", GAME_CSP);
     }
 
-    return new Response(response.body, {
+    return new Response(body, {
       status: response.status,
       statusText: response.statusText,
       headers
