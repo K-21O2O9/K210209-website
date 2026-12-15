@@ -42,6 +42,9 @@ assert.match(siteWorker, /Content-Security-Policy/);
 assert.match(siteWorker, /X-Content-Type-Options/);
 assert.match(siteWorker, /X-Frame-Options/);
 assert.match(siteWorker, /https:\/\/esm\.sh/);
+assert.match(siteWorker, /GAME_ISOLATION_ORIGIN/);
+assert.match(siteWorker, /frame-src.*GAME_ISOLATION_ORIGIN/);
+assert.match(gameWorker, /frame-ancestors.*k210209-website\.k210209-studios\.workers\.dev/);
 
 assert.match(gameWorker, /const MAX_HTML_BYTES = 2 \* 1024 \* 1024/);
 assert.match(gameWorker, /AbortSignal\.timeout\(12000\)/);
