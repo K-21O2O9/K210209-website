@@ -756,20 +756,22 @@
       width: calc(100vw - 20px);
       left: 10px;
       right: 10px;
-      top: auto;
+      top: var(--mobile-panel-top, 76px);
       bottom: calc(14px + var(--safe-b));
-      height: min(54dvh, calc(var(--vvh) - 82px - var(--safe-t)));
+      height: min(54dvh, calc(var(--vvh) - var(--mobile-panel-top, 76px) - 24px - var(--safe-b)));
+      max-height: calc(var(--vvh) - var(--mobile-panel-top, 76px) - 14px - var(--safe-b));
       border-radius: 20px;
     }
     .panel-sheet.is-expanded {
-      height: calc(var(--vvh) - 76px - var(--safe-t));
+      height: auto;
+      max-height: calc(var(--vvh) - var(--mobile-panel-top, 76px) - 14px - var(--safe-b));
     }
     body.keyboard-open .panel-sheet,
     body.input-focused .panel-sheet {
-      top: calc(68px + var(--safe-t));
+      top: var(--mobile-panel-top, 76px);
       bottom: 6px;
       height: auto;
-      max-height: calc(var(--vvh) - 74px - var(--safe-t));
+      max-height: calc(var(--vvh) - var(--mobile-panel-top, 76px) - 6px);
       border-radius: 16px;
     }
     body.keyboard-open .panel-head,
@@ -1577,6 +1579,23 @@
       root.style.setProperty('--kb-inset', '0px');
       document.body.classList.remove('keyboard-open');
     }
+    syncMobilePanelOffset();
+  }
+
+  // Keep mobile sheets below the toolbar's real rendered height, including wrapping.
+  function syncMobilePanelOffset() {
+    const root = document.documentElement;
+    if (window.innerWidth > 1023) {
+      root.style.removeProperty('--mobile-panel-top');
+      return;
+    }
+    const toolbar = document.querySelector('.hud-topbar');
+    const viewport = document.getElementById('viewport');
+    if (!toolbar || !viewport) return;
+    const toolbarBottom = toolbar.getBoundingClientRect().bottom;
+    const viewportTop = viewport.getBoundingClientRect().top;
+    const panelTop = Math.max(64, Math.ceil(toolbarBottom - viewportTop + 10));
+    root.style.setProperty('--mobile-panel-top', `${panelTop}px`);
   }
 
   function ensureFocusedFieldVisible(el) {
@@ -1595,6 +1614,14 @@
 
   function initFullscreenAndSwipeAdaptation() {
     updateVisualViewportMetrics();
+    const toolbar = document.querySelector('.hud-topbar');
+    if (toolbar && typeof ResizeObserver !== 'undefined') {
+      const toolbarObserver = new ResizeObserver(syncMobilePanelOffset);
+      toolbarObserver.observe(toolbar);
+    }
+    window.addEventListener('orientationchange', () => {
+      requestAnimationFrame(syncMobilePanelOffset);
+    });
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', () => {
