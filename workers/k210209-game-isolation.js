@@ -25,7 +25,7 @@ const SECURITY_HEADERS = {
     "img-src 'self' https: data: blob:",
     "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://esm.sh",
     "media-src 'self' https: data: blob:",
-    "frame-src 'self' https://*.k210209-studios.workers.dev https://k210209-game-isolation.k210209identity.workers.dev",
+    "frame-src 'self' https://*.k210209-studios.workers.dev",
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
