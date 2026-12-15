@@ -1,4 +1,4 @@
-const UPSTREAM = "https://k210209-studios.online";
+const UPSTREAM = "https://raw.githubusercontent.com/K-21O2O9/K210209-website/main/";
 const MAX_HTML_BYTES = 2 * 1024 * 1024;
 const GAME_PAGES = new Set([
   "/DWF1.html",
@@ -7,6 +7,9 @@ const GAME_PAGES = new Set([
   "/horizon_rush.html",
   "/neon.html",
 ]);
+
+// Only public static assets required by the games may be proxied.
+const GAME_ASSET_PATH = /\.(?:css|js|mjs|json|map|wasm|png|jpe?g|gif|webp|avif|svg|ico|mp3|wav|ogg|m4a|mp4|webm|woff2?|ttf|otf|glb|gltf|bin|txt|xml|webmanifest|ktx2|basis|hdr|exr|obj|mtl|fbx)$/i;
 
 const SECURITY_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
@@ -130,17 +133,31 @@ export default {
       });
     }
 
-    if (!GAME_PAGES.has(url.pathname)) {
+    const isGamePage = GAME_PAGES.has(url.pathname);
+    const isSafeGameAsset = GAME_ASSET_PATH.test(url.pathname) &&
+      !url.pathname.split("/").some(segment => !segment || segment.startsWith("."));
+
+    if (!isGamePage && !isSafeGameAsset) {
       return withHeaders(new Response("Not found", { status: 404 }));
     }
 
-    const upstreamUrl = new URL(url.pathname, UPSTREAM);
+    // Fetch immutable game source directly from GitHub. Fetching the public
+    // site domain from a Worker in the same zone can recurse through the
+    // website Worker or inherit redirects and access rules.
+    const upstreamUrl = new URL(url.pathname.replace(/^\\/+/, ""), UPSTREAM);
+    upstreamUrl.search = url.search;
+    const forwardedHeaders = new Headers();
+    const accept = request.headers.get("accept");
+    const range = request.headers.get("range");
+    if (accept) forwardedHeaders.set("Accept", accept);
+    if (range) forwardedHeaders.set("Range", range);
+
     let upstream;
     try {
       upstream = await fetch(upstreamUrl.toString(), {
         method: request.method,
-        headers: { "Accept": "text/html" },
-        redirect: "manual",
+        headers: forwardedHeaders,
+        redirect: "follow",
         signal: AbortSignal.timeout(12000)
       });
     } catch (error) {
@@ -149,11 +166,21 @@ export default {
     }
 
     if (!upstream.ok) {
-      return withHeaders(new Response("Game unavailable", { status: upstream.status }));
+      console.error("[K210209 game isolation] Upstream returned:", upstream.status, upstreamUrl.pathname);
+      return withHeaders(new Response("Game source unavailable", { status: upstream.status }));
+    }
+
+    if (!isGamePage) {
+      // Preserve the original MIME type and byte stream for relative assets.
+      return withHeaders(new Response(upstream.body, {
+        status: upstream.status,
+        statusText: upstream.statusText,
+        headers: upstream.headers
+      }));
     }
 
     const contentType = upstream.headers.get("content-type") || "";
-    if (!/^text\/html(?:\s*;|$)/i.test(contentType)) {
+    if (!/^text\\/(?:html|plain)(?:\\s*;|$)/i.test(contentType)) {
       return withHeaders(new Response("Unexpected game document type", { status: 502 }));
     }
 
@@ -172,12 +199,12 @@ export default {
       return withHeaders(new Response("Game document is too large or invalid.", { status: 502 }));
     }
 
-    if (!/<head(?:\s[^>]*)?>/i.test(html) || !/<\/head>/i.test(html)) {
+    if (!/<head(?:\\s[^>]*)?>/i.test(html) || !/<\\/head>/i.test(html)) {
       return withHeaders(new Response("Game document could not be safely initialized", { status: 502 }));
     }
 
     if (url.pathname === "/DWF1.html" || url.pathname === "/Blood-bound.html") {
-      html = html.replace(/<head((?:\s[^>]*)?)>/i, (_match, attributes) => `<head${attributes}>${STATE_BOOTSTRAP}`);
+      html = html.replace(/<head((?:\\s[^>]*)?)>/i, (_match, attributes) => `<head${attributes}>${STATE_BOOTSTRAP}`);
     }
 
     const response = new Response(html, {
