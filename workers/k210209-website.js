@@ -1,5 +1,6 @@
 const SUPABASE_ORIGIN = "https://qzubciaxoknwddcfuzuj.supabase.co";
 const WORKER_APP_ORIGINS = "https://*.k210209-studios.workers.dev";
+const GAME_ISOLATION_ORIGIN = "https://k210209-game-isolation.k210209identity.workers.dev";
 
 const BASE_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
@@ -20,7 +21,7 @@ const SITE_CSP = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' https: data: blob:",
   `connect-src 'self' ${SUPABASE_ORIGIN} wss://qzubciaxoknwddcfuzuj.supabase.co`,
-  `frame-src 'self' ${WORKER_APP_ORIGINS} https://drive.google.com`,
+  `frame-src 'self' ${WORKER_APP_ORIGINS} ${GAME_ISOLATION_ORIGIN} https://drive.google.com`,
   "media-src 'self' https: data: blob:",
   `form-action 'self' ${SUPABASE_ORIGIN}`,
   "object-src 'none'",
@@ -36,7 +37,7 @@ const GAME_CSP = [
   "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:",
   "img-src 'self' https: data: blob:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://esm.sh",
-  `frame-src 'self' ${WORKER_APP_ORIGINS}`,
+  `frame-src 'self' ${WORKER_APP_ORIGINS} ${GAME_ISOLATION_ORIGIN}`,
   "media-src 'self' https: data: blob:",
   "worker-src 'self' blob:",
   "object-src 'none'",
