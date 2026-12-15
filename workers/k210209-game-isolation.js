@@ -144,7 +144,7 @@ export default {
     // Fetch immutable game source directly from GitHub. Fetching the public
     // site domain from a Worker in the same zone can recurse through the
     // website Worker or inherit redirects and access rules.
-    const upstreamUrl = new URL(url.pathname.replace(/^\\/+/, ""), UPSTREAM);
+    const upstreamUrl = new URL(url.pathname.replace(/^\/+/, ""), UPSTREAM);
     upstreamUrl.search = url.search;
     const forwardedHeaders = new Headers();
     const accept = request.headers.get("accept");
@@ -180,7 +180,7 @@ export default {
     }
 
     const contentType = upstream.headers.get("content-type") || "";
-    if (!/^text\\/(?:html|plain)(?:\\s*;|$)/i.test(contentType)) {
+    if (!/^text\/(?:html|plain)(?:\s*;|$)/i.test(contentType)) {
       return withHeaders(new Response("Unexpected game document type", { status: 502 }));
     }
 
