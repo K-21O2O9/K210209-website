@@ -80,9 +80,7 @@ export default {
     // Keep the Scoundrel web edition discoverable even while static asset
     // propagation catches up after a repository update. This is idempotent:
     // the link is only inserted when the deployed asset bundle lacks it.
-    if ((url.pathname === "/" || url.pathname === "/index.html") &&
-        response.ok &&
-        (response.headers.get("content-type") || "").includes("text/html")) {
+    if ((url.pathname === "/" || url.pathname === "/index.html") && response.ok) {
       let html = await response.text();
       if (!html.includes("https://scoundrel.k210209-studios.workers.dev")) {
         html = html.replace(
@@ -101,6 +99,7 @@ export default {
 
     if (url.pathname === "/" || url.pathname === "/index.html") {
       headers.set("Content-Security-Policy", SITE_CSP);
+      headers.set("Cache-Control", "no-store");
     } else if (url.pathname === "/legal.html") {
       headers.set("Content-Security-Policy", LEGAL_CSP);
       headers.set("X-Frame-Options", "DENY");
