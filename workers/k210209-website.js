@@ -87,7 +87,7 @@ export default {
       if (!html.includes("https://scoundrel.k210209-studios.workers.dev")) {
         html = html.replace(
           '<a href="Scoundrel.apk" class="download-btn" download>Download APK</a>',
-          '<a href="https://scoundrel.k210209-studios.workers.dev" class="download-btn">Play Web Version</a>\\n            <a href="Scoundrel.apk" class="download-btn" download>Download APK</a>'
+          '<a href="https://scoundrel.k210209-studios.workers.dev" class="download-btn">Play Web Version</a>\n            <a href="Scoundrel.apk" class="download-btn" download>Download APK</a>'
         );
       }
       body = html;
