@@ -1,6 +1,6 @@
 const SUPABASE_ORIGIN = "https://qzubciaxoknwddcfuzuj.supabase.co";
 const WORKER_APP_ORIGINS = "https://*.k210209-studios.workers.dev";
-const GAME_ISOLATION_ORIGIN = "https://k210209-game-isolation.k210209identity.workers.dev";
+const GAME_ISOLATION_ORIGIN = "https://k210209-game-isolation.k210209-studios.workers.dev";
 
 const BASE_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
