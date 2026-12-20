@@ -2319,6 +2319,7 @@ function hurt() {
 }
 
 function die() {
+  if (window.HRMP?.active) window.HRMP.eliminate('knocked out');
   dropRun();
   const d = Math.floor(score), o = GB[+RM];
   if (tut < 0 && (!o || d > o.d)) { GB[+RM] = { d, hits: myHits.slice() }; save(ghKey(), GB[+RM]); }
@@ -3633,6 +3634,7 @@ function frame(now) {
     const n = Math.max(1, Math.ceil(dt / 0.0171));
     for (let i = 0; i < n && state === 'play' && freeze <= 0; i++) update(dt / n);
   }
+  if (state === 'play' && window.HRMP?.active) window.HRMP.tick(score, p);
   if (state === 'play' && freeze <= 0) ghostUp(dt); hurtT -= dt;
   const lag = GH && !GH.dead ? p.x - GH.x : 0;
   camr = lerp(camr, p.dash > 0 ? -0.01 : p.stumble > 0.5 ? 0.015 : 0, 1 - Math.exp(-dt * 7));
@@ -3750,7 +3752,7 @@ function page(n) {
   if (n === 'home') {
     h = (state === 'over' ? `<p>${Math.floor(score)} m, ${total()} pts. Best ${best}.</p>` : '') +
         (saved() ? btn('Continue ' + (saved().RM ? 'Rush ' : '') + 'run (' + Math.floor(saved().score) + ' m)', 'cont') : '') +
-        btn('Run', 'play') + btn('Rush mode', 'rush') +
+        btn('Run', 'play') + btn('Multiplayer · 4 Players', 'multi') + btn('Rush mode', 'rush') +
         btn('Night Market ◆ ' + fmtNum(st.orbs || 0), 'go:shop', 'nm-cta') +
         btn('Character', 'go:chr') +
         btn('Ghost run: ' + (cfg.gh === 0 ? 'off' : 'on'), 'gh') +
@@ -3791,6 +3793,7 @@ function playBuyChime() { [660, 880, 1320].forEach((f, j) => setTimeout(() => bl
 function menu(d) {
   const [a, v] = d.split(':');
   if (a === 'go') { tryOn = {}; return page(v); }
+  if (a === 'multi') { window.HRMP?.open(); return; }
   if (a === 'tab') {
     shopTab = v; delete tryOn[v];
     if (v === 'move') {
@@ -3937,6 +3940,7 @@ addEventListener('keyup', e => { if (['ArrowUp','w',' ',cfg.keys.up].includes(e.
 
 // Boot safely
 try { reset(); } catch (e) {}
+window.HORIZON_START_MULTIPLAYER = () => { wake(); slot = false; tryOn = {}; RM = false; T = 1; reset(); state = 'play'; paused = false; pb.textContent = '❚❚'; };
 requestAnimationFrame(frame);
 })();
 </script>
