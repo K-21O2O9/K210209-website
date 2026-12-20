@@ -4137,7 +4137,8 @@ function rebindWebGameOverlayEvents() {
 
             const trustedStudioWorker = requestedUrl.protocol === "https:" &&
                 !requestedUrl.username && !requestedUrl.password &&
-                requestedUrl.hostname.endsWith(".k210209-studios.workers.dev");
+                (requestedUrl.hostname.endsWith(".k210209-studios.workers.dev") ||
+                 requestedUrl.hostname === "horizon-rush-v2.onrender.com");
             let targetUrl;
 
             if (isLocalGame) {
