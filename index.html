@@ -2769,12 +2769,35 @@ K210209♤ Studios<br>
 <!-- Account ban overlay is created and controlled by the mandatory account restriction check. -->
 <footer aria-label="Website footer">
     <p>© 2026 K210209♤ Studios — All Rights Reserved</p>
-    <p class="footer-links">
-        <a href="legal.html" style="color:#ff7777;text-decoration:none;">Legal &amp; Policies</a>
-        <a href="SECURITY.md" style="color:#aaa;text-decoration:none;">Security reporting</a>
-        <a href="legal/PROJECT_LEGAL_ARCHIVE.md" style="color:#aaa;text-decoration:none;">Project legal archive</a>
-        <a href="legal/THIRD_PARTY_LICENSES.md" style="color:#aaa;text-decoration:none;">Third-party licences</a>
-    </p>
+    <nav class="footer-links" aria-label="Legal and support links">
+        <a href="legal.html">Legal &amp; Policies</a>
+        <a href="SECURITY.md">Security reporting</a>
+        <a href="legal/PROJECT_LEGAL_ARCHIVE.md">Project legal archive</a>
+        <a href="legal/THIRD_PARTY_LICENSES.md">Third-party licences</a>
+    </nav>
+    <section class="footer-certificates" aria-label="TLS certificate chain">
+        <h2>TLS CERTIFICATE CHAIN</h2>
+        <div class="footer-certificate-grid">
+            <article class="footer-certificate">
+                <span class="certificate-type">Domain certificate</span>
+                <strong>k210209-studios.online</strong>
+                <small>Issued by Google Trust Services WE1<br>Valid through 12 February 2027</small>
+                <a href="certificates/k210209-studios.online.pem" download>View certificate ↗</a>
+            </article>
+            <article class="footer-certificate">
+                <span class="certificate-type">Intermediate CA</span>
+                <strong>Google Trust Services WE1</strong>
+                <small>Issued by GTS Root R4<br>Valid through 20 February 2029</small>
+                <a href="certificates/k210209-studios.online_WE1.pem" download>View certificate ↗</a>
+            </article>
+            <article class="footer-certificate">
+                <span class="certificate-type">Root CA</span>
+                <strong>Google Trust Services Root R4</strong>
+                <small>Self-signed root certificate<br>Valid through 22 June 2036</small>
+                <a href="certificates/k210209-studios.online_GTS_Root_R4.pem" download>View certificate ↗</a>
+            </article>
+        </div>
+    </section>
 </footer>
 
 <script>
