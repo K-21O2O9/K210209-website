@@ -1998,18 +1998,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                     </div>
                 </div>
             </div>
-            <div class="game-card">
-                <div class="game-banner" style="background:linear-gradient(135deg,#101820,#e65c00,#f9d423);">
-                    HORIZON RUSH V2.0
-                </div>
-                <div class="game-info">
-                    <h3>Horizon Rush v2.0</h3>
-                    <p>Race through the night in the latest Horizon Rush experience.</p>
-                    <div style="display:flex;gap:12px;flex-wrap:wrap;">
-                        <a href="beta/Horizon-Rush-night-music.html" class="download-btn" target="_blank" rel="noopener noreferrer">▶ Play</a>
-                    </div>
-                </div>
-            </div>
         </div>
     </section>
 </div>
@@ -2770,133 +2758,17 @@ K210209♤ Studios<br>
 </div>
 
 <!-- Account ban overlay is created and controlled by the mandatory account restriction check. -->
-<style id="footer-certificate-layout">
-    footer .footer-links {
-        display:grid;
-        grid-template-columns:repeat(4,minmax(0,1fr));
-        gap:9px;
-        width:min(100%,760px);
-    }
-    footer .footer-links a {
-        padding:9px 12px;
-        border:1px solid rgba(255,255,255,.09);
-        border-radius:10px;
-        background:rgba(255,255,255,.025);
-        color:#c6c6c6 !important;
-        text-decoration:none;
-        line-height:1.35;
-        transition:border-color .2s ease,background .2s ease,color .2s ease;
-    }
-    footer .footer-links a:first-child { color:#ff7777 !important; }
-    footer .footer-links a:hover {
-        border-color:rgba(255,59,59,.45);
-        background:rgba(255,59,59,.07);
-        color:#fff !important;
-    }
-    .footer-certificates {
-        width:min(100%,760px);
-        margin-top:7px;
-        text-align:center;
-    }
-    .footer-certificates h2 {
-        margin:0 0 11px;
-        color:#e8e8e8;
-        font-size:1rem;
-        font-weight:600;
-        letter-spacing:.04em;
-    }
-    .footer-certificate-grid {
-        display:grid;
-        grid-template-columns:repeat(3,minmax(0,1fr));
-        gap:10px;
-    }
-    .footer-certificate {
-        min-width:0;
-        padding:12px 10px;
-        border:1px solid rgba(255,255,255,.1);
-        border-radius:12px;
-        background:linear-gradient(145deg,rgba(30,30,30,.92),rgba(12,12,12,.88));
-        text-align:left;
-    }
-    .footer-certificate .certificate-type {
-        display:block;
-        margin-bottom:5px;
-        color:#ff7777;
-        font-size:.7rem;
-        font-weight:700;
-        letter-spacing:.07em;
-        text-transform:uppercase;
-    }
-    .footer-certificate strong {
-        display:block;
-        color:#f1f1f1;
-        font-size:.88rem;
-        line-height:1.3;
-        overflow-wrap:anywhere;
-    }
-    .footer-certificate small {
-        display:block;
-        margin-top:5px;
-        color:#999;
-        font-size:.72rem;
-        line-height:1.4;
-    }
-    .footer-certificate a {
-        display:inline-block;
-        margin-top:9px;
-        color:#ff9a9a;
-        font-size:.78rem;
-        text-decoration:none;
-    }
-    .footer-certificate a:hover { color:#fff; text-decoration:underline; }
-    @media(max-width:560px) {
-        footer { margin-top:38px; padding:23px 16px; gap:11px; }
-        footer p { font-size:.86rem; }
-        footer .footer-links {
-            grid-template-columns:repeat(2,minmax(0,1fr));
-            gap:8px;
-        }
-        footer .footer-links a { padding:10px 8px; font-size:.84rem; }
-        .footer-certificates { margin-top:5px; }
-        .footer-certificate-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-        .footer-certificate { padding:11px 9px; }
-        .footer-certificate:last-child { grid-column:1 / -1; }
-    }
-    @media(prefers-reduced-motion:reduce) {
-        footer .footer-links a { transition:none; }
-    }
-</style>
 <footer aria-label="Website footer">
     <p>© 2026 K210209♤ Studios — All Rights Reserved</p>
-    <nav class="footer-links" aria-label="Legal and support links">
-        <a href="legal.html">Legal &amp; Policies</a>
-        <a href="SECURITY.md">Security reporting</a>
-        <a href="legal/PROJECT_LEGAL_ARCHIVE.md">Project legal archive</a>
-        <a href="legal/THIRD_PARTY_LICENSES.md">Third-party licences</a>
-    </nav>
-    <section class="footer-certificates" aria-label="TLS certificate chain">
-        <h2>TLS CERTIFICATE CHAIN</h2>
-        <div class="footer-certificate-grid">
-            <article class="footer-certificate">
-                <span class="certificate-type">Domain certificate</span>
-                <strong>k210209-studios.online</strong>
-                <small>Issued by Google Trust Services WE1<br>Valid through 12 February 2027</small>
-                <a href="certificates/k210209-studios.online.pem" download>View certificate ↗</a>
-            </article>
-            <article class="footer-certificate">
-                <span class="certificate-type">Intermediate CA</span>
-                <strong>Google Trust Services WE1</strong>
-                <small>Issued by GTS Root R4<br>Valid through 20 February 2029</small>
-                <a href="certificates/k210209-studios.online_WE1.pem" download>View certificate ↗</a>
-            </article>
-            <article class="footer-certificate">
-                <span class="certificate-type">Root CA</span>
-                <strong>Google Trust Services Root R4</strong>
-                <small>Self-signed root certificate<br>Valid through 22 June 2036</small>
-                <a href="certificates/k210209-studios.online_GTS_Root_R4.pem" download>View certificate ↗</a>
-            </article>
-        </div>
-    </section>
+    <p class="footer-links">
+        <a href="legal.html" style="color:#ff7777;text-decoration:none;">Legal &amp; Policies</a>
+        <a href="SECURITY.md" style="color:#aaa;text-decoration:none;">Security reporting</a>
+        <a href="legal/PROJECT_LEGAL_ARCHIVE.md" style="color:#aaa;text-decoration:none;">Project legal archive</a>
+        <a href="legal/THIRD_PARTY_LICENSES.md" style="color:#aaa;text-decoration:none;">Third-party licences</a>
+    </p>
+    <a class="footer-scamadviser-badge" href="https://www.scamadviser.com/check-website/k210209-studios.online" target="_blank" rel="noopener noreferrer" aria-label="Check K210209 Studios on ScamAdviser">
+        <img src="https://files.scamadviser.com/thumbs/scamadviser-logo-4ad94.jpg_900x.jpg" alt="Check My Site on ScamAdviser.com" width="150" height="29" style="display:block;width:150px;max-width:100%;height:auto;">
+    </a>
 </footer>
 
 <script>
@@ -2913,16 +2785,6 @@ function closeMenu() {
 }
 
 function switchView(viewName, pushState = true) {
-    // Every website section is members-only. Keep the Profile view available
-    // so signed-out visitors can sign in or register.
-    if (!GLOBAL_USER && viewName !== "profile") {
-        viewName = "profile";
-        const notice = document.getElementById("authMessage");
-        if (notice) {
-            notice.style.color = "#ff5555";
-            notice.textContent = "Please sign in to access the website.";
-        }
-    }
     if (viewName === "admin" && (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id))) {
         viewName = "profile";
         const notice = document.getElementById("authMessage");
@@ -3503,9 +3365,7 @@ async function updateAuthUI(user) {
         if (appsLoggedOut) appsLoggedOut.style.display = 'block';
         if (appsLoggedIn) appsLoggedIn.style.display = 'none';
         if (adminTicketUI) adminTicketUI.style.display = 'none';
-        // Keep all non-account tabs inaccessible while signed out.
-        const visibleProtectedView = document.querySelector('[id^="view-"][style*="display: block"]');
-        if (!visibleProtectedView || visibleProtectedView.id !== 'view-profile') switchView('profile', false);
+        if (el('view-admin')?.style.display === 'block') switchView('home');
         if (forumChannel) { supabaseClient.removeChannel(forumChannel); forumChannel = null; }
         return;
     }
