@@ -36,7 +36,7 @@ const GAME_CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
   "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:",
   "img-src 'self' https: data: blob:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://esm.sh",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://esm.sh https://horizon-rush-v2.onrender.com wss://horizon-rush-v2.onrender.com",
   `frame-src 'self' ${WORKER_APP_ORIGINS} ${GAME_ISOLATION_ORIGIN}`,
   "media-src 'self' https: data: blob:",
   "worker-src 'self' blob:",
@@ -66,6 +66,7 @@ const GAME_PATHS = new Set([
   "/Blood-bound.html",
   "/borrowed.html",
   "/horizon_rush.html",
+  "/beta/Horizon-Rush-night-music.html",
   "/neon.html",
   "/beta/Forge3D.html",
   "/beta/Soniko.html"
