@@ -1841,7 +1841,7 @@ This source review did not identify an application-specific document-upload endp
 
 Known dependencies are listed in THIRD_PARTY_NOTICES.md. Their own licences govern those components. The inventory is based on the current HTML source and is not a complete software bill of materials, a transitive dependency audit, or proof of rights in every icon, image, font, template, or other asset.
 
-The Tailwind and Google Fonts requests are not version-pinned in the source. The exact content served by those endpoints may change. Pin versions or self-host only after checking the exact package and font licence notices.
+The Tailwind and Google Fonts requests are not version-pinned in the source. The exact content served by those endpoints may change. The inspected app also sends a Supabase presence heartbeat (session ID and app ID) and stores document session data in browser IndexedDB. Pin versions or self-host only after checking the exact package and font licence notices.
 
 ## 4. Disclaimer and liability
 
