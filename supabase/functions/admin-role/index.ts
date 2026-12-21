@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const PROJECT_URL = Deno.env.get("SUPABASE_URL")!;
-const ORIGIN_PATTERN = /^https:\/\/[a-z0-9-]+\.k210209-studios\.workers\.dev$/i;
+const ORIGIN_PATTERN = /^https:\/\/(?:[a-z0-9-]+\.k210209-studios\.workers\.dev|k210209-studios\.online)$/i;
 
 function getKeys() {
   const publishable = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
@@ -115,7 +115,7 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "Invalid or expired session." }, 401, origin);
     }
 
-    // Both verified studio-owner identities are permanent master administrators.
+    // The verified studio-owner identity is the permanent master administrator.
     // Repair their role row automatically so database RLS policies also recognize them.
     const ownerEmails = new Set(["kingk210209@gmail.com"]);
     const email = String(authData.user.email || "").trim().toLowerCase();
