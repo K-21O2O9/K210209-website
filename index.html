@@ -3998,9 +3998,24 @@ async function signInWithGoogle() {
 }
 
 async function signOut() {
-    await supabaseClient.auth.signOut();
-    updateAuthUI(null);
-    switchView('home'); 
+    const button = document.querySelector('#view-profile button[onclick="signOut()"]');
+    const originalText = button?.textContent || "Securely Sign Out";
+    if (button) { button.disabled = true; button.textContent = "Signing Out…"; }
+    try {
+        const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+        if (error) throw error;
+        adminDashboardCache = null;
+        adminDashboardCacheAt = 0;
+        adminDashboardInFlight = null;
+        CURRENT_USER_ROLE = null;
+        CURRENT_USER_ROLE_CHECKED_FOR = null;
+        await updateAuthUI(null);
+        switchView("home");
+    } catch (error) {
+        console.error("Secure sign-out failed:", error);
+        if (button) { button.disabled = false; button.textContent = originalText; }
+        alert("Secure sign-out could not be completed. Please check your connection and try again.");
+    }
 }
 
 async function signOutAndReload() {
@@ -4041,9 +4056,41 @@ async function updateAuthUI(user) {
         if (forumLoggedIn) forumLoggedIn.style.display = 'flex';
         if (gamesLoggedOut) gamesLoggedOut.style.display = 'none';
         if (gamesLoggedIn) gamesLoggedIn.style.display = 'block';
-        // The application catalogue is public; app visibility is independent of authentication.
+        // Admin panel access is verified against the single authorized owner identity.
+        if (menuAdminLink) menuAdminLink.style.display = 'none';
         if (adminTicketUI) adminTicketUI.style.display = 'none';
-        if (el('view-admin')?.style.display === 'block') switchView('home');
+        const ownerEmail = String(user.email || '').trim().toLowerCase();
+        if (ownerEmail === 'kingk210209@gmail.com') {
+            try {
+                const sessionResult = await supabaseClient.auth.getSession();
+                if (sessionResult.error) throw sessionResult.error;
+                const token = sessionResult.data?.session?.access_token;
+                if (!token) throw new Error('No active session token for administrator verification.');
+                const roleResult = await supabaseClient.functions.invoke('admin-role', {
+                    headers: { Authorization: 'Bearer ' + token }
+                });
+                if (roleResult.error) throw roleResult.error;
+                if (GLOBAL_USER?.id !== user.id) return;
+                const authorized = roleResult.data?.isMaster === true && roleResult.data?.role === 'master';
+                CURRENT_USER_ROLE = authorized ? 'master' : null;
+                CURRENT_USER_ROLE_CHECKED_FOR = user.id;
+                if (menuAdminLink) menuAdminLink.style.display = authorized ? 'block' : 'none';
+                if (!authorized && el('view-admin')?.style.display === 'block') switchView('home');
+            } catch (error) {
+                console.error('Administrator verification failed:', error);
+                if (GLOBAL_USER?.id === user.id) {
+                    CURRENT_USER_ROLE = null;
+                    CURRENT_USER_ROLE_CHECKED_FOR = user.id;
+                    if (menuAdminLink) menuAdminLink.style.display = 'none';
+                    if (el('view-admin')?.style.display === 'block') switchView('home');
+                }
+            }
+        } else {
+            CURRENT_USER_ROLE = null;
+            CURRENT_USER_ROLE_CHECKED_FOR = user.id;
+            if (el('view-admin')?.style.display === 'block') switchView('home');
+        }
+        // The application catalogue is public; app visibility is independent of authentication.
         if (forumChannel) { supabaseClient.removeChannel(forumChannel); forumChannel = null; }
         return;
     }
