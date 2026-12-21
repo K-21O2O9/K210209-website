@@ -4100,9 +4100,8 @@ async function updateAuthUI(user) {
             CURRENT_USER_ROLE_CHECKED_FOR = user.id;
             if (el('view-admin')?.style.display === 'block') switchView('home');
         }
-        // The application catalogue is public; app visibility is independent of authentication.
-        if (forumChannel) { supabaseClient.removeChannel(forumChannel); forumChannel = null; }
-        return;
+        // Continue through the shared signed-in initialization below so the
+        // authorized owner also receives Customer Care, moderation and realtime chat.
     }
     // Verify roles after ordinary account access has already been restored.
     if (CURRENT_USER_ROLE_CHECKED_FOR !== user.id) {
@@ -4129,7 +4128,7 @@ async function updateAuthUI(user) {
     if (admin) { currentTicketId = null; try { await refreshAdminTickets(); } catch (error) { console.warn('Admin ticket refresh failed:', error); } }
     else currentTicketId = user.id;
     try { await checkMuteStatus(); } catch (error) { console.warn('Mute status check failed:', error); }
-    try { loadForumMessages(); } catch (error) { console.warn('Forum messages could not be loaded:', error); }
+    try { await loadForumMessages(); } catch (error) { console.warn('Forum messages could not be loaded:', error); }
     try { subscribeToForum(); } catch (error) { console.warn('Forum subscription could not start:', error); }
 }
 // Switch application collections without the old open/close folder jump.
