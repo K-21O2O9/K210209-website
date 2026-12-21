@@ -1903,12 +1903,29 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
             <div class="app-category app-library-panel app-folder-content active" id="folder-content-educational" role="tabpanel" aria-labelledby="folder-btn-educational">
                 <h3>Educational</h3>
                 
-                <div class="app-subcategory">
-                    <h4>O Level</h4>
-                    <div class="games-grid">
-                        
-                        <!-- New App: Flux Core -->
-                        <div class="game-card">
+<style>
+.education-folder-list{display:grid;gap:14px;margin-top:16px}
+.education-folder{background:linear-gradient(180deg,#111,#090909);border:1px solid rgba(255,255,255,.09);border-radius:17px;overflow:hidden}
+.education-folder>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;color:#fff;font-size:1.15rem;font-weight:800}
+.education-folder>summary::-webkit-details-marker{display:none}
+.education-folder>summary:after{content:"＋";color:#ff5555;font-size:1.25rem}
+.education-folder[open]>summary:after{content:"−"}
+.education-folder>summary:focus-visible{outline:2px solid #ff5555;outline-offset:-3px}
+.education-folder-body{padding:0 20px 20px}
+.education-notes{padding:16px 18px;margin:4px 0 18px;border:1px solid rgba(164,23,32,.38);border-left:3px solid #A41720;border-radius:12px;background:rgba(164,23,32,.07);color:#d2d2d2;line-height:1.75}
+.education-notes strong{color:#fff}
+.education-folder .games-grid{margin-top:12px}
+.education-folder-count{font-size:.78rem;color:#999;font-weight:500}
+</style>
+<div class="app-subcategory">
+  <h4>O-LEVEL</h4>
+  <p style="color:#999;line-height:1.6;margin:0 0 12px">Choose a subject to open its study notes and related interactive learning resources.</p>
+  <div class="education-folder-list">
+    <details class="education-folder">
+      <summary><span>Physics</span><span class="education-folder-count">4 learning resources</span></summary>
+      <div class="education-folder-body">
+        <div class="education-notes"><strong>Physics — Starter Notes</strong><br>**Core ideas:** Physics explains matter, energy and their interactions. Electricity involves charge, current, potential difference and resistance; use circuit relationships carefully and distinguish series from parallel circuits. Magnetism describes fields and forces around magnets and current-carrying conductors. For moments, turning effect = force × perpendicular distance from the pivot. For lenses, use ray diagrams to trace image formation and identify focal points.</div>
+        <div class="games-grid"><div class="game-card">
                             <div class="game-banner" style="background:linear-gradient(135deg, #ffcc00, #cc0000, #0a0a0a);">
                                 FLUX CORE
                             </div>
@@ -1920,65 +1937,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                                 </div>
                             </div>
                         </div>
-
-                        <!-- New App: Anti-Derivative -->
-                        <div class="game-card">
-                            <div class="game-banner" style="background:linear-gradient(135deg, #0080ff, #00ff00, #0a0a0a);">
-                                ANTI-DERIVATIVE
-                            </div>
-                            <div class="game-info">
-                                <h3>Anti-Derivative</h3>
-                                <p>Master integration and advanced calculus concepts. A powerful interactive tool for learning and visualizing anti-derivatives in Add-Maths.</p>
-                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                                    <a href="https://integration-addmaths.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- New App: Maths-Explorer -->
-                        <div class="game-card">
-                            <div class="game-banner" style="background:linear-gradient(135deg, #00a300, #cc0000, #0a0a0a);">
-                                MATHS-EXPLORER
-                            </div>
-                            <div class="game-info">
-                                <h3>Maths-Explorer</h3>
-                                <p>An interactive O Level maths tool for exploring and visualizing key mathematical concepts step by step.</p>
-                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                                    <a href="https://maths-explorer-olevel.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- New App: Vectors -->
-                        <div class="game-card">
-                            <div class="game-banner" style="background:linear-gradient(135deg, #ffe600, #ff69b4, #0a0a0a);">
-                                VECTORS
-                            </div>
-                            <div class="game-info">
-                                <h3>Vectors</h3>
-                                <p>An interactive tool for visualizing and mastering vectors in Add-Maths, covering magnitude, direction, and vector operations.</p>
-                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                                    <a href="https://vectors-addmaths.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- New App: Equilibrium -->
-                        <div class="game-card">
-                            <div class="game-banner" style="background:linear-gradient(135deg, #0066ff, #cc0000, #0a0a0a);">
-                                EQUILIBRIUM
-                            </div>
-                            <div class="game-info">
-                                <h3>Equilibrium</h3>
-                                <p>An interactive tool for exploring rate of reaction and chemical equilibrium concepts.</p>
-                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                                    <a href="https://rate-equilibrium.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Existing Educational Apps -->
-                        <div class="game-card">
+<div class="game-card">
                             <div class="game-banner" style="background:linear-gradient(135deg, #8a6300, #d4a017, #0a0a0a);">
                                 PHYSENIA
                             </div>
@@ -1990,35 +1949,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                                 </div>
                             </div>
                         </div>
-
-                        <div class="game-card">
-                            <div class="game-banner" style="background:linear-gradient(135deg, #004d40, #00796b, #0a0a0a);">
-                                ASYMPTOTE
-                            </div>
-                            <div class="game-info">
-                                <h3>Asymptote</h3>
-                                <p>Visualize O Level graphs interactively.</p>
-                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                                    <a href="https://graph-addmaths.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="game-card">
-                            <div class="game-banner" style="background:linear-gradient(135deg, #004d00, #008000, #0a0a0a);">
-                                BOOLEX
-                            </div>
-                            <div class="game-info">
-                                <h3>Boolex</h3>
-                                <p>An interactive tool for learning computer logic gates.</p>
-                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                                    <a href="https://computer-logic-gates.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- New App: Lenses -->
-                        <div class="game-card">
+<div class="game-card">
                             <div class="game-banner" style="background:linear-gradient(135deg, #ffffff, #0055ff, #0a0a0a);">
                                 LENSES
                             </div>
@@ -2030,23 +1961,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                                 </div>
                             </div>
                         </div>
-                        
-                        <!-- New App: Enzymes -->
-                        <div class="game-card">
-                            <div class="game-banner" style="background:linear-gradient(135deg, #ffffff, #90ee90, #0a0a0a);">
-                                ENZYMES
-                            </div>
-                            <div class="game-info">
-                                <h3>Enzymes</h3>
-                                <p>An interactive O Level biology tool for exploring enzyme functions, lock and key mechanisms, and factors affecting reaction rates.</p>
-                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                                    <a href="https://olevel-biology-enzyme.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- New App: Moment -->
-                        <div class="game-card">
+<div class="game-card">
                             <div class="game-banner" style="background:linear-gradient(135deg, #000080, #ff0000, #0a0a0a);">
                                 MOMENT
                             </div>
@@ -2057,16 +1972,126 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
                                     <a href="https://olevel-physics-moment.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
                                 </div>
                             </div>
+                        </div></div>
+      </div>
+    </details>
+    <details class="education-folder">
+      <summary><span>Mathematics</span><span class="education-folder-count">4 learning resources</span></summary>
+      <div class="education-folder-body">
+        <div class="education-notes"><strong>Mathematics — Starter Notes</strong><br>**Core ideas:** Show each step clearly and check units, signs and domain restrictions. A vector has magnitude and direction; resolve it into components before adding or subtracting. Graphs communicate relationships between variables, so identify intercepts, gradients and asymptotes. Integration reverses differentiation; include the constant of integration for indefinite integrals and use limits for definite integrals.</div>
+        <div class="games-grid"><div class="game-card">
+                            <div class="game-banner" style="background:linear-gradient(135deg, #00a300, #cc0000, #0a0a0a);">
+                                MATHS-EXPLORER
+                            </div>
+                            <div class="game-info">
+                                <h3>Maths-Explorer</h3>
+                                <p>An interactive O Level maths tool for exploring and visualizing key mathematical concepts step by step.</p>
+                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                                    <a href="https://maths-explorer-olevel.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
+                                </div>
+                            </div>
                         </div>
-
-                    </div>
-                </div>
-
-                <div class="app-subcategory">
-                    <h4>A Level</h4>
-                    <div class="empty-state">Nothing for now. Check back soon for advanced interactive tools!</div>
-                </div>
-            </div>
+<div class="game-card">
+                            <div class="game-banner" style="background:linear-gradient(135deg, #ffe600, #ff69b4, #0a0a0a);">
+                                VECTORS
+                            </div>
+                            <div class="game-info">
+                                <h3>Vectors</h3>
+                                <p>An interactive tool for visualizing and mastering vectors in Add-Maths, covering magnitude, direction, and vector operations.</p>
+                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                                    <a href="https://vectors-addmaths.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
+                                </div>
+                            </div>
+                        </div>
+<div class="game-card">
+                            <div class="game-banner" style="background:linear-gradient(135deg, #004d40, #00796b, #0a0a0a);">
+                                ASYMPTOTE
+                            </div>
+                            <div class="game-info">
+                                <h3>Asymptote</h3>
+                                <p>Visualize O Level graphs interactively.</p>
+                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                                    <a href="https://graph-addmaths.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
+                                </div>
+                            </div>
+                        </div>
+<div class="game-card">
+                            <div class="game-banner" style="background:linear-gradient(135deg, #0080ff, #00ff00, #0a0a0a);">
+                                ANTI-DERIVATIVE
+                            </div>
+                            <div class="game-info">
+                                <h3>Anti-Derivative</h3>
+                                <p>Master integration and advanced calculus concepts. A powerful interactive tool for learning and visualizing anti-derivatives in Add-Maths.</p>
+                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                                    <a href="https://integration-addmaths.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
+                                </div>
+                            </div>
+                        </div></div>
+      </div>
+    </details>
+    <details class="education-folder">
+      <summary><span>Chemistry</span><span class="education-folder-count">1 learning resource</span></summary>
+      <div class="education-folder-body">
+        <div class="education-notes"><strong>Chemistry — Starter Notes</strong><br>**Core ideas:** Reaction rate describes how quickly reactants are converted into products. Rate is affected by factors such as concentration, temperature, surface area and catalysts. In a reversible reaction at dynamic equilibrium, forward and reverse reaction rates are equal while concentrations remain constant. A catalyst changes the rate of reaching equilibrium, not the equilibrium position.</div>
+        <div class="games-grid"><div class="game-card">
+                            <div class="game-banner" style="background:linear-gradient(135deg, #0066ff, #cc0000, #0a0a0a);">
+                                EQUILIBRIUM
+                            </div>
+                            <div class="game-info">
+                                <h3>Equilibrium</h3>
+                                <p>An interactive tool for exploring rate of reaction and chemical equilibrium concepts.</p>
+                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                                    <a href="https://rate-equilibrium.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
+                                </div>
+                            </div>
+                        </div></div>
+      </div>
+    </details>
+    <details class="education-folder">
+      <summary><span>Biology</span><span class="education-folder-count">1 learning resource</span></summary>
+      <div class="education-folder-body">
+        <div class="education-notes"><strong>Biology — Starter Notes</strong><br>**Core ideas:** Enzymes are biological catalysts that speed up reactions without being used up. Their active sites bind specific substrates. Temperature and pH affect enzyme activity; conditions away from the optimum can reduce activity, and extreme conditions may denature the enzyme and alter its active site.</div>
+        <div class="games-grid"><div class="game-card">
+                            <div class="game-banner" style="background:linear-gradient(135deg, #ffffff, #90ee90, #0a0a0a);">
+                                ENZYMES
+                            </div>
+                            <div class="game-info">
+                                <h3>Enzymes</h3>
+                                <p>An interactive O Level biology tool for exploring enzyme functions, lock and key mechanisms, and factors affecting reaction rates.</p>
+                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                                    <a href="https://olevel-biology-enzyme.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
+                                </div>
+                            </div>
+                        </div></div>
+      </div>
+    </details>
+    <details class="education-folder">
+      <summary><span>Computer</span><span class="education-folder-count">1 learning resource</span></summary>
+      <div class="education-folder-body">
+        <div class="education-notes"><strong>Computer — Starter Notes</strong><br>**Core ideas:** Digital logic uses binary values, 0 and 1. AND outputs 1 only when both inputs are 1; OR outputs 1 when at least one input is 1; NOT reverses its input. A truth table lists every input combination and the corresponding output. Combine gates to represent more complex logical expressions.</div>
+        <div class="games-grid"><div class="game-card">
+                            <div class="game-banner" style="background:linear-gradient(135deg, #004d00, #008000, #0a0a0a);">
+                                BOOLEX
+                            </div>
+                            <div class="game-info">
+                                <h3>Boolex</h3>
+                                <p>An interactive tool for learning computer logic gates.</p>
+                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                                    <a href="https://computer-logic-gates.k210209-studios.workers.dev/" class="download-btn" target="_blank" rel="noopener noreferrer">View in web</a>
+                                </div>
+                            </div>
+                        </div></div>
+      </div>
+    </details>
+  </div>
+</div>
+<div class="app-subcategory">
+  <h4>A-LEVEL</h4>
+  <details class="education-folder">
+    <summary><span>A-LEVEL</span><span class="education-folder-count">Main folder</span></summary>
+    <div class="education-folder-body"><p style="color:#999;line-height:1.6">A-Level folder created. Subject folders and notes have not been added.</p></div>
+  </details>
+</div>
 
             <!-- ENTERTAINMENT CATEGORY -->
             <div class="app-category app-library-panel app-folder-content" id="folder-content-entertainment" role="tabpanel" aria-labelledby="folder-btn-entertainment">
