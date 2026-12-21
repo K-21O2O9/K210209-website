@@ -2065,72 +2065,7 @@ nav .site-fullscreen-button{flex:0 0 auto;margin-left:auto}
 }
 </style>
 
-<style id="circular-game-carousel-and-requested-sizing">
-/* Flat 2D product-card wheel, following the supplied reference */
-nav .logo{font-size:clamp(.902rem,4.73vw,1.65rem)}
-@media(max-width:650px){nav .logo{font-size:clamp(.902rem,4.51vw,1.232rem)}}
-@media(max-width:350px){nav .logo{font-size:.88rem}}
-.pixel-shelf-container{
- position:relative;width:100%;max-width:760px;min-height:clamp(370px,80vw,570px);
- margin:22px auto 0;padding:0;overflow:visible;isolation:isolate
-}
-.pixel-shelf-container .shelf-decor-layer,.pixel-shelf-container .pixel-shelf-base{display:none!important}
-.shelf-scroll-area{
- position:relative;width:100%;height:clamp(350px,78vw,540px);margin:0 auto;padding:0;
- overflow:hidden;perspective:none;transform:none;touch-action:pan-y;
- background:radial-gradient(ellipse at center,rgba(164,23,32,.10),transparent 66%);
-}
-.game-case{
- position:absolute;left:50%;top:50%;width:clamp(112px,17vw,166px);
- height:clamp(148px,22vw,214px);margin:0;display:block;overflow:hidden;
- border:1px solid rgba(255,255,255,.18);border-radius:11px;background:#101010;
- box-shadow:0 9px 22px rgba(0,0,0,.42);transform-origin:center center;
- backface-visibility:hidden;will-change:transform,opacity;
- transition:transform .42s cubic-bezier(.22,.72,.2,1),opacity .28s ease,filter .28s ease,border-color .28s ease;
- cursor:pointer
-}
-.game-case:hover{border-color:rgba(255,255,255,.5)}
-.game-case.selected{border:2px solid #ff4545;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 20px rgba(164,23,32,.24)}
-.case-spine{display:none!important}
-.case-cover{position:absolute;inset:0;width:100%;height:100%;padding:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:9px;background-size:cover!important;background-position:center!important}
-.case-cover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.02) 38%,rgba(0,0,0,.82) 100%)}
-.case-title{
- position:relative;z-index:2;width:100%;min-height:46px;padding:8px 6px;
- display:flex;align-items:center;justify-content:center;text-align:center;
- background:rgba(5,5,5,.92);border-top:1px solid rgba(255,255,255,.18);
- color:#fff;font-size:clamp(.72rem,1.35vw,.98rem);font-weight:800;
- letter-spacing:.1px;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere
-}
-.shelf-controls{position:absolute;z-index:300;left:0;right:0;top:50%;display:flex;justify-content:space-between;pointer-events:none;transform:translateY(-50%)}
-.shelf-controls .shelf-btn{pointer-events:auto;cursor:pointer}
-.game-info-panel{max-width:760px;margin:6px auto 0;transition:opacity .18s ease}
-@media(max-width:650px){
- .pixel-shelf-container{min-height:360px;margin-top:10px}
- .shelf-scroll-area{height:clamp(340px,92vw,420px)}
- .game-case{width:clamp(104px,29vw,132px);height:clamp(138px,39vw,174px)}
- .case-title{min-height:42px;padding:7px 5px;font-size:clamp(.68rem,3vw,.82rem)}
- .game-info-panel{margin:0 4px}
- .shelf-controls{top:auto;bottom:5px;transform:none;justify-content:center;gap:24px}
-}
-@media(max-width:380px){
- .pixel-shelf-container{min-height:340px}
- .shelf-scroll-area{height:320px}
- .game-case{width:100px;height:132px}
- .case-title{min-height:39px;font-size:.67rem}
-}
-#view-apps .apps-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:900px;margin:28px auto 0;text-align:left}
-#view-apps .apps-preview-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:linear-gradient(155deg,#171717,#090909);box-shadow:0 12px 28px rgba(0,0,0,.24)}
-#view-apps .apps-preview-banner{min-height:112px;display:flex;align-items:center;justify-content:center;padding:18px;color:#fff;font-size:1.25rem;font-weight:900;letter-spacing:.08em;text-align:center}
-#view-apps .apps-preview-copy{padding:16px;display:flex;flex:1;flex-direction:column;gap:9px}
-#view-apps .apps-preview-copy h3{font-size:1.1rem;color:#fff;margin:0}
-#view-apps .apps-preview-copy p{font-size:.88rem;line-height:1.55;color:#aaa;margin:0 0 8px}
-#view-apps .apps-preview-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-#view-apps .apps-preview-actions a,#view-apps .apps-preview-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 12px;border-radius:8px;font-size:.78rem;font-weight:700;text-decoration:none}
-#view-apps .apps-preview-actions a{border:1px solid rgba(255,255,255,.2);color:#eee}
-#view-apps .apps-preview-actions button{border:0;background:#A41720;color:#fff;cursor:pointer}
-@media(max-width:560px){#view-apps .apps-preview-grid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:20px}#view-apps .apps-preview-card{display:grid;grid-template-columns:88px minmax(0,1fr)}#view-apps .apps-preview-banner{min-height:100%;font-size:.86rem;padding:8px;overflow-wrap:anywhere}#view-apps .apps-preview-copy{padding:12px}#view-apps .apps-preview-copy h3{font-size:.98rem}#view-apps .apps-preview-copy p{font-size:.78rem;line-height:1.45}}
-@media(prefers-reduced-motion:reduce){.game-case,.game-info-panel{transition:none!important}}
-</style>
+
 </head>
 
 <body>
@@ -2326,11 +2261,7 @@ nav .logo{font-size:clamp(.902rem,4.73vw,1.65rem)}
                     <div class="decor-star" style="top:75%; left:30%; animation-delay: 2.5s;"></div>
                     <div class="decor-ship"></div>
                 </div>
-
-                <!-- Shelf Controls (Desktop Arrows) -->
-                <div class="shelf-controls">
-                    <div class="shelf-btn" onclick="scrollShelf(-1)">◀</div>
-                    <div class="shelf-btn" onclick="scrollShelf(1)">▶</div>
+                <div class="shelf-btn" onclick="scrollShelf(1)">▶</div>
                 </div>
 
                 <!-- Interactive Game Box Container -->
@@ -2369,39 +2300,9 @@ nav .logo{font-size:clamp(.902rem,4.73vw,1.65rem)}
         <h2 class="section-title">Studio <span>Apps</span></h2>
         <p class="section-sub">Explore utility applications and educational tools from K210209♤ Studios.</p>
 
-        <!-- App previews stay visible; launching still requires authentication. -->
-        <div id="appsLoggedOut" style="text-align:center; padding:28px 18px; background:linear-gradient(180deg,#111,#0b0b0b); border:1px solid rgba(255,255,255,0.06); border-radius:22px; max-width:980px; margin:0 auto;">
-            <h3 style="font-size:1.5rem;margin-bottom:8px;">Studio Applications</h3>
-            <p style="color:#aaa;margin-bottom:8px;">Browse the available studio apps. Sign in to launch them.</p>
-            <div class="apps-preview-grid">
-                <article class="apps-preview-card">
-                    <div class="apps-preview-banner" style="background:linear-gradient(135deg,#6a0dad,#00008b,#090909)">PULSE</div>
-                    <div class="apps-preview-copy">
-                        <h3>Pulse — Beat Maker</h3>
-                        <p>Music workstation and beat-making experience.</p>
-                        <div class="apps-preview-actions">
-                            <a href="https://github.com/K-21O2O9/K2-0209-Pulse" target="_blank" rel="noopener noreferrer">Source repository</a>
-                            <button type="button" onclick="switchView('profile')">Sign in to launch</button>
-                        </div>
-                    </div>
-                </article>
-                <article class="apps-preview-card">
-                    <div class="apps-preview-banner" style="background:linear-gradient(135deg,#A41720,#24282C,#090909)">PAGECRAFT</div>
-                    <div class="apps-preview-copy">
-                        <h3>PageCraft</h3>
-                        <p>Browser-based PDF editor for opening, editing, annotating and exporting documents.</p>
-                        <div class="apps-preview-actions">
-                            <a href="https://github.com/K-21O2O9/PageCraft" target="_blank" rel="noopener noreferrer">Source repository</a>
-                            <button type="button" onclick="switchView('profile')">Sign in to launch</button>
-                        </div>
-                    </div>
-                </article>
-            </div>
-            <div style="margin-top:22px"><button class="btn btn-primary" onclick="switchView('profile')">Go to Sign In</button></div>
-        </div>
-
+        <!-- Public app library: visible to every visitor and device. -->
         <!-- Logged in state for Apps -->
-        <div id="appsLoggedIn" style="display: none;">
+        <div id="appsLoggedIn" style="display: block;">
 
             <!-- APP LIBRARY NAVIGATION -->
             <div class="app-library">
@@ -4115,21 +4016,7 @@ async function updateAuthUI(user) {
         if (forumLoggedIn) forumLoggedIn.style.display = 'flex';
         if (gamesLoggedOut) gamesLoggedOut.style.display = 'none';
         if (gamesLoggedIn) gamesLoggedIn.style.display = 'block';
-        if (appsLoggedOut) appsLoggedOut.style.display = 'none';
-        if (appsLoggedIn) appsLoggedIn.style.display = 'block';
-        if (adminTicketUI) adminTicketUI.style.display = 'none';
-        if (menuAdminLink) menuAdminLink.style.display = 'none';
-    } else {
-        if (loggedOutState) loggedOutState.style.display = 'block';
-        if (loggedInState) loggedInState.style.display = 'none';
-        if (menuAccountLink) menuAccountLink.textContent = 'Sign In / Register';
-        if (menuAdminLink) menuAdminLink.style.display = 'none';
-        if (forumLoggedOut) forumLoggedOut.style.display = 'block';
-        if (forumLoggedIn) forumLoggedIn.style.display = 'none';
-        if (gamesLoggedOut) gamesLoggedOut.style.display = 'block';
-        if (gamesLoggedIn) gamesLoggedIn.style.display = 'none';
-        if (appsLoggedOut) appsLoggedOut.style.display = 'block';
-        if (appsLoggedIn) appsLoggedIn.style.display = 'none';
+        // The application catalogue is public; app visibility is independent of authentication.
         if (adminTicketUI) adminTicketUI.style.display = 'none';
         if (el('view-admin')?.style.display === 'block') switchView('home');
         if (forumChannel) { supabaseClient.removeChannel(forumChannel); forumChannel = null; }
@@ -4719,80 +4606,45 @@ function initGameShelf() {
         infoPanel.addEventListener('mouseleave', setHover(false));
     }
 
-    let shelfTouchStartX = null;
-    shelfArea.addEventListener('touchstart', event => {
-        shelfTouchStartX = event.changedTouches[0].clientX;
-    }, { passive: true });
-    shelfArea.addEventListener('touchend', event => {
-        if (shelfTouchStartX === null) return;
-        const deltaX = event.changedTouches[0].clientX - shelfTouchStartX;
-        shelfTouchStartX = null;
-        if (Math.abs(deltaX) > 32) {
-            scrollShelf(deltaX < 0 ? 1 : -1);
-            event.preventDefault();
-        }
-    }, { passive: false });
-    window.addEventListener('resize', arrangeCircularShelf, { passive: true });
 
     // Start with the first game selected
     selectGame(0);
 }
 
-function arrangeCircularShelf() {
-    const shelfArea = document.getElementById("shelfScrollArea");
-    if (!shelfArea) return;
-    const cards = shelfArea.querySelectorAll(".game-case");
-    const total = cards.length;
-    if (!total) return;
-
-    const width = shelfArea.clientWidth || window.innerWidth;
-    const height = shelfArea.clientHeight || 380;
-    const compact = width <= 650;
-    const rx = Math.min(width * (compact ? 0.34 : 0.34), compact ? 132 : 250);
-    const ry = Math.min(height * (compact ? 0.34 : 0.34), compact ? 126 : 185);
-    const startAngle = -Math.PI / 2;
-
-    cards.forEach((card, i) => {
-        let offset = i - currentShelfIndex;
-        const angle = startAngle + (offset * Math.PI * 2 / total);
-        const x = Math.cos(angle) * rx;
-        const y = Math.sin(angle) * ry;
-        const rotation = angle * 180 / Math.PI + 90;
-        const selected = offset === 0;
-        const normalizedRotation = ((rotation + 180) % 360 + 360) % 360 - 180;
-        const distance = Math.min(Math.abs(offset), total - Math.abs(offset));
-        const scale = selected ? 1 : Math.max(compact ? .72 : .76, 1 - distance * .055);
-        const visible = true;
-
-        card.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), 0) rotate(${normalizedRotation}deg) scale(${scale})`;
-        card.style.zIndex = String(selected ? 100 : 20 - distance);
-        card.style.opacity = "1";
-        card.style.visibility = "visible";
-        card.style.pointerEvents = "auto";
-        card.style.filter = selected ? "none" : "brightness(.82)";
-        card.setAttribute("aria-pressed", selected ? "true" : "false");
-        card.setAttribute("aria-hidden", "false");
-        card.tabIndex = 0;
-    });
-}
-
 function selectGame(index) {
+    // Seamless looping integration dynamically based on array length
     if (index < 0) index = shelfGamesData.length - 1;
     if (index >= shelfGamesData.length) index = 0;
+    
     currentShelfIndex = index;
     const game = shelfGamesData[index];
-    document.querySelectorAll('.game-case').forEach(el => el.classList.remove('selected'));
-    const activeCase = document.getElementById('shelfcase-' + index);
-    if (activeCase) activeCase.classList.add('selected');
-    arrangeCircularShelf();
 
+    // Remove selections
+    document.querySelectorAll('.game-case').forEach(el => el.classList.remove('selected'));
+    
+    // Add selection to active case and ensure it scrolls smoothly into view
+    const activeCase = document.getElementById('shelfcase-' + index);
+    if(activeCase) {
+        activeCase.classList.add('selected');
+        
+        const shelfArea = document.getElementById("shelfScrollArea");
+        const caseOffset = activeCase.offsetLeft;
+        const caseWidth = activeCase.offsetWidth;
+        const scrollOffset = caseOffset - (shelfArea.offsetWidth / 2) + (caseWidth / 2);
+        
+        shelfArea.scrollTo({ left: scrollOffset, behavior: 'smooth' });
+    }
+
+    // Safely update the DOM info panel
     const titleEl = document.getElementById('shelf-panel-title');
     const typeEl = document.getElementById('shelf-panel-type');
     const statusEl = document.getElementById('shelf-panel-status');
     const descEl = document.getElementById('shelf-panel-desc');
     const buttonsEl = document.getElementById('shelf-panel-buttons');
     const panelWrap = document.getElementById('shelfGameInfoPanel');
-    if (titleEl && typeEl && statusEl && descEl && buttonsEl && panelWrap) {
+
+    if(titleEl && typeEl && statusEl && descEl && buttonsEl) {
+        // Quick fade-out fade-in effect for the panel
         panelWrap.style.opacity = 0;
         setTimeout(() => {
             titleEl.innerHTML = game.title;
@@ -4800,10 +4652,15 @@ function selectGame(index) {
             statusEl.innerHTML = game.status;
             descEl.innerHTML = game.desc;
             buttonsEl.innerHTML = game.buttons;
+            
+            // Re-bind Web Games Overlay events for dynamically injected Play Web Version buttons
             rebindWebGameOverlayEvents();
+            
             panelWrap.style.opacity = 1;
         }, 150);
     }
+
+    // Reset the auto-scroll timer whenever a game is selected (prevents double skipping)
     resetShelfAutoScroll();
 }
 
