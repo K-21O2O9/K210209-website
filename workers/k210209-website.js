@@ -87,16 +87,16 @@ export default {
     // Proxy the approved syllabus PDFs through this site origin. GitHub Raw
     // sends anti-framing headers, so embedding its URL directly is blocked.
     // Keeping this allowlist prevents the endpoint becoming an open proxy.
-    const syllabusMatch = url.pathname.match(/^\\/Syllabus\\/([^/]+)$/);
-    if (syllabusMatch && SYLLABUS_FILES.has(syllabusMatch[1]) && ["GET", "HEAD"].includes(request.method)) {
-      const upstreamUrl = `https://raw.githubusercontent.com/K-21O2O9/K210209-website/main/Syllabus/${encodeURIComponent(syllabusMatch[1])}`;
+    const syllabusFile = url.pathname.startsWith("/Syllabus/") ? url.pathname.slice("/Syllabus/".length) : "";
+    if (syllabusFile && !syllabusFile.includes("/") && SYLLABUS_FILES.has(syllabusFile) && ["GET", "HEAD"].includes(request.method)) {
+      const upstreamUrl = `https://raw.githubusercontent.com/K-21O2O9/K210209-website/main/Syllabus/${encodeURIComponent(syllabusFile)}`;
       const upstreamHeaders = new Headers();
       const range = request.headers.get("Range");
       if (range) upstreamHeaders.set("Range", range);
       const upstream = await fetch(upstreamUrl, { method: request.method, headers: upstreamHeaders });
       const pdfHeaders = new Headers({
         "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="${syllabusMatch[1]}"`,
+        "Content-Disposition": `inline; filename="${syllabusFile}"`,
         "Cache-Control": "public, max-age=3600, s-maxage=86400",
         "X-Content-Type-Options": "nosniff",
         "Accept-Ranges": "bytes"
