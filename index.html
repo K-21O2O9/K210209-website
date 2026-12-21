@@ -1949,6 +1949,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     max-width: 1120px;
     margin: 0 auto;
     padding: clamp(26px, 5vw, 58px);
+    transform: scale(.83);
     border: 1px solid rgba(255,255,255,.09);
     border-left: 3px solid #a41720;
     border-radius: 22px;
@@ -2004,6 +2005,36 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 }
 </style>
 
+<style id="site-header-fullscreen">
+.site-fullscreen-button {
+    margin-left:auto;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:8px 14px;
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:11px;
+    color:#eee;
+    background:rgba(255,255,255,.045);
+    font:600 .9rem inherit;
+    cursor:pointer;
+    transition:background .2s,border-color .2s,color .2s;
+}
+.site-fullscreen-button:hover {
+    color:#fff;
+    border-color:rgba(255,59,59,.55);
+    background:rgba(164,23,32,.2);
+}
+.site-fullscreen-button span[aria-hidden="true"] { font-size:1.35rem; line-height:1; }
+.site-fullscreen-button:focus-visible { outline:2px solid #ff5555; outline-offset:3px; }
+@media(max-width:650px) {
+    .site-fullscreen-button { min-height:36px; padding:6px 9px; gap:5px; font-size:.75rem; }
+    .site-fullscreen-button span[aria-hidden="true"] { font-size:1.15rem; }
+}
+</style>
+
 </head>
 
 <body>
@@ -2040,6 +2071,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 <nav>
     <div class="menu-icon" onclick="openMenu()">&#9776;</div>
     <div class="logo" onclick="switchView('home')">K210209♤ <span>STUDIOS</span></div>
+    <button type="button" id="siteFullscreenButton" class="site-fullscreen-button" onclick="toggleSiteFullscreen()" aria-label="Enter full screen" title="Enter full screen">
+        <span aria-hidden="true">⛶</span><span class="site-fullscreen-label">Full screen</span>
+    </button>
 </nav>
 
 <!-- =======================================================
@@ -3353,6 +3387,42 @@ K210209♤ Studios<br>
 function openMenu() {
     document.getElementById("sideMenu").style.width = "300px";
 }
+
+function updateSiteFullscreenButton() {
+    const button = document.getElementById("siteFullscreenButton");
+    if (!button) return;
+    const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    button.setAttribute("aria-label", active ? "Exit full screen" : "Enter full screen");
+    button.title = active ? "Exit full screen" : "Enter full screen";
+    const label = button.querySelector(".site-fullscreen-label");
+    if (label) label.textContent = active ? "Exit full screen" : "Full screen";
+    const icon = button.querySelector('[aria-hidden="true"]');
+    if (icon) icon.textContent = active ? "⤢" : "⛶";
+}
+
+async function toggleSiteFullscreen() {
+    const root = document.documentElement;
+    const active = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+        if (active) {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } else {
+            if (root.requestFullscreen) await root.requestFullscreen();
+            else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+            else {
+                const button = document.getElementById("siteFullscreenButton");
+                if (button) button.title = "Full screen is not supported by this browser";
+            }
+        }
+    } catch (error) {
+        console.warn("[K210209] Full-screen request was not permitted:", error);
+    }
+    updateSiteFullscreenButton();
+}
+
+document.addEventListener("fullscreenchange", updateSiteFullscreenButton);
+document.addEventListener("webkitfullscreenchange", updateSiteFullscreenButton);
 
 function closeMenu() {
     document.getElementById("sideMenu").style.width = "0";
