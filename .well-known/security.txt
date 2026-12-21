@@ -1,0 +1,4 @@
+Contact: mailto:k210209.studios@gmail.com
+Preferred-Languages: en
+Canonical: https://k210209-studios.online/.well-known/security.txt
+Expires: 2027-12-22T00:00:00.000Z
