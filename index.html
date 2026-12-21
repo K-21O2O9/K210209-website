@@ -3477,6 +3477,16 @@ function closeMenu() {
 }
 
 function switchView(viewName, pushState = true) {
+    // All studio sections require an authenticated account. The profile view
+    // remains the sole entry point for sign-in, registration and recovery.
+    if (!GLOBAL_USER && viewName !== "profile") {
+        viewName = "profile";
+        const notice = document.getElementById("authMessage");
+        if (notice) {
+            notice.style.color = "#ff5555";
+            notice.textContent = "Sign in to your K210209 Studios account to access the website.";
+        }
+    }
     if (viewName === "admin" && (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id))) {
         viewName = "profile";
         const notice = document.getElementById("authMessage");
