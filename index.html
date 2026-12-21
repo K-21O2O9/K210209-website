@@ -2786,7 +2786,7 @@ nav .site-fullscreen-button{flex:0 0 auto;margin-left:auto}
 
             <div id="forumLoggedIn">
                 <!-- Admin Ticket Management UI -->
-                <div id="adminTicketUI" style="display:none; padding: 15px 30px; background: #080808; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                <div id="adminTicketUI" style="display:none; padding: 15px 30px; background: #080808; border-bottom: 1px solid rgba(255,255,255,0.06); align-items: center; gap: 15px; flex-wrap: wrap;">
                     <label style="color:#ff3b3b; font-weight:700;">Admin View</label>
                     <select id="adminTicketSelect" class="form-input" style="flex: 1; min-width: 200px;" onchange="switchAdminTicket()">
                         <option value="">-- Select a Player to Support --</option>
@@ -4438,33 +4438,125 @@ async function saveProfile() {
 }
 
 // 4. CUSTOMER CARE / CHAT LOGIC
+let customerCareLoadSequence = 0;
+
 async function refreshAdminTickets() {
-    const { data, error } = await supabaseClient.from('forum_messages').select('user_id, customer_id, user_name').order('created_at', { ascending: false }).limit(300);
-    if (error) { console.error("Failed to load tickets", error); return; }
+    if (!GLOBAL_USER || !isAdmin(GLOBAL_USER.id)) throw new Error("Administrator access required.");
     const select = document.getElementById("adminTicketSelect");
-    select.innerHTML = '<option value="">-- Select a Player to Support --</option>';
-    const uniqueUsers = {};
-    data.forEach(msg => {
-        if (msg.user_id === msg.customer_id && !uniqueUsers[msg.customer_id]) {
-            uniqueUsers[msg.customer_id] = msg.user_name;
-            const opt = document.createElement("option");
-            opt.value = msg.customer_id; opt.textContent = msg.user_name;
-            if (currentTicketId === msg.customer_id) opt.selected = true;
-            select.appendChild(opt);
+    if (!select) return;
+
+    const previousSelection = currentTicketId || select.value;
+    select.disabled = true;
+    select.innerHTML = '<option value="">Loading customer tickets...</option>';
+
+    try {
+        const tickets = new Map();
+        const pageSize = 500;
+        for (let offset = 0; ; offset += pageSize) {
+            const { data, error } = await supabaseClient
+                .from("forum_messages")
+                .select("user_id, customer_id, user_name, created_at")
+                .order("created_at", { ascending: false })
+                .range(offset, offset + pageSize - 1);
+            if (error) throw error;
+
+            for (const msg of (data || [])) {
+                if (!msg.customer_id) continue;
+                let ticket = tickets.get(msg.customer_id);
+                if (!ticket) {
+                    ticket = { customerId: msg.customer_id, name: "Player", count: 0, latest: msg.created_at };
+                    tickets.set(msg.customer_id, ticket);
+                }
+                ticket.count += 1;
+                if (msg.user_id === msg.customer_id && msg.user_name) ticket.name = String(msg.user_name).slice(0, 100);
+            }
+            if (!data || data.length < pageSize) break;
         }
-    });
+
+        const ordered = [...tickets.values()].sort((a, b) =>
+            new Date(b.latest).getTime() - new Date(a.latest).getTime()
+        );
+        select.innerHTML = "";
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = ordered.length
+            ? `-- Select a Player (${ordered.length} tickets) --`
+            : "No customer tickets yet";
+        select.appendChild(placeholder);
+
+        for (const ticket of ordered) {
+            const option = document.createElement("option");
+            option.value = ticket.customerId;
+            const latest = ticket.latest ? new Date(ticket.latest).toLocaleString() : "Date unavailable";
+            option.textContent = `${ticket.name} · ${ticket.count} messages · ${latest}`;
+            select.appendChild(option);
+        }
+
+        if (previousSelection && tickets.has(previousSelection)) {
+            currentTicketId = previousSelection;
+            select.value = previousSelection;
+        } else {
+            currentTicketId = "";
+            select.value = "";
+        }
+        select.disabled = false;
+        return ordered.length;
+    } catch (error) {
+        select.innerHTML = '<option value="">Customer tickets could not be loaded</option>';
+        select.disabled = false;
+        console.error("Failed to load customer tickets:", error);
+        throw error;
+    }
 }
 
-function switchAdminTicket() { currentTicketId = document.getElementById("adminTicketSelect").value; loadForumMessages(); }
+function switchAdminTicket() {
+    const select = document.getElementById("adminTicketSelect");
+    currentTicketId = select ? select.value : "";
+    loadForumMessages();
+}
 
 async function loadForumMessages() {
     const chatBox = document.getElementById("chatBox");
-    if (!currentTicketId) { chatBox.innerHTML = `<div style="text-align:center; color:#666; margin-top:20px;">No ticket selected. Select a player above.</div>`; return; }
-    chatBox.innerHTML = ""; 
-    const { data, error } = await supabaseClient.from('forum_messages').select('*').eq('customer_id', currentTicketId).order('created_at', { ascending: true }).limit(50); 
-    if (error) { chatBox.innerHTML = `<div style="text-align:center; color:#ff3b3b;">Error loading chat: ${escapeHTML(String(error.message || "Unknown error"))}</div>`; return; }
-    if(data.length === 0) { chatBox.innerHTML = `<div style="text-align:center; color:#666; margin-top:20px;">No messages yet. Send a message to open this ticket!</div>`; } 
-    else { data.forEach(msg => appendMessageToUI(msg)); scrollToBottom(); }
+    if (!chatBox || !GLOBAL_USER) return;
+    const selectedCustomerId = currentTicketId;
+    const requestSequence = ++customerCareLoadSequence;
+
+    if (!selectedCustomerId) {
+        chatBox.innerHTML = `<div style="text-align:center; color:#666; margin-top:20px;">No ticket selected. Select a player above.</div>`;
+        return;
+    }
+
+    chatBox.innerHTML = '<div style="text-align:center; color:#888; margin-top:20px;">Loading complete conversation...</div>';
+    const messages = [];
+    const pageSize = 500;
+
+    try {
+        for (let offset = 0; ; offset += pageSize) {
+            const { data, error } = await supabaseClient
+                .from("forum_messages")
+                .select("*")
+                .eq("customer_id", selectedCustomerId)
+                .order("created_at", { ascending: true })
+                .range(offset, offset + pageSize - 1);
+            if (error) throw error;
+            if (requestSequence !== customerCareLoadSequence || selectedCustomerId !== currentTicketId) return;
+            messages.push(...(data || []));
+            if (!data || data.length < pageSize) break;
+        }
+
+        if (requestSequence !== customerCareLoadSequence || selectedCustomerId !== currentTicketId) return;
+        chatBox.innerHTML = "";
+        if (!messages.length) {
+            chatBox.innerHTML = '<div style="text-align:center; color:#666; margin-top:20px;">No messages in this ticket yet.</div>';
+            return;
+        }
+        messages.forEach(msg => appendMessageToUI(msg));
+        scrollToBottom();
+    } catch (error) {
+        if (requestSequence !== customerCareLoadSequence) return;
+        console.error("Failed to load customer conversation:", error);
+        chatBox.innerHTML = `<div style="text-align:center; color:#ff3b3b;">Unable to load this conversation: ${escapeHTML(String(error.message || "Unknown error"))}</div>`;
+    }
 }
 
 async function sendForumMessage() {
