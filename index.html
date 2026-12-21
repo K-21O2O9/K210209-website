@@ -2065,6 +2065,37 @@ nav .site-fullscreen-button{flex:0 0 auto;margin-left:auto}
 }
 </style>
 
+<style id="circular-game-carousel-and-requested-sizing">
+nav .logo{font-size:clamp(.902rem,4.73vw,1.65rem)}
+@media(max-width:650px){nav .logo{font-size:clamp(.902rem,4.51vw,1.232rem)}}
+@media(max-width:350px){nav .logo{font-size:.88rem}}
+.game-case .case-title{font-size:1.19rem}
+.game-case .case-spine{font-size:.6375rem}
+.pixel-shelf-container{max-width:1000px;min-height:clamp(350px,45vw,480px);padding:12px 0 0;overflow:visible}
+.shelf-scroll-area{display:block;width:100%;height:clamp(350px,45vw,470px);margin:0 auto;padding:0;overflow:visible;position:relative;perspective:1400px;transform-style:preserve-3d;touch-action:pan-y;mask-image:none;-webkit-mask-image:none}
+.game-case{position:absolute;left:50%;top:50%;width:clamp(112px,16vw,190px);height:clamp(154px,23vw,260px);margin:0;flex:none;transform-style:preserve-3d;backface-visibility:visible;will-change:transform,opacity;transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .65s,filter .65s;cursor:pointer}
+.game-case:hover{filter:brightness(1.12)!important;border-color:rgba(255,255,255,.24)}
+.game-case.selected{border-color:#ff3b3b;box-shadow:0 0 40px rgba(255,0,0,.3),inset 0 0 20px rgba(255,0,0,.15)}
+.pixel-shelf-base{position:absolute;left:50%;top:50%;width:clamp(190px,42vw,480px);height:auto;aspect-ratio:1;border-radius:50%;margin:0;transform:translate(-50%,-50%) rotateX(70deg);background:radial-gradient(ellipse,rgba(164,23,32,.24) 0%,rgba(164,23,32,.08) 42%,rgba(5,5,5,.88) 72%,rgba(0,0,0,.98) 100%);border:1px solid rgba(255,59,59,.45);box-shadow:0 0 35px rgba(255,0,0,.18),inset 0 0 35px rgba(255,0,0,.12);z-index:4;pointer-events:none}
+.pixel-shelf-base::before{inset:5%;width:90%;height:90%;border:1px solid rgba(255,59,59,.35);border-radius:50%;background:transparent;box-shadow:0 0 18px rgba(255,59,59,.35);opacity:.85}
+.shelf-controls{top:50%;z-index:30;padding:0 clamp(2px,2vw,18px);pointer-events:none}
+.shelf-btn{width:46px;height:46px;pointer-events:auto}
+@media(max-width:650px){
+ .pixel-shelf-container{min-height:320px;margin:12px auto 0;padding:0}
+ .shelf-scroll-area{height:clamp(300px,84vw,350px)}
+ .game-case{width:clamp(100px,30vw,132px);height:clamp(142px,43vw,185px)}
+ .pixel-shelf-base{width:clamp(155px,60vw,245px)}
+ .shelf-controls{padding:0 2px}
+ .shelf-btn{width:38px;height:38px;font-size:.9rem}
+}
+@media(max-width:380px){
+ .shelf-scroll-area{height:300px}
+ .game-case{width:98px;height:140px}
+ .pixel-shelf-base{width:155px}
+ .shelf-btn{width:34px;height:34px}
+}
+@media(prefers-reduced-motion:reduce){.game-case{transition:none!important}}
+</style>
 </head>
 
 <body>
@@ -4603,7 +4634,7 @@ function initGameShelf() {
     
     // Generate HTML for the visual shelf cases
     shelfArea.innerHTML = shelfGamesData.map((game, i) => `
-        <div class="game-case" id="shelfcase-${i}" onclick="selectGame(${i})">
+        <div class="game-case" id="shelfcase-${i}" role="button" tabindex="0" aria-label="Select ${game.title}" aria-pressed="false" onclick="selectGame(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectGame(${i});}">
             <div class="case-spine">${game.title}</div>
             <div class="case-cover" style="background:${game.bg};">
                 <div class="case-title">${game.title}</div>
@@ -4627,44 +4658,65 @@ function initGameShelf() {
         infoPanel.addEventListener('mouseleave', setHover(false));
     }
 
+    let shelfTouchStartX = null;
+    shelfArea.addEventListener('touchstart', event => {
+        shelfTouchStartX = event.changedTouches[0].clientX;
+    }, { passive: true });
+    shelfArea.addEventListener('touchend', event => {
+        if (shelfTouchStartX === null) return;
+        const deltaX = event.changedTouches[0].clientX - shelfTouchStartX;
+        shelfTouchStartX = null;
+        if (Math.abs(deltaX) > 32) {
+            scrollShelf(deltaX < 0 ? 1 : -1);
+            event.preventDefault();
+        }
+    }, { passive: false });
+    window.addEventListener('resize', arrangeCircularShelf, { passive: true });
+
     // Start with the first game selected
     selectGame(0);
 }
 
+function arrangeCircularShelf() {
+    const shelfArea = document.getElementById("shelfScrollArea");
+    if (!shelfArea) return;
+    const cases = shelfArea.querySelectorAll(".game-case");
+    const total = cases.length;
+    if (!total) return;
+    const availableWidth = shelfArea.clientWidth || Math.min(window.innerWidth * 0.9, 900);
+    const radius = Math.min(310, Math.max(88, availableWidth * 0.32));
+
+    cases.forEach((card, i) => {
+        const angle = ((i - currentShelfIndex) / total) * Math.PI * 2;
+        const depth = Math.cos(angle);
+        const selected = i === currentShelfIndex;
+        const scale = selected ? 1.1 : 0.76 + ((depth + 1) * 0.12);
+        const opacity = Math.max(0.34, 0.5 + depth * 0.25);
+        card.style.transform = `translate(-50%,-50%) rotateY(${angle}rad) translateZ(${radius}px) rotateY(${-angle}rad) scale(${scale})`;
+        card.style.zIndex = String(Math.round((depth + 1) * 50) + (selected ? 20 : 1));
+        card.style.opacity = String(opacity);
+        card.style.filter = selected ? "none" : `brightness(${0.68 + depth * 0.22})`;
+        card.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+}
+
 function selectGame(index) {
-    // Seamless looping integration dynamically based on array length
     if (index < 0) index = shelfGamesData.length - 1;
     if (index >= shelfGamesData.length) index = 0;
-    
     currentShelfIndex = index;
     const game = shelfGamesData[index];
-
-    // Remove selections
     document.querySelectorAll('.game-case').forEach(el => el.classList.remove('selected'));
-    
-    // Add selection to active case and ensure it scrolls smoothly into view
     const activeCase = document.getElementById('shelfcase-' + index);
-    if(activeCase) {
-        activeCase.classList.add('selected');
-        
-        const shelfArea = document.getElementById("shelfScrollArea");
-        const caseOffset = activeCase.offsetLeft;
-        const caseWidth = activeCase.offsetWidth;
-        const scrollOffset = caseOffset - (shelfArea.offsetWidth / 2) + (caseWidth / 2);
-        
-        shelfArea.scrollTo({ left: scrollOffset, behavior: 'smooth' });
-    }
+    if (activeCase) activeCase.classList.add('selected');
+    arrangeCircularShelf();
 
-    // Safely update the DOM info panel
     const titleEl = document.getElementById('shelf-panel-title');
     const typeEl = document.getElementById('shelf-panel-type');
     const statusEl = document.getElementById('shelf-panel-status');
     const descEl = document.getElementById('shelf-panel-desc');
     const buttonsEl = document.getElementById('shelf-panel-buttons');
     const panelWrap = document.getElementById('shelfGameInfoPanel');
-
-    if(titleEl && typeEl && statusEl && descEl && buttonsEl) {
-        // Quick fade-out fade-in effect for the panel
+    if (titleEl && typeEl && statusEl && descEl && buttonsEl && panelWrap) {
         panelWrap.style.opacity = 0;
         setTimeout(() => {
             titleEl.innerHTML = game.title;
@@ -4672,15 +4724,10 @@ function selectGame(index) {
             statusEl.innerHTML = game.status;
             descEl.innerHTML = game.desc;
             buttonsEl.innerHTML = game.buttons;
-            
-            // Re-bind Web Games Overlay events for dynamically injected Play Web Version buttons
             rebindWebGameOverlayEvents();
-            
             panelWrap.style.opacity = 1;
         }, 150);
     }
-
-    // Reset the auto-scroll timer whenever a game is selected (prevents double skipping)
     resetShelfAutoScroll();
 }
 
