@@ -1937,6 +1937,73 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 }
 </style>
 
+
+<style id="home-structure-only">
+#view-home .hero {
+    min-height: min(88vh, 820px);
+    padding: 76px 8%;
+    text-align: left;
+}
+#view-home .home-structure {
+    width: min(1120px, 100%);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(26px, 5vw, 58px);
+    border: 1px solid rgba(255,255,255,.09);
+    border-left: 3px solid #a41720;
+    border-radius: 22px;
+    background: linear-gradient(125deg, rgba(30,10,12,.82), rgba(9,9,9,.88) 58%);
+    box-shadow: 0 28px 90px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.035);
+}
+#view-home .home-structure .hero-tag { margin-bottom: 34px; }
+#view-home .home-structure-main {
+    display: grid;
+    grid-template-columns: minmax(0,1.15fr) minmax(260px,.85fr);
+    align-items: end;
+    gap: clamp(28px,5vw,72px);
+}
+#view-home .home-structure h1 {
+    margin: 0;
+    font-size: clamp(3rem,6.5vw,5.6rem);
+    line-height: 1.02;
+    letter-spacing: -.045em;
+}
+#view-home .home-structure-details {
+    padding: 0 0 8px;
+    border-left: 1px solid rgba(255,255,255,.13);
+    padding-left: clamp(20px,3vw,38px);
+}
+#view-home .home-structure-details p {
+    margin: 0 0 28px;
+    max-width: 440px;
+    font-size: 1.05rem;
+    line-height: 1.85;
+}
+#view-home .home-structure .hero-buttons {
+    justify-content: flex-start;
+    gap: 12px;
+}
+#view-home .home-structure .btn { text-align: center; }
+@media (max-width: 760px) {
+    #view-home .hero { min-height: auto; padding: 52px 6% 64px; }
+    #view-home .home-structure { padding: 27px 22px; border-radius: 18px; }
+    #view-home .home-structure .hero-tag { margin-bottom: 26px; }
+    #view-home .home-structure-main { grid-template-columns: 1fr; gap: 24px; }
+    #view-home .home-structure h1 { font-size: clamp(2.65rem,12vw,4rem); }
+    #view-home .home-structure-details {
+        border-left: 0;
+        border-top: 1px solid rgba(255,255,255,.13);
+        padding: 22px 0 0;
+    }
+    #view-home .home-structure-details p { font-size: 1rem; margin-bottom: 22px; }
+    #view-home .home-structure .hero-buttons { flex-wrap: wrap; }
+}
+@media (max-width: 420px) {
+    #view-home .home-structure .hero-buttons { display: grid; grid-template-columns: 1fr; }
+    #view-home .home-structure .btn { width: 100%; }
+}
+</style>
+
 </head>
 
 <body>
@@ -1980,16 +2047,20 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 ======================================================== -->
 <div id="view-home">
     <section class="hero">
-        <div class="hero-content">
+        <div class="hero-content home-structure">
             <div class="hero-tag">Independent Game Development Studio</div>
-            <h1>Building <span>immersive</span><br>games & experiences.</h1>
-            <p>
-                K210209♤ Studios creates unique single-player and multiplayer experiences
-                focused on strategy, survival, atmosphere, and innovation.
-            </p>
-            <div class="hero-buttons">
-                <button onclick="switchView('games')" class="btn btn-primary">Explore Games</button>
-                <button onclick="switchView('about')" class="btn btn-secondary">Learn More</button>
+            <div class="home-structure-main">
+                <h1>Building <span>immersive</span><br>games & experiences.</h1>
+                <div class="home-structure-details">
+                    <p>
+                        K210209♤ Studios creates unique single-player and multiplayer experiences
+                        focused on strategy, survival, atmosphere, and innovation.
+                    </p>
+                    <div class="hero-buttons">
+                        <button onclick="switchView('games')" class="btn btn-primary">Explore Games</button>
+                        <button onclick="switchView('about')" class="btn btn-secondary">Learn More</button>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
