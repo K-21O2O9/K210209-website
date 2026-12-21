@@ -61,15 +61,6 @@ const LEGAL_CSP = [
   "upgrade-insecure-requests"
 ].join("; ");
 
-const SYLLABUS_FILES = new Set([
-  "physics-Olevel-2026-2028.pdf",
-  "maths-Olevel-2025-2027.pdf",
-  "Addmaths-Olevel-2025-2027.pdf",
-  "chemistry-Olevel-2026-2028.pdf",
-  "biology-Olevel-2026-2028.pdf",
-  "computer-Olevel-2026-2028.pdf"
-]);
-
 const GAME_PATHS = new Set([
   "/DWF1.html",
   "/Blood-bound.html",
@@ -84,34 +75,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Proxy the approved syllabus PDFs through this site origin. GitHub Raw
-    // sends anti-framing headers, so embedding its URL directly is blocked.
-    // Keeping this allowlist prevents the endpoint becoming an open proxy.
-    const syllabusFile = url.pathname.startsWith("/Syllabus/") ? url.pathname.slice("/Syllabus/".length) : "";
-    if (syllabusFile && !syllabusFile.includes("/") && SYLLABUS_FILES.has(syllabusFile) && ["GET", "HEAD"].includes(request.method)) {
-      const upstreamUrl = `https://raw.githubusercontent.com/K-21O2O9/K210209-website/main/Syllabus/${encodeURIComponent(syllabusFile)}`;
-      const upstreamHeaders = new Headers();
-      const range = request.headers.get("Range");
-      if (range) upstreamHeaders.set("Range", range);
-      const upstream = await fetch(upstreamUrl, { method: request.method, headers: upstreamHeaders });
-      const pdfHeaders = new Headers({
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="${syllabusFile}"`,
-        "Cache-Control": "public, max-age=3600, s-maxage=86400",
-        "X-Content-Type-Options": "nosniff",
-        "Accept-Ranges": "bytes"
-      });
-      for (const name of ["Content-Length", "Content-Range", "ETag", "Last-Modified"]) {
-        const value = upstream.headers.get(name);
-        if (value) pdfHeaders.set(name, value);
-      }
-      return new Response(request.method === "HEAD" ? null : upstream.body, {
-        status: upstream.status,
-        statusText: upstream.statusText,
-        headers: pdfHeaders
-      });
-    }
-
+    // Syllabus PDFs are served directly from the site's own static assets.
+    // Keep this Worker free of external PDF fetches or proxy dependencies.
     const response = await env.ASSETS.fetch(request);
     let body = response.body;
 
