@@ -1,7 +1,7 @@
 # K210209 Studios — Consolidated Project Legal Archive
 
-**Prepared:** 13 December 2026  
-**Purpose:** A convenience archive of the legal notices collected from the 14 project repositories listed on the public Legal & Policies page. This archive preserves source text; it does not replace the source repositories or guarantee legal compliance.
+**Prepared:** 21 December 2026  
+**Purpose:** A convenience archive of the legal notices collected from the 15 project repositories listed on the public Legal & Policies page. This archive preserves source text; it does not replace the source repositories or guarantee legal compliance.
 
 **Important:** Each project document is specific to its project. The accompanying custom proprietary licence applies only to original materials the relevant rights holder owns or is authorised to license. Third-party software, media, fonts, icons, trademarks, and assets remain governed by their own licences. No blanket rights clearance is implied.
 
@@ -1854,3 +1854,28 @@ Original code, text, interface design, and other original materials remain with 
 For a rights concern, identify the exact URL and file/path, describe the material, provide evidence of the rights you hold, and contact k210209.studios@gmail.com. Do not send passwords or unnecessary sensitive information.
 
 Last reviewed: 21 December 2026.
+
+
+---
+
+# SOURCE DOCUMENT: PageCraft/THIRD_PARTY_NOTICES.md
+
+Original repository: https://github.com/K-21O2O9/PageCraft
+
+# Third-Party Notices — PageCraft
+
+This inventory was prepared from the current repository index.html on 21 December 2026. It is a source-level inventory, not a complete software bill of materials, a transitive dependency audit, or legal certification. Upstream licences control each component; this file does not relicense K210209 Studios original materials.
+
+| Component | Version in source | Licence | Upstream licence / terms |
+|---|---:|---|---|
+| Tailwind CSS CDN | Unpinned | MIT | https://github.com/tailwindlabs/tailwindcss/blob/v3.4.17/LICENSE |
+| Font Awesome Free | 6.4.0 | Code: MIT; icons: CC BY 4.0; web fonts: SIL OFL 1.1 | https://github.com/FortAwesome/Font-Awesome/blob/6.4.0/LICENSE.txt |
+| PDF.js | 3.11.174 | Apache-2.0 | https://github.com/mozilla/pdf.js/blob/v3.11.174/LICENSE |
+| Fabric.js | 5.3.1 | MIT | https://github.com/fabricjs/fabric.js/blob/v5.3.1/LICENSE |
+| pdf-lib | 1.17.1 | MIT | https://github.com/Hopding/pdf-lib/blob/v1.17.1/LICENSE.md |
+| downloadjs | 1.4.7 package metadata | MIT declared in published package metadata | https://unpkg.com/downloadjs@1.4.7/package.json |
+| Dancing Script | Google Fonts | SIL OFL 1.1 | https://github.com/google/fonts/blob/main/ofl/dancingscript/OFL.txt |
+| Inter | Google Fonts | SIL OFL 1.1 | https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt |
+| JetBrains Mono | Google Fonts | SIL OFL 1.1 | https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt |
+
+Important: Tailwind and Google Fonts are not version-pinned in the source. downloadjs package metadata declares MIT, but a separate LICENSE file was not found at the checked package path. This inventory does not clear every asset or transitive dependency. Preserve upstream notices and verify exact versions before bundling or redistributing.
