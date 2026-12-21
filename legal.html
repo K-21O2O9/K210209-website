@@ -19,21 +19,40 @@
 <meta name="theme-color" content="#080808">
 
 <title>Legal & Policies | K210209 Studios</title>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#070707;--panel:#111;--line:rgba(255,255,255,.09);--muted:#aaa;--red:#ff3434}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,rgba(150,0,0,.18),transparent 34%),var(--bg);color:#f5f5f5;font-family:'Pixelify Sans',system-ui,sans-serif;line-height:1.65}
-header{position:sticky;top:0;z-index:5;background:rgba(7,7,7,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px max(5vw,18px);display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{font-weight:800;letter-spacing:1px}.brand span{color:var(--red)}a{color:#ff7777}.back{color:#eee;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:9px 14px}
-main{width:min(1050px,92vw);margin:48px auto 90px}.eyebrow{color:#ff6969;letter-spacing:3px;text-transform:uppercase;font-size:.8rem;font-weight:700}
-h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:10px 0 14px}h1 span{color:var(--red)}.intro{max-width:760px;color:var(--muted);font-size:1.05rem}
-.notice{border:1px solid rgba(255,75,75,.28);background:rgba(130,0,0,.12);border-radius:16px;padding:17px 20px;margin:25px 0;color:#ddd}
-.nav{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 38px}.nav a,.project-links a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#f3f3f3;background:#151515;border:1px solid var(--line);padding:10px 15px;border-radius:11px;transition:.2s}.nav a:hover,.project-links a:hover{border-color:var(--red);background:#200d0d}
-section{scroll-margin-top:90px;margin:28px 0;padding:25px clamp(18px,4vw,32px);background:linear-gradient(145deg,#121212,#0c0c0c);border:1px solid var(--line);border-radius:20px}
-h2{font-size:1.65rem;margin:0 0 12px;color:#fff}h3{font-size:1.1rem;margin:22px 0 6px;color:#ff7777}p,li{color:#c5c5c5}ul{padding-left:22px}.small{font-size:.9rem;color:#888}
-.project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}.project{padding:15px;background:#090909;border:1px solid var(--line);border-radius:14px}.project strong{display:block;margin-bottom:10px}.project-links{display:flex;gap:8px;flex-wrap:wrap}.project-links a{font-size:.88rem;padding:8px 11px}
-footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color:#777}
-@media(max-width:560px){header{align-items:flex-start}.brand{font-size:.95rem}.back{font-size:.85rem}main{margin-top:30px}section{padding:20px 16px}}
+:root{color-scheme:dark;--bg:#080808;--panel:#111214;--line:rgba(255,255,255,.09);--muted:#a7a7ad;--red:#a41720;--red-bright:#e04a50;--text:#f4f4f5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{margin:0;background:radial-gradient(ellipse at 82% 0,rgba(164,23,32,.16),transparent 34%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;background:rgba(8,8,8,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:14px max(5vw,18px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:800;letter-spacing:.04em;font-size:.95rem}.brand span{color:var(--red-bright)}a{color:#f17b80}.back{color:#eee;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:.9rem;transition:border-color .2s,background .2s}.back:hover{border-color:var(--red-bright);background:#1b1011}
+main{width:min(1120px,92vw);margin:52px auto 88px}.eyebrow{color:#e4777b;letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;font-weight:700}
+h1{font-size:clamp(2.35rem,6vw,4.1rem);letter-spacing:-.055em;line-height:1.04;margin:12px 0 16px}h1 span{color:var(--red-bright)}.intro{max-width:790px;color:var(--muted);font-size:1.04rem;line-height:1.8}
+.notice{border:1px solid rgba(224,74,80,.25);background:linear-gradient(110deg,rgba(164,23,32,.14),rgba(164,23,32,.045));border-radius:14px;padding:17px 20px;margin:26px 0;color:#d7d7da}
+.resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:28px 0 30px}
+.resource-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:190px;padding:21px;background:linear-gradient(145deg,#171719,#101011);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--text);transition:transform .2s,border-color .2s,background .2s}
+.resource-card:hover{transform:translateY(-3px);border-color:rgba(224,74,80,.55);background:linear-gradient(145deg,#211315,#111)}
+.resource-number{color:#e4777b;font-size:.72rem;font-weight:800;letter-spacing:.12em}
+.resource-card strong{font-size:1.04rem;line-height:1.35;margin:13px 0 7px}
+.resource-card span:last-of-type{color:var(--muted);font-size:.88rem;line-height:1.6}
+.resource-action{margin-top:auto;padding-top:17px;color:#f08084;font-size:.82rem;font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 38px;padding:12px;background:#0e0e0f;border:1px solid var(--line);border-radius:14px}
+.nav a,.project-links a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#e9e9eb;background:#171719;border:1px solid var(--line);padding:9px 13px;border-radius:9px;font-size:.86rem;transition:border-color .2s,background .2s}
+.nav a:hover,.project-links a:hover{border-color:var(--red-bright);background:#211214;color:#fff}
+section{scroll-margin-top:100px;margin:24px 0;padding:clamp(22px,3.5vw,34px);background:linear-gradient(145deg,#141416,#0e0e10);border:1px solid var(--line);border-radius:17px}
+section:target{border-color:rgba(224,74,80,.45);box-shadow:0 0 0 1px rgba(224,74,80,.08)}
+h2{font-size:1.48rem;letter-spacing:-.025em;margin:0 0 12px;color:#fff}
+h3{font-size:1rem;margin:23px 0 7px;color:#f08084;letter-spacing:-.01em}
+p,li{color:#c4c4c9}p{margin:10px 0}ul{padding-left:22px}li{padding-left:3px;margin:6px 0}.small{font-size:.84rem;color:#888}
+.project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
+.project{padding:17px;background:#0b0b0d;border:1px solid var(--line);border-radius:12px}
+.project strong{display:block;margin-bottom:10px;color:#f3f3f4}
+.project-links{display:flex;gap:8px;flex-wrap:wrap}.project-links a{font-size:.82rem;padding:8px 11px}
+footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color:#777;font-size:.85rem}
+@media(max-width:760px){.resource-grid{grid-template-columns:1fr}.resource-card{min-height:0}.resource-action{padding-top:12px}}
+@media(max-width:560px){header{align-items:center}.brand{font-size:.85rem}.back{font-size:.82rem;padding:8px 10px}main{margin-top:34px}section{padding:21px 17px}.nav{gap:7px}.nav a{font-size:.8rem;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body>
@@ -42,7 +61,12 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 <div class="eyebrow">Official information · Revision 2 · 13 December 2026</div>
 <h1>Legal <span>& Policies</span></h1>
 <p class="intro">This page explains the terms for using K210209 Studios projects, how the website handles account and community information, and where to find each project's licence and notices.</p>
-<div class="notice"><strong>Important:</strong> These documents are a practical starting point, not legal advice or a guarantee of legal protection. They should be reviewed by a qualified Mauritius lawyer before being relied on as binding terms. No notice here removes rights that cannot legally be excluded.</div>
+<div class="notice"><strong>Important information:</strong> These documents describe the current project notices and are not a substitute for legal advice. They should be reviewed by a qualified Mauritius lawyer before being relied on as binding terms. Nothing here removes rights or protections that cannot legally be excluded.</div>
+<div class="resource-grid" aria-label="Featured legal resources">
+<a class="resource-card" href="#security"><span class="resource-number">01 · REPORT A VULNERABILITY</span><strong>Security Reporting</strong><span>Learn how to disclose a security concern privately and responsibly.</span><span class="resource-action">View reporting guidance →</span></a>
+<a class="resource-card" href="#archive"><span class="resource-number">02 · PROJECT DOCUMENTATION</span><strong>Project Legal Archive</strong><span>Find project-specific licences, terms, privacy notices and legal records.</span><span class="resource-action">Browse project records →</span></a>
+<a class="resource-card" href="#third-party"><span class="resource-number">03 · ATTRIBUTION & LICENCES</span><strong>Third-Party Licences</strong><span>Review acknowledgements, dependency notices and upstream licence terms.</span><span class="resource-action">Review third-party notices →</span></a>
+</div>
 <section aria-labelledby="legal-downloads-title" style="margin:24px 0;background:linear-gradient(145deg,#171010,#0c0c0c);border-color:rgba(255,65,65,.28);">
 <h2 id="legal-downloads-title">Public legal document downloads</h2>
 <p>Browse the full legal material or download the consolidated source-text collections. These include the project-specific terms and privacy notices, third-party inventories, and upstream licence texts collected during the repository review.</p>
@@ -57,7 +81,7 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 <p class="small">The archive contains text notices and licence documents, not project source-code bundles, font binaries, music permissions, or proof that every asset is cleared. The original repositories remain the source of truth.</p>
 </section>
 <nav class="nav" aria-label="Legal sections">
-<a href="#terms">Terms of Use</a><a href="#privacy">Privacy</a><a href="#copyright">Copyright & Licensing</a><a href="#third-party">Third-party</a><a href="#security">Security reporting</a><a href="#disclaimer">Disclaimer</a><a href="#archive">Project legal archive</a>
+<a href="#terms">Terms of Use</a><a href="#privacy">Privacy</a><a href="#copyright">Copyright & Licensing</a><a href="#third-party">Third-Party Licences</a><a href="#security">Security Reporting</a><a href="#disclaimer">Disclaimer</a><a href="#archive">Project legal archive</a>
 </nav>
 <section id="terms">
 <h2>Terms of Use</h2>
@@ -106,7 +130,7 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 <p>These repositories are public on GitHub. GitHub's platform terms, including permissions needed to host, display, and collaborate on public repositories, still apply. A custom repository notice cannot override GitHub's terms or third-party licences.</p>
 </section>
 <section id="third-party">
-<h2>Third-party Notices</h2>
+<h2>Third-Party Licences & Notices</h2>
 <p>The website and its associated projects use third-party software, fonts, icons and other components. Their own licences and attribution terms apply only to those components; they do not grant rights to original K210209 Studios materials.</p>
 <div class="project-grid">
 <article class="project"><strong>Third-party licence collection</strong><p>Read the collected upstream licence texts and scope notes for identified dependencies.</p><div class="project-links"><a href="legal/THIRD_PARTY_LICENSES.md" target="_blank" rel="noopener noreferrer">View licence collection</a><a href="legal/THIRD_PARTY_LICENSES.md" download>Download collection</a></div></article>
@@ -121,7 +145,7 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 <p>CDN-hosted resources may receive standard connection information when requested. Review the relevant provider policies before relying on those services.</p>
 </section>
 <section id="security">
-<h2>Security & Vulnerability Reporting</h2>
+<h2>Security Reporting</h2>
 <p>K210209 Studios takes reports of security weaknesses seriously. If you discover a possible vulnerability, send a private report to <a href="mailto:k210209.studios@gmail.com?subject=Private%20security%20report">k210209.studios@gmail.com</a>. Include the affected page or feature, a clear description, and safe steps to reproduce it. Do not include real users’ passwords, private messages, personal data, or access tokens.</p>
 <ul><li>Do not access, change, download, or disclose data belonging to other people.</li><li>Do not perform denial-of-service tests, spam endpoints, or disrupt availability.</li><li>Do not publish the issue or its exploit details before allowing a reasonable opportunity to investigate and fix it.</li><li>Stop testing and report immediately if you encounter personal data or credentials.</li></ul>
 <p>This is a reporting channel, not a promise of a bug bounty, response time, or legal safe harbour. Only test systems you own or have explicit permission to assess. Security reports are handled confidentially where reasonably possible.</p>
