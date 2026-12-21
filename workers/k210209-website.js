@@ -21,7 +21,7 @@ const SITE_CSP = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' https: data: blob:",
   `connect-src 'self' ${SUPABASE_ORIGIN} wss://qzubciaxoknwddcfuzuj.supabase.co`,
-  `frame-src 'self' ${WORKER_APP_ORIGINS} ${GAME_ISOLATION_ORIGIN} https://horizon-rush-v2.onrender.com https://drive.google.com`,
+  `frame-src 'self' https: ${WORKER_APP_ORIGINS} ${GAME_ISOLATION_ORIGIN} https://horizon-rush-v2.onrender.com https://drive.google.com`,
   "media-src 'self' https: data: blob:",
   `form-action 'self' ${SUPABASE_ORIGIN}`,
   "object-src 'none'",
