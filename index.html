@@ -2066,6 +2066,33 @@ nav .site-fullscreen-button{flex:0 0 auto;margin-left:auto}
 </style>
 
 
+<style id="public-app-category-visibility">
+/* Keep Entertainment and Utility app cards visible without requiring a tab click. */
+#view-apps .app-library-stage .app-folder-content {
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  height:auto !important;
+  overflow:visible !important;
+  margin:0 0 24px !important;
+}
+#view-apps .app-library-stage .app-folder-content[hidden] { display:block !important; }
+#view-apps .app-library-stage .app-folder-content:last-child { margin-bottom:0 !important; }
+#view-apps .app-library-nav { display:none !important; }
+#view-apps .app-library-stage { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
+#view-apps #folder-content-entertainment,
+#view-apps #folder-content-utility { display:block !important; }
+#view-apps #folder-content-entertainment .game-card,
+#view-apps #folder-content-utility .game-card { width:100%; min-width:0; }
+#view-apps #folder-content-entertainment .download-btn,
+#view-apps #folder-content-utility .download-btn { display:inline-flex; align-items:center; justify-content:center; }
+@media(max-width:560px) {
+  #view-apps #folder-content-entertainment .game-card,
+  #view-apps #folder-content-utility .game-card { grid-template-columns:76px minmax(0,1fr); }
+  #view-apps #folder-content-entertainment .game-info,
+  #view-apps #folder-content-utility .game-info { min-width:0; overflow-wrap:anywhere; }
+}
+</style>
 </head>
 
 <body>
@@ -2261,7 +2288,7 @@ nav .site-fullscreen-button{flex:0 0 auto;margin-left:auto}
                     <div class="decor-star" style="top:75%; left:30%; animation-delay: 2.5s;"></div>
                     <div class="decor-ship"></div>
                 </div>
-                <div class="shelf-btn" onclick="scrollShelf(1)">▶</div>
+
                 </div>
 
                 <!-- Interactive Game Box Container -->
