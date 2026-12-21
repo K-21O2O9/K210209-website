@@ -4591,12 +4591,21 @@ function subscribeToForum() {
             if (payload.eventType === 'INSERT') {
                 if (payload.new.customer_id === currentTicketId) {
                     const chatBox = document.getElementById("chatBox");
-                    if(chatBox.innerHTML.includes("No messages yet")) chatBox.innerHTML = "";
-                    appendMessageToUI(payload.new); scrollToBottom();
+                    if (chatBox.innerHTML.includes("No messages yet") || chatBox.innerHTML.includes("No messages in this ticket yet.")) chatBox.innerHTML = "";
+                    if (!document.getElementById('msg-' + payload.new.id)) {
+                        appendMessageToUI(payload.new);
+                        scrollToBottom();
+                    }
+                }
+                if (GLOBAL_USER && isAdmin(GLOBAL_USER.id)) {
+                    refreshAdminTickets().catch(error => console.error("Customer ticket list refresh failed:", error));
                 }
             } else if (payload.eventType === 'DELETE') {
                 const deletedElement = document.getElementById('msg-' + payload.old.id);
-                if(deletedElement) deletedElement.remove();
+                if (deletedElement) deletedElement.remove();
+                if (GLOBAL_USER && isAdmin(GLOBAL_USER.id)) {
+                    refreshAdminTickets().catch(error => console.error("Customer ticket list refresh failed:", error));
+                }
             }
         }).subscribe();
 }
