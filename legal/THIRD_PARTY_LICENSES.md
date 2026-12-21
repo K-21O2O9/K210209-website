@@ -1194,7 +1194,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### Licence text availability
 
-The full MIT, Apache-2.0, and SIL OFL 1.1 licence texts are reproduced in the corresponding sections of this collection. Font Awesome's distinct code/icon/font terms are reproduced in the Font Awesome section above. The PDF.js versioned upstream file is the controlling Apache-2.0 notice for the version observed. The downloadjs 1.4.7 package metadata declares MIT; its package tarball did not expose a separate LICENSE file at the checked path, so retain this metadata reference and verify the package archive before bundling or redistributing it.
+The full MIT, Apache-2.0, and SIL OFL 1.1 licence texts are reproduced in the corresponding sections of this collection. Font Awesome's distinct code/icon/font terms are reproduced in the Font Awesome section above. The PDF.js versioned upstream file is the controlling Apache-2.0 notice for the version observed. The downloadjs 1.4.7 package metadata declares MIT, but the fetched JavaScript header identifies itself as v4.2. A separate LICENSE file was not available at the checked package path; package-version/source provenance remains unresolved and should be reconciled before bundling or redistributing.
 
 ### Required handling and unresolved checks
 
