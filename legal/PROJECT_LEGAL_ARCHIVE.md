@@ -19,6 +19,7 @@
 - [addmaths-olevel-graph](https://github.com/K-21O2O9/addmaths-olevel-graph)
 - [mirror-verse](https://github.com/K-21O2O9/mirror-verse)
 - [K2-0209-Pulse](https://github.com/K-21O2O9/K2-0209-Pulse)
+- [PageCraft](https://github.com/K-21O2O9/PageCraft)
 - [Physics-Electricity](https://github.com/K-21O2O9/Physics-Electricity)
 - [Scoundrel](https://github.com/K-21O2O9/Scoundrel)
 
@@ -1778,3 +1779,78 @@ Font Awesome Free's icons are identified as CC BY 4.0. The official full legal c
 https://creativecommons.org/licenses/by/4.0/legalcode.txt
 
 This official legal code is linked rather than reissued here. The applicable Font Awesome package's copyright and attribution notices must also be preserved.
+
+---
+
+# SOURCE DOCUMENT: PageCraft/LICENSE
+
+Original repository: https://github.com/K-21O2O9/PageCraft
+
+K210209 STUDIOS — LIMITED PROPRIETARY LICENSE
+Copyright (c) 2026 the respective original author(s) and lawful rights holder(s). Published under the K210209 Studios brand.
+
+IMPORTANT: This notice applies only to original materials in this repository that the project author owns or is authorised to license ("Original Materials"). It does not apply to third-party software, fonts, libraries, media, trademarks, datasets, or other materials, which remain subject to their respective owners' terms and licences.
+
+1. Limited permission
+You may access and run the publicly hosted demonstration and view this repository through GitHub. No broader licence to reproduce, modify, publish, redistribute, sublicense, sell, commercially exploit, or create derivative distributions of the Original Materials is granted without prior written permission from the relevant rights holder.
+
+2. No transfer of ownership
+All rights in the Original Materials are reserved to their respective rights holder(s). This notice does not claim ownership of third-party materials or of contributions whose rights have not been assigned or licensed to the project author.
+
+3. Third-party materials
+Third-party components are governed exclusively by their own licences and notices. Where those licences grant rights that cannot be restricted by this notice, those rights remain unaffected. See LEGAL.md and THIRD_PARTY_NOTICES.md.
+
+4. No warranty
+To the maximum extent permitted by applicable law, the Original Materials are provided "AS IS", without warranties or conditions of any kind. Nothing in this notice excludes a right or remedy that cannot lawfully be excluded.
+
+5. Contact and governing law
+For permission requests or rights concerns, use the contact route published on the K210209 Studios website. Applicable mandatory laws remain unaffected; this notice is not a substitute for a signed agreement.
+
+This is a custom, limited proprietary notice, not an OSI-approved open-source licence. Public availability on GitHub does not mean the Original Materials are public domain. GitHub's platform terms and any applicable third-party licence continue to apply.
+
+# SOURCE DOCUMENT: PageCraft/LEGAL.md
+
+Original repository: https://github.com/K-21O2O9/PageCraft
+
+# PageCraft — Legal information
+
+**Project:** Browser-based adaptive PDF editor  
+**Publisher/brand:** K210209 Studios  
+**Rights scope:** Original materials only, to the extent owned by or properly licensed to the relevant rights holder.  
+**Contact:** k210209.studios@gmail.com
+
+> This notice is practical project information, not legal advice, a warranty, or a guarantee that every asset or dependency has been rights-cleared. It should be reviewed by a qualified Mauritius lawyer before being relied on as binding terms.
+
+## 1. Terms of use
+
+By accessing PageCraft, you agree to use it lawfully, respect third-party rights and licences, and not interfere with its security, availability, or other users. You must not misrepresent authorship, affiliation, endorsement, or the origin of any document or output.
+
+PageCraft is provided as a browser-based editing utility. Keep independent backups of important source files and exported documents. Check exported files before relying on them. Do not use the tool as a substitute for legal, financial, medical, engineering, or other professional review.
+
+Do not submit or process documents containing confidential, sensitive, privileged, or personal information unless you have authority to do so and have assessed the risks of using the browser, hosting provider, external CDNs, and any browser extensions installed.
+
+The proprietary LICENSE applies only to original materials the relevant rights holder owns or is authorised to license. It does not restrict rights granted by third-party licences or rights that cannot lawfully be restricted.
+
+## 2. Privacy and document handling
+
+The repository README describes PageCraft as a browser-side application. The reviewed index.html loads application libraries, styles, and fonts from public CDNs. Those services and the hosting provider may receive ordinary connection information such as IP address, browser/device details, request time, and requested resources under their own terms.
+
+This source review did not identify an application-specific document-upload endpoint or account backend in the PageCraft HTML. That observation is limited to the reviewed file and is not a promise about browser extensions, hosting logs, future versions, or third-party services. Users should retain local copies and avoid processing sensitive documents unless they accept those risks.
+
+## 3. Third-party software and assets
+
+Known dependencies are listed in THIRD_PARTY_NOTICES.md. Their own licences govern those components. The inventory is based on the current HTML source and is not a complete software bill of materials, a transitive dependency audit, or proof of rights in every icon, image, font, template, or other asset.
+
+The Tailwind and Google Fonts requests are not version-pinned in the source. The exact content served by those endpoints may change. Pin versions or self-host only after checking the exact package and font licence notices.
+
+## 4. Disclaimer and liability
+
+PageCraft is provided "AS IS" and "AS AVAILABLE" to the maximum extent permitted by applicable law. No guarantee is made that editing, OCR-like operations, formatting, rendering, conversion, downloads, or document compatibility will be error-free or uninterrupted. To the maximum extent permitted by law, the project author disclaims liability for indirect or consequential loss. Nothing in this notice excludes liability, statutory rights, or consumer protections that cannot lawfully be excluded or limited.
+
+## 5. Copyright, rights reports, and updates
+
+Original code, text, interface design, and other original materials remain with their respective lawful rights holders. Third-party materials remain with their own owners. A public GitHub repository does not place original materials in the public domain.
+
+For a rights concern, identify the exact URL and file/path, describe the material, provide evidence of the rights you hold, and contact k210209.studios@gmail.com. Do not send passwords or unnecessary sensitive information.
+
+Last reviewed: 21 December 2026.
