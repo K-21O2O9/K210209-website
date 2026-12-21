@@ -127,16 +127,16 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "Idea must be between 1 and 5,000 characters." }, 400, origin);
     }
 
-    let userId: string | null = null;
     const token = bearerToken(request);
-    if (token && token !== publishableKey && token !== Deno.env.get("SUPABASE_ANON_KEY")) {
-      const authClient = createClient(PROJECT_URL, publishableKey, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      });
-      const { data, error } = await authClient.auth.getUser(token);
-      if (error || !data.user) return jsonResponse({ error: "Invalid or expired session." }, 401, origin);
-      userId = data.user.id;
+    if (!token || token === publishableKey || token === Deno.env.get("SUPABASE_ANON_KEY")) {
+      return jsonResponse({ error: "Sign in to your Studio account before submitting an idea." }, 401, origin);
     }
+    const authClient = createClient(PROJECT_URL, publishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { data: authData, error: authError } = await authClient.auth.getUser(token);
+    if (authError || !authData.user) return jsonResponse({ error: "Invalid or expired session." }, 401, origin);
+    const userId = authData.user.id;
 
     const service = createClient(PROJECT_URL, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
