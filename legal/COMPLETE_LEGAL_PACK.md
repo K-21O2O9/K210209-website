@@ -2,7 +2,7 @@
 
 **Prepared:** 13 December 2026
 
-This single-file pack combines the current website legal notes and security disclosure policy, the consolidated project legal archive, and the collected third-party licence texts. The visitor-facing page is published at https://k210209-website.k210209-studios.workers.dev/legal.html.
+This single-file pack combines the current website legal notes and security disclosure policy, the consolidated project legal archive, and the collected third-party licence texts. The visitor-facing page is published at https://k210209-studios.online/legal.html.
 
 **Limitations:** This is a documentation collection, not legal advice, a complete software bill of materials, or proof that all code, media, music, images, fonts, and other assets are rights-cleared. Unverified rights remain unresolved. Keep original per-project documents and upstream sources as the authoritative records.
 
@@ -16,7 +16,7 @@ This single-file pack combines the current website legal notes and security disc
 **Brand:** K210209 Studios (a publishing brand/project name, not a claim of registered-company status or a separate legal person)  
 **Last updated:** 13 December 2026
 
-See [legal.html](legal.html) for the visitor-facing Terms of Use, Privacy Notice, Copyright & Licensing statement, Third-party Notices, Disclaimer, and links to the legal documents for the 14 associated projects.
+See [legal.html](../legal.html) for the visitor-facing Terms of Use, Privacy Notice, Copyright & Licensing statement, Third-party Notices, Disclaimer, and links to the legal documents for the 14 associated projects.
 
 ## Copyright and licence scope
 
