@@ -119,7 +119,7 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "Invalid or expired session." }, 401, origin);
     }
 
-    // The two verified studio-owner identities are the master-admin allowlist.
+    // The verified studio-owner identity is the sole master-admin allowlist.
     // Self-heal their role records before continuing so database RLS stays aligned.
     const ownerEmails = new Set(["kingk210209@gmail.com"]);
     const email = String(authData.user.email || "").trim().toLowerCase();
