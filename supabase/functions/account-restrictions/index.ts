@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const PROJECT_URL = Deno.env.get("SUPABASE_URL")!;
 const ORIGIN_PATTERN = /^https:\/\/(?:[a-z0-9-]+\.k210209-studios\.workers\.dev|k210209-studios\.online)$/i;
-const OWNER_EMAILS = new Set(["kingk210209@gmail.com", "k210209.studios@gmail.com"]);
+const OWNER_EMAILS = new Set(["kingk210209@gmail.com"]);
 
 function response(body: unknown, status: number, origin: string | null) {
   const headers = new Headers({
