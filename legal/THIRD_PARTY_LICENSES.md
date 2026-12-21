@@ -1170,3 +1170,37 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ```
+
+
+---
+
+# PageCraft — dependency inventory and upstream licence references
+
+**Repository:** https://github.com/K-21O2O9/PageCraft  
+**Review date:** 21 December 2026  
+**Scope:** The repository's current index.html was inspected. This is a source-level inventory, not a transitive dependency audit or complete software bill of materials.
+
+| Component | Version observed in source | Licence / upstream source |
+|---|---:|---|
+| Tailwind CSS CDN | Unpinned (cdn.tailwindcss.com) | MIT — https://github.com/tailwindlabs/tailwindcss/blob/v3.4.17/LICENSE |
+| Font Awesome Free | 6.4.0 | Code: MIT; icons: CC BY 4.0; web fonts: SIL OFL 1.1 — https://github.com/FortAwesome/Font-Awesome/blob/6.4.0/LICENSE.txt |
+| PDF.js | 3.11.174 | Apache-2.0 — https://github.com/mozilla/pdf.js/blob/v3.11.174/LICENSE |
+| Fabric.js | 5.3.1 | MIT — https://github.com/fabricjs/fabric.js/blob/v5.3.1/LICENSE |
+| pdf-lib | 1.17.1 | MIT — https://github.com/Hopding/pdf-lib/blob/v1.17.1/LICENSE.md |
+| downloadjs | 1.4.7 package metadata | MIT declared by the published package — https://unpkg.com/downloadjs@1.4.7/package.json |
+| Dancing Script | Google Fonts request | SIL OFL 1.1 — https://github.com/google/fonts/blob/main/ofl/dancingscript/OFL.txt |
+| Inter | Google Fonts request | SIL OFL 1.1 — https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt |
+| JetBrains Mono | Google Fonts request | SIL OFL 1.1 — https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt |
+
+### Licence text availability
+
+The full MIT, Apache-2.0, and SIL OFL 1.1 licence texts are reproduced in the corresponding sections of this collection. Font Awesome's distinct code/icon/font terms are reproduced in the Font Awesome section above. The PDF.js versioned upstream file is the controlling Apache-2.0 notice for the version observed. The downloadjs 1.4.7 package metadata declares MIT; its package tarball did not expose a separate LICENSE file at the checked path, so retain this metadata reference and verify the package archive before bundling or redistributing it.
+
+### Required handling and unresolved checks
+
+- Preserve upstream copyright and licence notices when redistributing the corresponding components.
+- Font Awesome's licences differ by asset type: do not treat the icon licence as the font licence or the code licence.
+- Tailwind is loaded from an unpinned CDN endpoint. The versioned MIT link above is a reference, not proof that the CDN delivered that exact version on every visit.
+- Google Fonts is a hosted service; the family-specific OFL notices cover the font software, not unrelated project code or brand assets.
+- No audit of transitive dependencies, all project images/templates, or user-supplied media is implied.
+- Before distributing a self-contained/offline bundle, preserve the complete licence and notice files for every exact dependency and font file included.
