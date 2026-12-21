@@ -4271,9 +4271,13 @@ function rebindWebGameOverlayEvents() {
                     console.warn("[K210209] Blocked an unapproved same-origin game route:", requestedUrl.pathname);
                     return;
                 }
-                targetUrl = new URL(requestedUrl.pathname + requestedUrl.search, GAME_ISOLATION_ORIGIN);
-                const stateToken = encodeGameState(collectLocalGameState(requestedUrl.pathname));
-                if (stateToken) targetUrl.hash = "__k210209_state=" + stateToken;
+
+                // These game files are deployed as static assets from the private
+                // website repository. Load them from the live site origin instead
+                // of asking the isolation Worker to fetch private GitHub raw URLs.
+                // A top-level load preserves each game's existing storage and APIs.
+                window.location.assign(requestedUrl.href);
+                return;
             } else if (trustedStudioWorker) {
                 targetUrl = requestedUrl;
             } else {
