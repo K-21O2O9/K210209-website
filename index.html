@@ -1937,46 +1937,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 }
 </style>
 
-<style id="home-presentation-redesign">
-#view-home .home-showcase{position:relative;isolation:isolate;min-height:min(790px,calc(100svh - 72px));padding:76px 8% 38px;overflow:hidden;text-align:left;background:radial-gradient(ellipse at 78% 48%,rgba(164,23,32,.17),transparent 37%),linear-gradient(115deg,rgba(12,12,13,.98),rgba(5,5,5,.96) 58%,rgba(16,7,8,.96))}
-#view-home .home-showcase:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(90deg,transparent,black 45%,black)}
-#view-home .home-showcase-inner{width:100%;max-width:1240px;min-height:570px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);align-items:center;gap:clamp(35px,6vw,90px)}
-#view-home .home-copy{position:relative;z-index:2;max-width:690px}
-#view-home .hero-tag{display:inline-flex;align-items:center;gap:9px;margin:0 0 28px;padding:9px 14px;border:1px solid rgba(164,23,32,.42);border-radius:999px;background:rgba(164,23,32,.09);color:#e5a0a4;font:750 .68rem Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:1.45px}
-#view-home .home-live-dot,#view-home .home-caption-dot{width:7px;height:7px;border-radius:50%;background:#d93440;display:inline-block;box-shadow:0 0 12px rgba(217,52,64,.8)}
-#view-home .home-tag-divider{color:#7a4549;padding:0 2px}
-#view-home .home-overline{margin-bottom:15px;color:#a5a5a5;font:700 .7rem/1.4 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:2.6px}
-#view-home .home-copy h1{max-width:760px;margin:0 0 22px;color:#f7f7f7;font:800 clamp(3.2rem,6.2vw,5.7rem)/.99 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.065em;text-wrap:balance}
-#view-home .home-copy h1 span{background:linear-gradient(100deg,#f0525b,#a41720 55%,#7f1018);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-#view-home .home-intro{max-width:560px;margin:0 0 32px;color:#b8b8bc;font:400 clamp(.96rem,1.25vw,1.08rem)/1.8 Inter,ui-sans-serif,system-ui,sans-serif}
-#view-home .home-actions{justify-content:flex-start;align-items:center;gap:12px}
-#view-home .home-actions .btn{min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:24px;padding:0 22px;border-radius:10px;font:700 .87rem Inter,ui-sans-serif,system-ui,sans-serif}
-#view-home .home-primary-cta{min-width:205px;background:linear-gradient(115deg,#bd202b,#86121b);border:1px solid rgba(255,105,115,.28);box-shadow:0 12px 32px rgba(164,23,32,.23)}
-#view-home .home-primary-cta span:last-child{font-size:1.1rem;transition:transform .2s}
-#view-home .home-primary-cta:hover span:last-child{transform:translate(3px,-3px)}
-#view-home .home-secondary-cta{min-width:176px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.13);color:#ededed}
-#view-home .home-secondary-cta span{color:#d75a62;font-size:1rem}
-#view-home .home-signature{display:flex;align-items:center;gap:11px;margin-top:48px;color:#747478;font:700 .61rem Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:1.8px}
-#view-home .home-signature-line{width:30px;height:1px;background:#a41720;display:inline-block}
-#view-home .home-art{position:relative;width:min(100%,460px);aspect-ratio:1;justify-self:center;display:grid;place-items:center;isolation:isolate}
-#view-home .home-art-glow{position:absolute;width:76%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(164,23,32,.27),rgba(164,23,32,.07) 48%,transparent 72%);filter:blur(12px);z-index:-1}
-#view-home .home-art-frame{position:relative;width:76%;aspect-ratio:.91;padding:20px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(225,82,91,.38);border-radius:22px;background:linear-gradient(145deg,rgba(35,19,21,.94),rgba(10,10,11,.96) 65%);box-shadow:0 35px 90px rgba(0,0,0,.55),inset 0 0 55px rgba(164,23,32,.09);transform:rotate(5deg)}
-#view-home .home-art-frame:before{content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.055);border-radius:15px;pointer-events:none}
-#view-home .home-art-top,#view-home .home-art-bottom{display:flex;justify-content:space-between;gap:8px;position:relative;z-index:1;color:#9a777a;font:700 .58rem Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:1.4px}
-#view-home .home-art-mark{align-self:center;color:#f5eeee;font:800 clamp(6rem,13vw,10rem)/1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.1em;text-shadow:0 10px 45px rgba(217,52,64,.2)}
-#view-home .home-art-mark span{color:#c12a35;font-size:.56em;vertical-align:top;margin-left:4px}
-#view-home .home-art-bottom{color:#d4b6b8;font-size:.55rem}
-#view-home .home-art-orbit{position:absolute;width:94%;aspect-ratio:1;border:1px solid rgba(190,48,57,.22);border-radius:50%;transform:rotate(-24deg) scaleY(.46)}
-#view-home .home-orbit-two{width:110%;transform:rotate(48deg) scaleY(.42);border-color:rgba(255,255,255,.09)}
-#view-home .home-art-caption{position:absolute;right:-1%;bottom:13%;display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(12,12,13,.9);color:#c4bfc0;font:700 .58rem Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:1.1px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
-#view-home .home-bottom-rule{width:100%;max-width:1240px;margin:24px auto 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:15px;color:#77777b;font:700 .61rem Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:1.7px}
-#view-home .home-bottom-rule i{width:4px;height:4px;border-radius:50%;background:#a41720;display:block}
-@media(max-width:900px){#view-home .home-showcase{padding-left:6%;padding-right:6%}#view-home .home-showcase-inner{grid-template-columns:minmax(0,1fr) minmax(240px,.72fr);gap:22px}#view-home .home-copy h1{font-size:clamp(3rem,7vw,4.6rem)}#view-home .home-art{width:100%}}
-@media(max-width:650px){#view-home .home-showcase{min-height:0;padding:64px 6% 24px;text-align:left}#view-home .home-showcase-inner{min-height:0;grid-template-columns:minmax(0,1fr);gap:18px}#view-home .home-copy{max-width:100%}#view-home .hero-tag{font-size:.58rem;letter-spacing:1px;padding:8px 10px;margin-bottom:24px}#view-home .home-overline{font-size:.59rem;letter-spacing:1.8px;margin-bottom:13px}#view-home .home-copy h1{font-size:clamp(2.75rem,12vw,4.1rem);line-height:1.01;margin-bottom:17px;letter-spacing:-.06em}#view-home .home-intro{font-size:.92rem;line-height:1.7;margin-bottom:23px}#view-home .home-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}#view-home .home-actions .btn{width:100%;min-height:50px;justify-content:space-between;padding:0 17px}#view-home .home-signature{margin-top:26px;font-size:.53rem;letter-spacing:1.25px}#view-home .home-art{width:min(78%,310px);margin:5px auto 0}#view-home .home-art-frame{width:72%;padding:15px;border-radius:16px}#view-home .home-art-mark{font-size:clamp(5.4rem,25vw,7.2rem)}#view-home .home-art-caption{right:-12%;bottom:11%;font-size:.48rem;padding:9px 10px}#view-home .home-bottom-rule{margin-top:17px;padding-top:15px;gap:8px;justify-content:center;flex-wrap:wrap;font-size:.49rem;letter-spacing:1px}}
-@media(max-width:380px){#view-home .home-showcase{padding-left:5%;padding-right:5%}#view-home .hero-tag{letter-spacing:.65px;font-size:.53rem}#view-home .home-copy h1{font-size:2.55rem}#view-home .home-art{width:76%}#view-home .home-art-caption{right:-16%}}
-@media(prefers-reduced-motion:reduce){#view-home .home-primary-cta span:last-child{transition:none}}
-</style>
-
 </head>
 
 <body>
@@ -2019,30 +1979,19 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
      VIEW 1: HOME
 ======================================================== -->
 <div id="view-home">
-    <section class="hero home-showcase">
-        <div class="home-showcase-inner">
-            <div class="home-copy">
-                <div class="hero-tag"><span class="home-live-dot" aria-hidden="true"></span> INDEPENDENT CREATIVE STUDIO <span class="home-tag-divider">/</span> MAURITIUS</div>
-                <div class="home-overline">IMAGINATION, BUILT INTO EXPERIENCE.</div>
-                <h1>We build worlds.<br><span>You make them yours.</span></h1>
-                <p class="home-intro">Original games, interactive experiences and creative software — crafted to turn bold ideas into something you can play, explore and use.</p>
-                <div class="hero-buttons home-actions">
-                    <button onclick="switchView('games')" class="btn btn-primary home-primary-cta"><span>Explore our games</span><span aria-hidden="true">↗</span></button>
-                    <button onclick="switchView('about')" class="btn btn-secondary home-secondary-cta">Meet the studio <span aria-hidden="true">→</span></button>
-                </div>
-                <div class="home-signature"><span class="home-signature-line"></span> MADE WITH PURPOSE. POWERED BY IMAGINATION.</div>
-            </div>
-            <div class="home-art" aria-label="K210209 Studios visual identity">
-                <div class="home-art-orbit home-orbit-one"></div><div class="home-art-orbit home-orbit-two"></div><div class="home-art-glow"></div>
-                <div class="home-art-frame">
-                    <div class="home-art-top"><span>K210209</span><span>STUDIOS / 001</span></div>
-                    <div class="home-art-mark">K<span>♤</span></div>
-                    <div class="home-art-bottom"><span>CREATE</span><span>DISCOVER</span><span>PLAY</span></div>
-                </div>
-                <div class="home-art-caption"><span class="home-caption-dot"></span> AN INDEPENDENT CREATIVE UNIVERSE</div>
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-tag">Independent Game Development Studio</div>
+            <h1>Building <span>immersive</span><br>games & experiences.</h1>
+            <p>
+                K210209♤ Studios creates unique single-player and multiplayer experiences
+                focused on strategy, survival, atmosphere, and innovation.
+            </p>
+            <div class="hero-buttons">
+                <button onclick="switchView('games')" class="btn btn-primary">Explore Games</button>
+                <button onclick="switchView('about')" class="btn btn-secondary">Learn More</button>
             </div>
         </div>
-        <div class="home-bottom-rule"><span>GAMES</span><i></i><span>EXPERIENCES</span><i></i><span>CREATIVE TOOLS</span></div>
     </section>
 </div>
 
