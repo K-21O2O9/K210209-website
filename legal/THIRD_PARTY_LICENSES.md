@@ -1,6 +1,6 @@
 # K210209 Studios — Third-Party Licence Text Collection
 
-**Prepared:** 13 December 2026
+**Prepared:** 21 December 2026
 
 This file collects upstream licence texts for third-party dependencies identified in the website source, Forge 3D, and the associated project repositories' third-party inventories. It is a convenience copy for attribution and review. It does not grant rights to K210209 Studios original materials, and it is not a complete software bill of materials.
 
