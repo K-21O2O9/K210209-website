@@ -117,7 +117,7 @@ Deno.serve(async (request: Request) => {
 
     // Both verified studio-owner identities are permanent master administrators.
     // Repair their role row automatically so database RLS policies also recognize them.
-    const ownerEmails = new Set(["kingk210209@gmail.com", "k210209.studios@gmail.com"]);
+    const ownerEmails = new Set(["kingk210209@gmail.com"]);
     const email = String(authData.user.email || "").trim().toLowerCase();
     let role: string | null = null;
 
