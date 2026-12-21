@@ -1386,6 +1386,131 @@ footer .footer-links a{display:inline-block;padding:3px 0;line-height:1.6;white-
 
 
 <!-- K210209 typography consistency: keep every interactive label on the studio font -->
+
+<style id="education-mobile-layout">
+/* Mobile-only layout polish for the app library and education folders. */
+@media (max-width:650px) {
+  #view-apps .app-library {
+    width:100%;
+    max-width:100%;
+    margin:14px auto 0;
+    padding:0 2px;
+  }
+  #view-apps .app-library-head {
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  #view-apps .app-library-heading {font-size:1.45rem;line-height:1.2}
+  #view-apps .app-library-note {font-size:.82rem;line-height:1.45}
+  #view-apps .app-library-count {font-size:.72rem;padding:7px 10px;white-space:nowrap}
+  #view-apps .app-library-nav {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:5px;
+    padding:5px;
+    border-radius:14px;
+  }
+  #view-apps .app-library-tab {
+    min-width:0;
+    min-height:66px;
+    flex-direction:column;
+    justify-content:center;
+    gap:5px;
+    padding:8px 4px;
+    text-align:center;
+    border-radius:10px;
+  }
+  #view-apps .app-library-tab-icon {
+    width:29px;height:29px;flex:0 0 29px;
+    border-radius:8px;font-size:1rem;
+  }
+  #view-apps .app-library-tab-title {font-size:.78rem;line-height:1.15}
+  #view-apps .app-library-tab-meta {font-size:.62rem;line-height:1.2;margin-top:2px}
+  #view-apps .app-library-tab[aria-selected="true"]::after {left:9px;right:9px;bottom:-6px}
+  #view-apps .app-library-stage {margin-top:13px;min-height:0}
+  #view-apps .app-library-panel > h3 {font-size:1.2rem;margin:5px 0 14px}
+  #view-apps .app-library-panel .app-subcategory {
+    margin:16px 0 20px;
+    padding-left:10px;
+  }
+  #view-apps .app-subcategory h4 {
+    font-size:1.12rem;
+    line-height:1.25;
+    margin-bottom:12px;
+  }
+  #view-apps .education-folder-list {gap:9px;margin-top:10px}
+  #view-apps .education-folder {border-radius:13px}
+  #view-apps .education-folder > summary {
+    min-height:54px;
+    padding:13px 14px;
+    gap:8px;
+    font-size:.98rem;
+  }
+  #view-apps .education-folder-count {font-size:.68rem;text-align:right}
+  #view-apps .education-folder-body {padding:0 10px 12px}
+  #view-apps .education-folder .games-grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+    margin-top:8px;
+  }
+  #view-apps .education-folder .game-card {
+    display:grid;
+    grid-template-columns: minmax(82px,27%) minmax(0,1fr);
+    min-width:0;
+    border-radius:13px;
+  }
+  #view-apps .education-folder .game-banner {
+    height:100%;
+    min-height:112px;
+    padding:8px 5px;
+    font-size:.86rem;
+    line-height:1.25;
+    letter-spacing:.5px;
+    overflow-wrap:anywhere;
+  }
+  #view-apps .education-folder .game-info {
+    min-width:0;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  #view-apps .education-folder .game-info h3 {
+    font-size:1rem;
+    line-height:1.2;
+    margin:0 0 6px;
+    overflow-wrap:anywhere;
+  }
+  #view-apps .education-folder .game-info p {
+    font-size:.78rem;
+    line-height:1.45;
+    margin:0 0 10px;
+    overflow-wrap:anywhere;
+  }
+  #view-apps .education-folder .download-btn {
+    padding:8px 11px;
+    border-radius:9px;
+    font-size:.76rem;
+    line-height:1.2;
+  }
+  #view-apps .education-folder .game-info > div {gap:7px!important}
+  #view-apps .app-library-panel .empty-state {
+    display:block;
+    width:100%;
+    padding:14px;
+    font-size:.84rem;
+    line-height:1.5;
+  }
+}
+@media (max-width:360px) {
+  #view-apps .education-folder .game-card {grid-template-columns:76px minmax(0,1fr)}
+  #view-apps .education-folder .game-banner {font-size:.76rem;min-height:104px}
+  #view-apps .education-folder .game-info {padding:10px}
+  #view-apps .education-folder .game-info p {font-size:.74rem}
+  #view-apps .education-folder .download-btn {font-size:.72rem;padding:7px 9px}
+}
+</style>
+
 <style id="site-font-consistency">
   /* Body text already uses Pixelify Sans; native controls need an explicit font. */
   button,
@@ -1919,13 +2044,11 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 </style>
 <div class="app-subcategory">
   <h4>O-LEVEL</h4>
-  <p style="color:#999;line-height:1.6;margin:0 0 12px">Choose a subject to open its study notes and related interactive learning resources.</p>
   <div class="education-folder-list">
     <details class="education-folder">
       <summary><span>Physics</span><span class="education-folder-count">4 learning resources</span></summary>
       <div class="education-folder-body">
-        <div class="education-notes"><strong>Physics — Starter Notes</strong><br>**Core ideas:** Physics explains matter, energy and their interactions. Electricity involves charge, current, potential difference and resistance; use circuit relationships carefully and distinguish series from parallel circuits. Magnetism describes fields and forces around magnets and current-carrying conductors. For moments, turning effect = force × perpendicular distance from the pivot. For lenses, use ray diagrams to trace image formation and identify focal points.</div>
-        <div class="games-grid"><div class="game-card">
+<div class="games-grid"><div class="game-card">
                             <div class="game-banner" style="background:linear-gradient(135deg, #ffcc00, #cc0000, #0a0a0a);">
                                 FLUX CORE
                             </div>
@@ -1978,8 +2101,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     <details class="education-folder">
       <summary><span>Mathematics</span><span class="education-folder-count">4 learning resources</span></summary>
       <div class="education-folder-body">
-        <div class="education-notes"><strong>Mathematics — Starter Notes</strong><br>**Core ideas:** Show each step clearly and check units, signs and domain restrictions. A vector has magnitude and direction; resolve it into components before adding or subtracting. Graphs communicate relationships between variables, so identify intercepts, gradients and asymptotes. Integration reverses differentiation; include the constant of integration for indefinite integrals and use limits for definite integrals.</div>
-        <div class="games-grid"><div class="game-card">
+<div class="games-grid"><div class="game-card">
                             <div class="game-banner" style="background:linear-gradient(135deg, #00a300, #cc0000, #0a0a0a);">
                                 MATHS-EXPLORER
                             </div>
@@ -2032,8 +2154,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     <details class="education-folder">
       <summary><span>Chemistry</span><span class="education-folder-count">1 learning resource</span></summary>
       <div class="education-folder-body">
-        <div class="education-notes"><strong>Chemistry — Starter Notes</strong><br>**Core ideas:** Reaction rate describes how quickly reactants are converted into products. Rate is affected by factors such as concentration, temperature, surface area and catalysts. In a reversible reaction at dynamic equilibrium, forward and reverse reaction rates are equal while concentrations remain constant. A catalyst changes the rate of reaching equilibrium, not the equilibrium position.</div>
-        <div class="games-grid"><div class="game-card">
+<div class="games-grid"><div class="game-card">
                             <div class="game-banner" style="background:linear-gradient(135deg, #0066ff, #cc0000, #0a0a0a);">
                                 EQUILIBRIUM
                             </div>
@@ -2050,8 +2171,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     <details class="education-folder">
       <summary><span>Biology</span><span class="education-folder-count">1 learning resource</span></summary>
       <div class="education-folder-body">
-        <div class="education-notes"><strong>Biology — Starter Notes</strong><br>**Core ideas:** Enzymes are biological catalysts that speed up reactions without being used up. Their active sites bind specific substrates. Temperature and pH affect enzyme activity; conditions away from the optimum can reduce activity, and extreme conditions may denature the enzyme and alter its active site.</div>
-        <div class="games-grid"><div class="game-card">
+<div class="games-grid"><div class="game-card">
                             <div class="game-banner" style="background:linear-gradient(135deg, #ffffff, #90ee90, #0a0a0a);">
                                 ENZYMES
                             </div>
@@ -2068,8 +2188,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     <details class="education-folder">
       <summary><span>Computer</span><span class="education-folder-count">1 learning resource</span></summary>
       <div class="education-folder-body">
-        <div class="education-notes"><strong>Computer — Starter Notes</strong><br>**Core ideas:** Digital logic uses binary values, 0 and 1. AND outputs 1 only when both inputs are 1; OR outputs 1 when at least one input is 1; NOT reverses its input. A truth table lists every input combination and the corresponding output. Combine gates to represent more complex logical expressions.</div>
-        <div class="games-grid"><div class="game-card">
+<div class="games-grid"><div class="game-card">
                             <div class="game-banner" style="background:linear-gradient(135deg, #004d00, #008000, #0a0a0a);">
                                 BOOLEX
                             </div>
@@ -2089,7 +2208,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   <h4>A-LEVEL</h4>
   <details class="education-folder">
     <summary><span>A-LEVEL</span><span class="education-folder-count">Main folder</span></summary>
-    <div class="education-folder-body"><p style="color:#999;line-height:1.6">A-Level folder created. Subject folders and notes have not been added.</p></div>
+    <div class="education-folder-body"></div>
   </details>
 </div>
 
