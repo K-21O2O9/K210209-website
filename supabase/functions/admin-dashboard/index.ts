@@ -121,7 +121,7 @@ Deno.serve(async (request: Request) => {
 
     // The two verified studio-owner identities are the master-admin allowlist.
     // Self-heal their role records before continuing so database RLS stays aligned.
-    const ownerEmails = new Set(["kingk210209@gmail.com", "k210209.studios@gmail.com"]);
+    const ownerEmails = new Set(["kingk210209@gmail.com"]);
     const email = String(authData.user.email || "").trim().toLowerCase();
     if (!ownerEmails.has(email)) {
       return jsonResponse({ error: "Master administrator access required." }, 403, origin);
