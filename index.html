@@ -1760,6 +1760,183 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
         footer .footer-links a { transition:none; }
     }
 </style>
+
+<style id="sitewide-mobile-layout-v2">
+/* Site-wide phone layout refinement. Content, cards, links and feature logic remain intact. */
+@media (max-width:650px) {
+  body { overflow-x:hidden; }
+  nav { padding:12px 5%; gap:16px; min-height:58px; }
+  .menu-icon { font-size:1.7rem; line-height:1; }
+  .logo { font-size:1.12rem; letter-spacing:.4px; }
+  .side-menu { padding-top:66px; }
+  .side-menu a { padding:15px 25px; font-size:1.12rem; }
+  .side-menu a:hover { padding-left:30px; }
+
+  section { padding:42px 5%; }
+  .section-title { font-size:clamp(1.55rem,6vw,2rem); line-height:1.16; margin-bottom:15px; overflow-wrap:anywhere; }
+  /* Remove helper descriptions beneath section headings, not descriptions inside cards. */
+  .section-sub { display:none!important; }
+
+  .hero {
+    min-height:calc(82svh - 58px);
+    min-height:calc(82vh - 58px);
+    padding:42px 6%;
+  }
+  .hero-content { width:100%; max-width:100%; }
+  .hero-tag { font-size:.72rem; padding:7px 12px; margin-bottom:20px; }
+  .hero h1 { font-size:clamp(2.25rem,10vw,3.15rem); line-height:1.08; margin-bottom:18px; overflow-wrap:anywhere; }
+  .hero p { font-size:.94rem; line-height:1.65; margin-bottom:26px; }
+  .hero-buttons { gap:10px; }
+  .hero-buttons .btn { flex:1 1 135px; padding:12px 14px; text-align:center; font-size:.9rem; }
+
+  .about-box { padding:22px 17px; border-radius:18px; line-height:1.7; }
+  .about-box p { font-size:.92rem; }
+  #view-about .about-box { margin-bottom:25px!important; }
+  #view-about .studio-center-node { max-width:300px!important; }
+
+  .games-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .game-card { border-radius:16px; }
+  .game-card:hover { transform:none; }
+  .game-banner { height:145px; min-height:120px; font-size:1.35rem; letter-spacing:1px; }
+  .game-info { padding:17px; }
+  .game-info h3 { font-size:1.16rem; line-height:1.25; margin-bottom:8px; overflow-wrap:anywhere; }
+  .game-info p { font-size:.88rem; line-height:1.55; margin-bottom:15px; overflow-wrap:anywhere; }
+  .download-btn { padding:10px 14px; font-size:.84rem; border-radius:10px; }
+  .game-info > div[style*="display:flex"] { gap:8px!important; }
+
+  .account-container { width:100%; max-width:100%; padding:19px!important; border-radius:17px; }
+  #view-news .account-container { margin-left:auto!important; margin-right:auto!important; }
+  #view-news .account-container > div[style*="text-align: center"] { margin-bottom:20px!important; }
+  #view-news .account-container > div[style*="text-align: center"] h3 { font-size:1.35rem!important; }
+  #view-news .account-container > div[style*="text-align: center"] p { font-size:.96rem!important; }
+  .news-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .news-tab-btn { min-width:0; padding:11px 8px; font-size:.82rem; }
+  #news-content-ideas > p { font-size:.88rem!important; line-height:1.55!important; margin-bottom:20px!important; }
+  #news-content-ideas > div[style*="max-width: 700px"] { padding:18px!important; margin-bottom:25px!important; }
+
+  .pixel-shelf-container { margin:18px auto 0; padding:8px 0; }
+  .shelf-scroll-area { height:260px; gap:14px; padding:28px 20px 12px; }
+  .game-case { width:150px; height:205px; }
+  .game-case.selected { transform:translateY(-12px) scale(1.035); }
+  .game-info-panel { padding:19px; margin:20px 0 0; border-radius:14px; }
+  .panel-header { gap:10px; flex-wrap:wrap; padding-bottom:14px; }
+  .panel-header h3 { font-size:1.2rem; overflow-wrap:anywhere; }
+  .panel-desc { font-size:.88rem; line-height:1.55; }
+  .panel-actions { gap:8px; flex-wrap:wrap; }
+
+  #view-apps .app-library { width:100%; max-width:100%; margin:12px auto 0; padding:0; }
+  #view-apps .app-library-head { align-items:center; gap:8px; margin-bottom:12px; }
+  #view-apps .app-library-kicker { font-size:.65rem; letter-spacing:1.8px; margin-bottom:5px; }
+  #view-apps .app-library-heading { font-size:1.25rem; line-height:1.2; }
+  #view-apps .app-library-note,
+  #view-apps .app-library-tab-meta,
+  #view-apps .education-folder-count { display:none!important; }
+  #view-apps .app-library-count { font-size:.68rem; padding:6px 9px; }
+  #view-apps .app-library-nav { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:5px; border-radius:13px; }
+  #view-apps .app-library-tab { min-width:0; min-height:48px; justify-content:center; gap:4px; padding:9px 3px; text-align:center; border-radius:9px; }
+  #view-apps .app-library-tab-icon { width:25px; height:25px; flex:0 0 25px; font-size:.9rem; border-radius:7px; }
+  #view-apps .app-library-tab-title { font-size:.76rem; line-height:1.15; overflow-wrap:anywhere; }
+  #view-apps .app-library-tab[aria-selected="true"]::after { left:8px; right:8px; bottom:-6px; }
+  #view-apps .app-library-stage { margin-top:12px; min-height:0; }
+  #view-apps .app-library-panel { min-width:0; }
+  #view-apps .app-library-panel.active:not([hidden]) { display:block!important; }
+  #view-apps .app-library-panel[hidden] { display:none!important; }
+  #view-apps .app-library-panel > h3 { font-size:1.18rem; margin:4px 0 12px; }
+  #view-apps .app-subcategory { margin:13px 0 17px; padding-left:9px; }
+  #view-apps .app-subcategory h4 { font-size:1.02rem; margin-bottom:9px; }
+  #view-apps .education-folder-list { gap:8px; margin-top:8px; }
+  #view-apps .education-folder { border-radius:12px; }
+  #view-apps .education-folder > summary { min-height:46px; padding:11px 12px; font-size:.9rem; }
+  #view-apps .education-folder-body { padding:0 8px 10px; }
+  #view-apps .education-folder .games-grid { grid-template-columns:minmax(0,1fr); gap:9px; margin-top:7px; }
+  #view-apps .education-folder .game-card { display:grid; grid-template-columns:minmax(76px,25%) minmax(0,1fr); min-width:0; border-radius:11px; }
+  #view-apps .education-folder .game-banner { height:100%; min-height:100px; padding:7px 4px; font-size:.75rem; line-height:1.2; letter-spacing:0; overflow-wrap:anywhere; }
+  #view-apps .education-folder .game-info { min-width:0; padding:10px; }
+  #view-apps .education-folder .game-info h3 { font-size:.92rem; margin:0 0 5px; }
+  #view-apps .education-folder .game-info p { font-size:.75rem; line-height:1.4; margin:0 0 8px; }
+  #view-apps .education-folder .download-btn { padding:7px 9px; font-size:.72rem; }
+  #view-apps .app-library-panel .game-card { min-width:0; }
+  #view-apps #folder-content-entertainment .game-card,
+  #view-apps #folder-content-utility .game-card { grid-template-columns:minmax(85px,28%) minmax(0,1fr); }
+  #view-apps #folder-content-entertainment .game-banner,
+  #view-apps #folder-content-utility .game-banner { height:100%; min-height:112px; font-size:.86rem; }
+  #view-apps #folder-content-entertainment .game-info,
+  #view-apps #folder-content-utility .game-info { padding:12px; }
+  #view-apps #folder-content-entertainment .game-info p,
+  #view-apps #folder-content-utility .game-info p { font-size:.78rem; line-height:1.45; margin-bottom:10px; }
+
+  #view-beta .games-grid { grid-template-columns:minmax(0,1fr); }
+  .devlog-container { width:100%; }
+  .devlog-entry { padding:17px!important; margin-bottom:13px; }
+  .devlog-title { font-size:1.08rem!important; line-height:1.3; }
+  .devlog-content { font-size:.88rem; line-height:1.55; }
+  .contact-container { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+  .email-box,.whatsapp-box { width:100%; min-width:0; padding:18px!important; border-radius:15px; }
+  .email-box a { overflow-wrap:anywhere; font-size:.92rem; }
+  .whatsapp-box p { font-size:.86rem; line-height:1.5; }
+  .whatsapp-link { display:inline-flex; justify-content:center; max-width:100%; text-align:center; }
+
+  #view-profile .account-container > div[style*="padding: 35px"] { padding:18px!important; }
+  #view-profile .account-container h3 { font-size:1.3rem!important; line-height:1.25; }
+  #view-profile .account-container p { font-size:.9rem!important; line-height:1.5; }
+  #view-profile .advantages-table { margin-bottom:20px!important; }
+  #view-profile .advantages-table td { padding-bottom:15px; font-size:.86rem; line-height:1.5; }
+  #view-profile .advantages-table th { font-size:.9rem; }
+  #view-profile .form-input { padding:12px 13px; font-size:.9rem; }
+  #view-profile .account-container .btn { font-size:.86rem; padding:12px 13px!important; }
+  #view-rules .account-container { padding:17px!important; }
+  #view-rules .advantages-table td { font-size:.86rem; line-height:1.5; padding-bottom:15px; }
+  #view-rules .account-container > div[style*="margin-top: 35px"] { margin-top:20px!important; padding:17px!important; }
+  #view-forum .forum-container { width:100%; height:72vh; min-height:390px; border-radius:14px; }
+  #view-forum .forum-messages { padding:12px; }
+  #view-forum .forum-input-area { padding:10px; gap:8px; }
+  #view-forum .forum-input-area .form-input { min-width:0; }
+  #view-forum .forum-input-area button { width:100%; }
+  #view-admin .admin-db-container { padding:15px!important; margin-bottom:16px!important; }
+  #view-admin .admin-db-container h3 { font-size:1.08rem!important; line-height:1.3; }
+  #view-admin .admin-db-container > div { padding:13px!important; }
+  #view-admin #adminUserCountValue { font-size:2rem!important; }
+  #view-admin #adminSignedInEmailList { padding:7px!important; }
+
+  footer { margin-top:22px; padding:14px 10px 16px; gap:7px; }
+  footer > p { font-size:.76rem; line-height:1.4; }
+  footer .footer-legal-resources { width:100%; max-width:100%; padding:11px 9px; border-radius:12px; }
+  footer .footer-legal-heading { margin:0 0 8px; }
+  footer .footer-legal-heading h2 { font-size:.78rem; }
+  footer .footer-legal-heading p,
+  footer .footer-links a span { display:none!important; }
+  footer .footer-links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  footer .footer-links a { min-height:0; padding:9px 6px; gap:0; border-radius:8px; text-align:center; }
+  footer .footer-links a strong { font-size:.7rem; line-height:1.25; overflow-wrap:anywhere; }
+  .footer-certificates { width:100%; margin-top:3px; }
+  .footer-certificates h2 { font-size:.82rem; margin-bottom:7px; }
+  .footer-certificate-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .footer-certificate { padding:9px 7px; border-radius:9px; }
+  .footer-certificate .certificate-type { font-size:.61rem; }
+  .footer-certificate strong { font-size:.72rem; }
+  .footer-certificate small { font-size:.64rem; line-height:1.35; }
+  .footer-certificate a { margin-top:6px; font-size:.68rem; }
+  .footer-certificate:last-child { grid-column:1 / -1; }
+}
+@media (max-width:380px) {
+  nav { padding-left:4%; padding-right:4%; gap:11px; }
+  .logo { font-size:1rem; }
+  section { padding-left:4%; padding-right:4%; }
+  .hero h1 { font-size:2.15rem; }
+  #view-apps .app-library-tab-title { font-size:.69rem; }
+  #view-apps #folder-content-entertainment .game-card,
+  #view-apps #folder-content-utility .game-card { grid-template-columns:72px minmax(0,1fr); }
+  #view-apps #folder-content-entertainment .game-info,
+  #view-apps #folder-content-utility .game-info { padding:9px; }
+  #view-apps #folder-content-entertainment .game-info p,
+  #view-apps #folder-content-utility .game-info p { font-size:.73rem; }
+  .footer-certificate:last-child { grid-column:1 / -1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .game-card,.download-btn,.app-library-tab { transition:none!important; }
+}
+</style>
+
 </head>
 
 <body>
