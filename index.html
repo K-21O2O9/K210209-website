@@ -274,10 +274,10 @@ section{
     background:#1a1a1a;
 }
 .about-box{
-    background:linear-gradient(180deg,#111,#0b0b0b);
-    border:1px solid rgba(255,255,255,0.06);
-    padding:45px;
-    border-radius:28px;
+    background:transparent;
+    border:0;
+    padding:0;
+    border-radius:0;
     line-height:1.9;
     color:#b5b5b5;
 }
@@ -1806,7 +1806,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   .hero-buttons { gap:10px; }
   .hero-buttons .btn { flex:1 1 135px; padding:12px 14px; text-align:center; font-size:.9rem; }
 
-  .about-box { padding:22px 17px; border-radius:18px; line-height:1.7; }
+  .about-box { padding:0; border-radius:0; line-height:1.7; }
   .about-layout { grid-template-columns:minmax(0,1fr); gap:22px; }
   .about-image-box .studio-center-node { max-width:300px!important; }
   .about-box p { font-size:.92rem; }
@@ -1967,13 +1967,12 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     width: min(1120px, 100%);
     max-width: 1120px;
     margin: 0 auto;
-    padding: clamp(26px, 5vw, 58px);
-    transform: scale(.83);
-    border: 1px solid rgba(255,255,255,.09);
-    border-left: 3px solid #a41720;
-    border-radius: 22px;
-    background: linear-gradient(125deg, rgba(30,10,12,.82), rgba(9,9,9,.88) 58%);
-    box-shadow: 0 28px 90px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.035);
+    padding: 0;
+    transform: none;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 #view-home .home-structure .hero-tag { margin-bottom: 34px; }
 #view-home .home-structure-main {
@@ -2006,7 +2005,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 #view-home .home-structure .btn { text-align: center; }
 @media (max-width: 760px) {
     #view-home .hero { min-height: auto; padding: 52px 6% 64px; }
-    #view-home .home-structure { padding: 27px 22px; border-radius: 18px; }
+    #view-home .home-structure { padding: 0; border-radius: 0; }
     #view-home .home-structure .hero-tag { margin-bottom: 26px; }
     #view-home .home-structure-main { grid-template-columns: 1fr; gap: 24px; }
     #view-home .home-structure h1 { font-size: clamp(2.65rem,12vw,4rem); }
