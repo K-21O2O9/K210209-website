@@ -282,6 +282,23 @@ section{
     color:#b5b5b5;
 }
 
+.about-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:center;
+    gap:28px;
+}
+.about-image-box{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-width:0;
+}
+.about-layout .about-box{
+    margin:0;
+    min-width:0;
+}
+
 /* =========================================
    5. GAMES - EXISTING GRID FOR APPS COMPATIBILITY
 ========================================= */
@@ -1790,6 +1807,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   .hero-buttons .btn { flex:1 1 135px; padding:12px 14px; text-align:center; font-size:.9rem; }
 
   .about-box { padding:22px 17px; border-radius:18px; line-height:1.7; }
+  .about-layout { grid-template-columns:minmax(0,1fr); gap:22px; }
+  .about-image-box .studio-center-node { max-width:300px!important; }
   .about-box p { font-size:.92rem; }
   #view-about .about-box { margin-bottom:25px!important; }
   #view-about .studio-center-node { max-width:300px!important; }
@@ -2165,24 +2184,25 @@ nav .site-fullscreen-button{flex:0 0 auto;margin-left:auto}
     <section id="about">
         <h2 class="section-title">About <span>K210209♤ Studios</span></h2>
         
-        <div class="about-box" style="text-align: center; margin-bottom: 50px;">
-            <p style="text-align: center; margin: 0; line-height: 1.8;">
-                K210209♤ Studios is an independent game and software development studio based in Mauritius. We create original browser games, interactive experiences, educational tools and free creative software.
-                <br><br>
-                The studio explores strategy, survival, fantasy,
-                and experimental gameplay systems.
-                <br><br>
-                Every project is designed with passion,
-                creativity, and atmosphere by a solo developer.
-            </p>
-        </div>
-
-        <div style="display: flex; justify-content: center;">
-            <div class="studio-center-node" style="width: 100%; max-width: 360px;">
-                <div class="studio-name-top">K210209♤</div>
-                <div class="studio-image-wrapper">
-                    <img src="file_00000000c80481f4940bf222778e869d.png.file_00000000c80481f4940bf222778e869d.png" alt="K210209♤ Studios" style="width: 100%; border-radius: 14px; box-shadow: 0 5px 20px rgba(0,0,0,0.6);">
+        <div class="about-layout">
+            <div class="about-image-box">
+                <div class="studio-center-node" style="width: 100%; max-width: 360px; margin: 0 auto;">
+                    <div class="studio-name-top">K210209♤</div>
+                    <div class="studio-image-wrapper">
+                        <img src="file_00000000c80481f4940bf222778e869d.png.file_00000000c80481f4940bf222778e869d.png" alt="K210209♤ Studios" style="width: 100%; border-radius: 14px; box-shadow: 0 5px 20px rgba(0,0,0,0.6);">
+                    </div>
                 </div>
+            </div>
+            <div class="about-box">
+                <p style="text-align: center; margin: 0; line-height: 1.8;">
+                    K210209♤ Studios is an independent game and software development studio based in Mauritius. We create original browser games, interactive experiences, educational tools and free creative software.
+                    <br><br>
+                    The studio explores strategy, survival, fantasy,
+                    and experimental gameplay systems.
+                    <br><br>
+                    Every project is designed with passion,
+                    creativity, and atmosphere by a solo developer.
+                </p>
             </div>
         </div>
     </section>
