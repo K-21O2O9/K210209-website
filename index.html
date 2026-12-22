@@ -5243,5 +5243,36 @@ function closeGameOverlay() {
     });
 })();
 </script>
+
+
+<style id="immersive-text-surfaces">
+/* Present text-led panels directly on the page background without changing their content or behaviour. */
+.about-box,
+.game-info-panel,
+.email-box,
+.whatsapp-box,
+.guide-content,
+.terms-content,
+.team-card,
+.message-content-wrapper,
+.empty-state,
+footer .footer-legal-resources,
+footer .footer-links a,
+.footer-certificate,
+#news-content-ideas > div[style*="max-width: 700px"] {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+.panel-header,
+.terms-footer {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+</style>
+
 </body>
 </html>
