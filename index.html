@@ -2111,6 +2111,15 @@ nav .site-fullscreen-button{flex:0 0 auto;margin-left:auto}
   #view-apps #folder-content-utility .game-info { min-width:0; overflow-wrap:anywhere; }
 }
 </style>
+<style id="footer-legal-immersive">
+footer .footer-legal-resources{width:min(100%,760px)!important;margin:18px auto 0!important;padding:0!important;text-align:center!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+footer .footer-legal-resources>h2{margin:0 0 8px!important;color:#eee;font-size:.9rem;letter-spacing:.1em}
+footer .footer-legal-resources>p{margin:0 auto 12px!important;max-width:680px;color:#aaa;font-size:.8rem;line-height:1.65}
+footer .footer-legal-resources .footer-links{display:flex!important;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px!important;width:100%;background:transparent!important;border:0!important;padding:0!important}
+footer .footer-legal-resources .footer-links a{display:inline!important;min-height:0!important;padding:2px 0!important;margin:0!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#d0d0d0!important;text-decoration:underline;text-decoration-color:rgba(255,85,85,.45);text-underline-offset:4px;font-size:.78rem;line-height:1.5}
+footer .footer-legal-resources .footer-links a:hover{background:transparent!important;color:#ff7777!important;border:0!important}
+@media(max-width:650px){footer .footer-legal-resources{padding:0!important}footer .footer-legal-resources .footer-links{display:flex!important;gap:8px 14px!important}footer .footer-legal-resources .footer-links a{min-height:0!important;padding:2px 0!important;font-size:.75rem}}
+</style>
 </head>
 
 <body>
@@ -2706,19 +2715,40 @@ nav .site-fullscreen-button{flex:0 0 auto;margin-left:auto}
         <p class="section-sub">Latest updates, patch notes, and behind-the-scenes development progress.</p>
         <div class="devlog-container">
             <div class="devlog-entry">
+                <span class="devlog-date">December 22, 2026</span>
+                <h3 class="devlog-title">Website Refinement · Education, Legal & Interface Updates</h3>
+                <div class="devlog-content">
+                    <p><strong>Education:</strong> O Level syllabus resources and subject links were added to the Education area. Subject preview windows were removed; the available Open PDF and Download actions were retained. External embedded previews were removed to avoid blocked-content and connection errors.</p>
+                    <p><strong>Legal and policies:</strong> The Legal &amp; Policies hub was added and expanded with website terms, privacy information, copyright and licensing notes, third-party licence notices, security reporting guidance, disclaimers and a project legal archive. Legal content is being integrated into the website's immersive, borderless presentation.</p>
+                    <p><strong>Website presentation:</strong> The Learn More layout was rearranged, with the image and text positions switched. Decorative content boxes and panels were removed in favour of text integrated directly into the page background. Game information text received smoother fade transitions.</p>
+                    <p><strong>Fullscreen navigation:</strong> Legal pages open within the existing website overlay so the current fullscreen session can remain active. The in-page Back to website control was removed; the overlay's X remains the way to close the legal view.</p>
+                    <p><strong>Maintenance:</strong> The site continues to receive targeted fixes for navigation, embedded content, mobile layout, account access and the presentation of existing features. Changes are kept scoped to the affected areas.</p>
+                </div>
+            </div>
+            <div class="devlog-entry">
+                <span class="devlog-date">December 21, 2026</span>
+                <h3 class="devlog-title">Account, Support & Content Maintenance</h3>
+                <div class="devlog-content">
+                    <p><strong>Account access:</strong> Sign-in requirements were applied across the website experience. Administrative access was restricted to the designated administrator account, and the secure sign-out control was targeted for correction.</p>
+                    <p><strong>Customer Care:</strong> The private customer-care chat loading experience was investigated and corrected so that the section can display its intended data instead of remaining indefinitely on a loading message.</p>
+                    <p><strong>Games and apps:</strong> Game navigation was cleaned up, and unnecessary source-code links were removed from app listings. Existing game and app entries remain available through their website sections.</p>
+                    <p><strong>News:</strong> The previous video display setup was replaced during troubleshooting of blocked embeds and player configuration errors. Video availability remains dependent on the source provider's playback permissions.</p>
+                    <p><strong>Legal presentation:</strong> The website's legal and policy resources were consolidated into a dedicated hub, with project-specific records and third-party notices linked from the site.</p>
+                </div>
+            </div>
+            <div class="devlog-entry">
                 <span class="devlog-date">December 20, 2026</span>
                 <h3 class="devlog-title">Horizon Rush V2 Added · Studio Improvement Phase</h3>
                 <div class="devlog-content">
-                    <p>Horizon Rush V2 has been added to the Games section and is now available to play from the website.</p>
-                    <p>The multiplier feature has also been added, but it is still being tested and may change as testing continues.</p>
-                    <p>For now, no new games or apps will be released. Development will focus on reviewing, polishing, fixing, and improving the existing games, apps, and website experience.</p>
+                    <p>Horizon Rush V2 was added to the Games section and made available to play from the website. A multiplier feature was also added and remains subject to testing.</p>
+                    <p>Development moved into an improvement phase focused on reviewing, polishing, fixing and improving existing games, apps and the website rather than announcing new releases.</p>
                 </div>
             </div>
             <div class="devlog-entry">
                 <span class="devlog-date">August 2, 2026</span>
                 <h3 class="devlog-title">Site Launch & Dev Log Added</h3>
                 <div class="devlog-content">
-                    <p>Welcome to the new K210209♤ Studios website! We've just implemented the new Developer Log system to keep everyone updated. Moving forward, we'll be posting news here as well.</p>
+                    <p>The K210209♤ Studios website launched with a Developer Log to publish updates, patch notes and development progress.</p>
                 </div>
             </div>
         </div>
@@ -3465,15 +3495,13 @@ K210209♤ Studios<br>
 <footer aria-label="Website footer">
     <p>© 2026 K210209♤ Studios — All Rights Reserved</p>
     <section class="footer-legal-resources" aria-labelledby="footer-legal-title">
-        <div class="footer-legal-heading">
-            <h2 id="footer-legal-title">LEGAL &amp; POLICIES</h2>
-            <p>Official studio policies, security guidance and project documentation.</p>
-        </div>
+        <h2 id="footer-legal-title">LEGAL &amp; POLICIES</h2>
+        <p>Website terms, privacy information, copyright and licensing conditions, third-party notices, security reporting and project-specific legal records.</p>
         <nav class="footer-links" aria-label="Legal and support resources">
-            <a href="legal.html"><strong>Legal &amp; Policies</strong><span>Website terms and privacy</span></a>
-            <a href="legal.html#security"><strong>Security Reporting</strong><span>Report vulnerabilities responsibly</span></a>
-            <a href="legal.html#archive"><strong>Project Legal Archive</strong><span>Project-specific legal records</span></a>
-            <a href="legal.html#third-party"><strong>Third-Party Licences</strong><span>External software and asset notices</span></a>
+            <a href="legal.html">Legal &amp; Policies</a>
+            <a href="legal.html#security">Security Reporting</a>
+            <a href="legal.html#archive">Project Legal Archive</a>
+            <a href="legal.html#third-party">Third-Party Licences</a>
         </nav>
     </section>
     <section class="footer-certificates" aria-label="TLS certificate chain">
