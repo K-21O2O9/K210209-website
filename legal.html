@@ -53,10 +53,23 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 @media(max-width:760px){.resource-grid{grid-template-columns:1fr}.resource-card{min-height:0}.resource-action{padding-top:12px}}
 @media(max-width:560px){header{align-items:center}.brand{font-size:.85rem}.back{font-size:.82rem;padding:8px 10px}main{margin-top:34px}section{padding:21px 17px}.nav{gap:7px}.nav a{font-size:.8rem;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+/* Remove decorative containers from all legal reading and navigation content. */
+.notice,.resource-card,.nav,.nav a,.project,.project-links a,section{
+ background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+section{padding:clamp(18px,2.5vw,28px) 0;margin:20px 0}
+.resource-card{padding:18px 0;min-height:0}
+.nav{padding:10px 0}
+.nav a,.project-links a{padding:8px 10px}
+.project{padding:14px 0}
+.notice{padding:12px 0;margin:20px 0}
+section:target{border-color:transparent!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){.resource-card,.nav a,.project-links a{transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="brand">K210209♤ <span>STUDIOS</span></div><a class="back" href="index.html">← Back to website</a></header>
+<header><div class="brand">K210209♤ <span>STUDIOS</span></div><a class="back" href="index.html" id="legalBackToWebsite">← Back to website</a></header>
 <main>
 <div class="eyebrow">Official information · Revision 2 · 13 December 2026</div>
 <h1>Legal <span>& Policies</span></h1>
@@ -172,5 +185,8 @@ footer{border-top:1px solid var(--line);padding:25px 5vw;text-align:center;color
 </section>
 </main>
 <footer>© 2026 K210209 Studios · Original materials reserved to their respective rights holders.</footer>
+<script id="legal-immersive-background">
+(function(){const back=document.getElementById("legalBackToWebsite");if(back)back.addEventListener("click",function(event){if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:"k210209-close-legal"},window.location.origin);}});})();
+</script>
 </body>
 </html>
