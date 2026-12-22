@@ -1639,28 +1639,32 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 ]
 </script>
 <style id="footer-certificate-layout">
-    /* Legal resources are a single, clearly grouped footer section. */
+    /* Legal resource cards use the same visual format as the TLS certificate cards. */
     footer .footer-legal-resources {
         width:min(100%,760px);
-        padding:18px;
-        border:1px solid rgba(255,255,255,.09);
-        border-radius:15px;
-        background:linear-gradient(145deg,rgba(25,18,19,.78),rgba(12,12,12,.82));
-        text-align:left;
+        margin-top:7px;
+        text-align:center;
     }
-    footer .footer-legal-heading { margin:0 0 13px; }
-    footer .footer-legal-heading h2 {
-        margin:0;
-        color:#f0eeee;
-        font-size:.9rem;
+    footer .footer-legal-resources h2 {
+        margin:0 0 11px;
+        color:#e8e8e8;
+        font-size:1rem;
+        font-weight:600;
+        letter-spacing:.04em;
+    }
+    footer .footer-legal-resources .footer-certificate-grid { width:100%; }
+    footer .footer-legal-resources .footer-certificate a {
+        display:block;
+        color:#ff7777;
+        font-size:.84rem;
         font-weight:700;
-        letter-spacing:.1em;
+        line-height:1.4;
+        text-decoration:none;
+        overflow-wrap:anywhere;
     }
-    footer .footer-legal-heading p {
-        margin:4px 0 0;
-        color:#969196;
-        font-size:.78rem;
-        line-height:1.5;
+    footer .footer-legal-resources .footer-certificate a:hover {
+        color:#fff;
+        text-decoration:underline;
     }
     footer .footer-links {
         display:grid;
@@ -1764,10 +1768,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
             grid-template-columns:repeat(2,minmax(0,1fr));
             gap:8px;
         }
-        footer .footer-legal-resources { padding:14px 12px; }
-        footer .footer-links a { padding:10px 8px; min-height:78px; }
-        footer .footer-links a strong { font-size:.78rem; }
-        footer .footer-links a span { font-size:.66rem; }
+        footer .footer-legal-resources { margin-top:5px; }
+        footer .footer-legal-resources .footer-certificate { padding:11px 9px; }
+        footer .footer-legal-resources .footer-certificate a { font-size:.78rem; }
         .footer-certificates { margin-top:5px; }
         .footer-certificate-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
         .footer-certificate { padding:11px 9px; }
@@ -3551,12 +3554,11 @@ K210209♤ Studios<br>
     <p>© 2026 K210209♤ Studios — All Rights Reserved</p>
     <section class="footer-legal-resources" aria-labelledby="footer-legal-title">
         <h2 id="footer-legal-title">LEGAL &amp; POLICIES</h2>
-        <p>Website terms, privacy information, copyright and licensing conditions, third-party notices, security reporting and project-specific legal records.</p>
-        <nav class="footer-links" aria-label="Legal and support resources">
-            <a href="legal.html">Legal &amp; Policies</a>
-            <a href="legal.html#security">Security Reporting</a>
-            <a href="legal.html#archive">Project Legal Archive</a>
-            <a href="legal.html#third-party">Third-Party Licences</a>
+        <nav class="footer-certificate-grid" aria-label="Legal and support resources">
+            <article class="footer-certificate"><a href="legal.html">Legal &amp; Policies</a></article>
+            <article class="footer-certificate"><a href="legal.html#security">Security Reporting</a></article>
+            <article class="footer-certificate"><a href="legal.html#archive">Project Legal Archive</a></article>
+            <article class="footer-certificate"><a href="legal.html#third-party">Third-Party Licences</a></article>
         </nav>
     </section>
     <section class="footer-certificates" aria-label="TLS certificate chain">
