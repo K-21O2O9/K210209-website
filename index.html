@@ -4902,6 +4902,8 @@ function selectGame(index) {
     if(titleEl && typeEl && statusEl && descEl && buttonsEl) {
         // Quick fade-out fade-in effect for the panel
         panelWrap.style.opacity = 0;
+        panelWrap.style.transform = 'translateY(7px)';
+        panelWrap.style.filter = 'blur(2px)';
         setTimeout(() => {
             titleEl.innerHTML = game.title;
             typeEl.innerHTML = game.type;
@@ -4913,6 +4915,8 @@ function selectGame(index) {
             rebindWebGameOverlayEvents();
             
             panelWrap.style.opacity = 1;
+            panelWrap.style.transform = 'translateY(0)';
+            panelWrap.style.filter = 'blur(0)';
         }, 150);
     }
 
@@ -5273,6 +5277,38 @@ footer .footer-links a,
     box-shadow: none !important;
 }
 </style>
+
+
+<style id="legal-fullscreen-overlay-style">
+#legalFullscreenOverlay{position:fixed;inset:0;z-index:20000;display:none;background:#080808}
+#legalFullscreenOverlay.is-open{display:block}
+#legalFullscreenFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#080808}
+#legalFullscreenClose{position:absolute;z-index:2;top:12px;right:14px;min-width:42px;min-height:42px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(8,8,8,.86);color:#fff;font-size:1.35rem;cursor:pointer}
+#legalFullscreenClose:focus-visible{outline:2px solid #ff5555;outline-offset:3px}
+#shelfGameInfoPanel{transition:opacity .34s ease,transform .34s ease,filter .34s ease}
+@media(prefers-reduced-motion:reduce){#shelfGameInfoPanel{transition:none}}
+</style>
+<div id="legalFullscreenOverlay" aria-label="Legal and policies" aria-hidden="true">
+<button id="legalFullscreenClose" type="button" aria-label="Return to website" title="Return to website">×</button>
+<iframe id="legalFullscreenFrame" title="K210209 Studios legal and policies" src="about:blank"></iframe>
+</div>
+<script id="legal-fullscreen-overlay-controller">
+(function(){
+ const overlay=document.getElementById("legalFullscreenOverlay"),frame=document.getElementById("legalFullscreenFrame"),close=document.getElementById("legalFullscreenClose");
+ if(!overlay||!frame||!close)return;
+ function closeLegal(){overlay.classList.remove("is-open");overlay.setAttribute("aria-hidden","true");frame.src="about:blank";document.body.style.overflow="";}
+ close.addEventListener("click",closeLegal);
+ window.addEventListener("message",event=>{if(event.origin===location.origin&&event.data&&event.data.type==="k210209-close-legal")closeLegal();});
+ document.addEventListener("click",event=>{
+  const link=event.target.closest("a[href]");
+  if(!link||link.target==="_blank"||link.hasAttribute("download"))return;
+  const url=new URL(link.href,location.href);
+  if(url.origin!==location.origin||!/(^|\/)legal\.html$/i.test(url.pathname))return;
+  event.preventDefault();frame.src=url.pathname+url.search+url.hash;overlay.classList.add("is-open");overlay.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+ });
+ window.addEventListener("keydown",event=>{if(event.key==="Escape"&&overlay.classList.contains("is-open"))closeLegal();});
+})();
+</script>
 
 </body>
 </html>
