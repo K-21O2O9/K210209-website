@@ -1399,6 +1399,42 @@ footer .footer-links a{display:inline-block;padding:3px 0;line-height:1.6;white-
     .game-info-panel { padding: 25px; margin: 30px 15px 0 15px; }
     .shelf-scroll-area { padding: 30px 20px 0 20px; }
 }
+
+/* Signed-out DEMO showcase */
+#sideMenu [data-auth-only]{display:none}
+#sideMenu [data-signed-out-only]{display:block}
+.demo-hero{position:relative;overflow:hidden;padding:clamp(76px,10vw,130px) 22px 76px;background:radial-gradient(ellipse at 78% 25%,rgba(164,23,32,.25),transparent 42%),linear-gradient(135deg,#101113 0%,#08090a 70%);border-bottom:1px solid rgba(255,255,255,.07)}
+.demo-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 48%,rgba(164,23,32,.07));pointer-events:none}
+.demo-hero-inner,.demo-showcase-section,.demo-join-panel{width:min(1160px,100%);margin:0 auto}
+.demo-hero-inner{position:relative;z-index:1}
+.demo-eyebrow{display:inline-block;color:#ef777d;font-size:.72rem;font-weight:900;letter-spacing:2.5px}
+.demo-hero h2{font-size:clamp(2.6rem,7vw,5.5rem);line-height:1.02;letter-spacing:-2px;margin:22px 0 18px;color:#fff}
+.demo-hero h2 span,.demo-section-heading h2 span,.demo-join-panel h2 span{color:#d83a45}
+.demo-hero-inner>p{max-width:650px;color:#b7b7b7;font-size:1.08rem;line-height:1.85;margin:0}
+.demo-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.demo-preview-note{display:flex;align-items:center;gap:10px;color:#858585;font-size:.8rem;margin-top:28px}
+.demo-preview-note span{width:8px;height:8px;border-radius:50%;background:#d83a45;box-shadow:0 0 14px #d83a45}
+.demo-showcase-section{padding:78px 22px 88px}
+.demo-section-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:30px}
+.demo-section-heading h2{font-size:clamp(2rem,4vw,3rem);margin:10px 0 0;color:#fff}
+.demo-section-heading>p{max-width:420px;color:#999;line-height:1.75;margin:0}
+.demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.demo-card{min-width:0;overflow:hidden;background:linear-gradient(155deg,#17191c,#0d0e10);border:1px solid rgba(255,255,255,.09);border-radius:16px;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.demo-card:hover{transform:translateY(-5px);border-color:rgba(216,58,69,.55);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.demo-card-image{aspect-ratio:16/10;background:#090a0b;overflow:hidden}
+.demo-card-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.demo-card:hover .demo-card-image img{transform:scale(1.035)}
+.demo-card-copy{padding:19px 20px 22px}
+.demo-card-tag{color:#e16b73;font-size:.66rem;font-weight:900;letter-spacing:2px}
+.demo-card-copy h3{color:#f5f5f5;font-size:1.12rem;margin:10px 0 8px}
+.demo-card-copy p{color:#9d9d9d;font-size:.9rem;line-height:1.7;margin:0}
+.demo-join-panel{margin:0 auto 82px;padding:clamp(30px,6vw,66px);text-align:center;border:1px solid rgba(216,58,69,.3);border-radius:20px;background:radial-gradient(ellipse at 50% 0%,rgba(164,23,32,.2),transparent 65%),#101113}
+.demo-join-panel h2{font-size:clamp(2rem,4.5vw,3.5rem);line-height:1.12;color:#fff;margin:16px 0}
+.demo-join-panel p{max-width:660px;margin:0 auto 25px;color:#aaa;line-height:1.8}
+.demo-join-panel small{display:block;color:#777;margin-top:15px}
+@media(max-width:850px){.demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-section-heading{display:block}.demo-section-heading>p{margin-top:12px}}
+@media(max-width:560px){.demo-grid{grid-template-columns:1fr;gap:15px}.demo-hero{padding-top:72px}.demo-hero h2{letter-spacing:-1px}.demo-showcase-section{padding:58px 16px}.demo-card-copy{padding:17px}.demo-join-panel{margin:0 14px 58px;padding:30px 20px}.demo-hero-actions{flex-direction:column;align-items:stretch}.demo-hero-actions .btn,.demo-join-panel .btn{width:100%}}
+
 </style>
 
 
@@ -2134,22 +2170,23 @@ footer .footer-legal-resources .footer-links a:hover{background:transparent!impo
 <!-- Sandwich Side Menu -->
 <div id="sideMenu" class="side-menu">
     <a href="javascript:void(0)" class="close-btn" onclick="closeMenu()">&times;</a>
-    <a href="javascript:void(0)" onclick="switchView('home')">Home</a>
-    <a href="javascript:void(0)" id="menuAccountLink" onclick="switchView('profile')" style="color: #ff3b3b;">Sign In / Register</a>
-    <a href="javascript:void(0)" onclick="switchView('about')">About</a>
-    <a href="javascript:void(0)" onclick="switchView('news')">News</a>
-    <a href="javascript:void(0)" onclick="switchView('devlog')">Dev Log</a>
-    <a href="javascript:void(0)" onclick="switchView('games')">Games</a>
-    <a href="javascript:void(0)" onclick="switchView('apps')">Apps</a> 
-    <a href="javascript:void(0)" onclick="switchView('beta')">Beta</a>
-    <a href="javascript:void(0)" onclick="switchView('rules')">Rules</a>
-    <a href="javascript:void(0)" onclick="switchView('forum')">Customer Care</a>
+    <a href="javascript:void(0)" id="menuHomeLink" onclick="switchView('home')">Home</a>
+    <a href="javascript:void(0)" id="menuAccountLink" onclick="switchView('profile')" style="color: #ff3b3b;">Sign in</a>
+    <a href="javascript:void(0)" id="menuAboutLink" onclick="switchView('about')">About</a>
+    <a href="javascript:void(0)" id="menuDemoLink" data-signed-out-only onclick="switchView('demo')" style="color:#ff7777;">Demo</a>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('news')">News</a>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('devlog')">Dev Log</a>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('games')">Games</a>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('apps')">Apps</a> 
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('beta')">Beta</a>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('rules')">Rules</a>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('forum')">Customer Care</a>
     
     <!-- Hidden Admin Section in Menu -->
-    <a href="javascript:void(0)" id="menuAdminLink" onclick="switchView('admin')" style="display:none; color:#f59e0b;">Admin Panel</a>
+    <a href="javascript:void(0)" id="menuAdminLink" data-auth-only onclick="switchView('admin')" style="display:none; color:#f59e0b;">Admin Panel</a>
     
-    <a href="javascript:void(0)" onclick="switchView('contact')">Contact Info</a>
-    <div style="margin:18px 28px 24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);">
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('contact')">Contact Info</a>
+    <div data-auth-only id="menuLegalGroup" style="margin:18px 28px 24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);">
         <div style="font-size:.72rem;letter-spacing:2px;color:#888;font-weight:800;margin-bottom:8px;">LEGAL &amp; POLICIES</div>
         <a href="legal.html" style="padding:12px 0;font-size:1.05rem;color:#ff5555;letter-spacing:.3px;">Licences, Terms &amp; Privacy ↗</a>
     </div>
@@ -2179,7 +2216,7 @@ footer .footer-legal-resources .footer-links a:hover{background:transparent!impo
                         focused on strategy, survival, atmosphere, and innovation.
                     </p>
                     <div class="hero-buttons">
-                        <button onclick="switchView('games')" class="btn btn-primary">Explore Games</button>
+                        <button id="homeExploreButton" onclick="switchView('demo')" class="btn btn-primary">Explore Demo</button>
                         <button onclick="switchView('about')" class="btn btn-secondary">Learn More</button>
                     </div>
                 </div>
@@ -2216,6 +2253,88 @@ footer .footer-legal-resources .footer-links a:hover{background:transparent!impo
                 </p>
             </div>
         </div>
+    </section>
+</div>
+
+<!-- =======================================================
+     VIEW 1.6: SIGNED-OUT DEMO SHOWCASE
+======================================================== -->
+<div id="view-demo" style="display:none;">
+    <section class="demo-hero">
+        <div class="demo-hero-inner">
+            <span class="demo-eyebrow">K210209♤ STUDIOS · PREVIEW EXPERIENCE</span>
+            <h2>Take a look.<br><span>Then come explore.</span></h2>
+            <p>Discover a preview of our games, learning experiences, creative tools and studio projects. This is only the beginning — sign in for the full K210209 Studios experience.</p>
+            <div class="demo-hero-actions">
+                <button type="button" class="btn btn-primary" onclick="switchView('profile')">Join the Studio — It's Free</button>
+                <button type="button" class="btn btn-secondary" onclick="switchView('about')">About the Studio</button>
+            </div>
+            <div class="demo-preview-note"><span></span> A visual preview · Full website access requires a free account</div>
+        </div>
+    </section>
+    <section class="demo-showcase-section">
+        <div class="demo-section-heading"><div><span class="demo-eyebrow">A LITTLE OF EVERYTHING</span><h2>Explore the <span>showcase</span></h2></div><p>From learning and useful tools to original games and experiments — see what the studio is building.</p></div>
+        <div class="demo-grid">
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/home-page.webp" alt="A first look at the studio preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">STUDIO</span><h3>A first look at the studio</h3><p>Explore the K210209 Studios experience, its projects and the world behind the work.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/computer-o-level-preview.webp" alt="O-Level Computer Science preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">EDUCATION</span><h3>O-Level Computer Science</h3><p>Explore structured learning resources designed to make complex computing topics easier to understand.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/computer-o-level-preview-2.webp" alt="Learn through clear examples preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">EDUCATION</span><h3>Learn through clear examples</h3><p>Preview visual explanations and focused study material built for independent learning.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/computer-o-level-preview-3.webp" alt="Study at your own pace preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">EDUCATION</span><h3>Study at your own pace</h3><p>Discover a more organized way to revisit key concepts and strengthen understanding.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/educational-section.webp" alt="Educational experiences preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">LEARNING</span><h3>Educational experiences</h3><p>A growing collection of learning tools and interactive resources for curious minds.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/educational-section-2.webp" alt="Tools made to help you create preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">TOOLS</span><h3>Tools made to help you create</h3><p>Discover practical browser-based experiences built around useful everyday workflows.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/games-section.webp" alt="Original browser games preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">GAMES</span><h3>Original browser games</h3><p>Step into original worlds, challenges and experiments created by K210209 Studios.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/beta-section.webp" alt="Get closer to what is being built preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">BETA</span><h3>Get closer to what is being built</h3><p>Take a look at experimental releases and evolving projects from the studio.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/game-ideas-section.webp" alt="Ideas become experiences preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">CREATION</span><h3>Ideas become experiences</h3><p>See how concepts, mechanics and community ideas help shape future projects.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/news-section.webp" alt="Studio updates and highlights preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">UPDATES</span><h3>Studio updates and highlights</h3><p>Follow featured projects, announcements and the latest studio developments.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/dev-log-section.webp" alt="Behind the development preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">DEV LOG</span><h3>Behind the development</h3><p>Follow progress, improvements and the decisions that move projects forward.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/rules-section.webp" alt="A clear community experience preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">COMMUNITY</span><h3>A clear community experience</h3><p>Preview the principles and guidelines that help keep the studio welcoming.</p></div>
+            </article>
+            <article class="demo-card">
+                <div class="demo-card-image"><img src="demo/assets/footer.webp" alt="One studio. Many possibilities. preview" loading="lazy" decoding="async"></div>
+                <div class="demo-card-copy"><span class="demo-card-tag">THE STUDIO</span><h3>One studio. Many possibilities.</h3><p>There is more to explore when you become part of the K210209 Studios community.</p></div>
+            </article>
+        </div>
+    </section>
+    <section class="demo-join-panel">
+        <span class="demo-eyebrow">YOUR NEXT STEP STARTS HERE</span>
+        <h2>You've seen the preview.<br><span>Now unlock the experience.</span></h2>
+        <p>Create your free account to explore the full website, access games and apps, follow projects and become part of the studio community.</p>
+        <button type="button" class="btn btn-primary" onclick="switchView('profile')">Sign in or Create Your Free Account</button>
+        <small>No subscription required. Just sign in and explore.</small>
     </section>
 </div>
 
@@ -3644,10 +3763,43 @@ function closeMenu() {
     document.getElementById("sideMenu").style.width = "0";
 }
 
+function syncDemoExperience(user) {
+    const signedIn = !!user;
+    const menu = document.getElementById("sideMenu");
+    if (menu) {
+        menu.querySelectorAll("[data-auth-only]").forEach(item => item.style.display = signedIn ? (item.id === "menuAdminLink" ? item.style.display : "block") : "none");
+        const demoLink = document.getElementById("menuDemoLink");
+        if (demoLink) demoLink.style.display = signedIn ? "none" : "block";
+    }
+    const accountLink = document.getElementById("menuAccountLink");
+    const aboutLink = document.getElementById("menuAboutLink");
+    const demoLink = document.getElementById("menuDemoLink");
+    if (accountLink) {
+        accountLink.textContent = signedIn ? "Profile" : "Sign in";
+        if (menu && aboutLink) menu.insertBefore(accountLink, signedIn ? aboutLink : demoLink);
+    }
+    const exploreButton = document.getElementById("homeExploreButton");
+    if (exploreButton) {
+        exploreButton.textContent = signedIn ? "Explore Games" : "Explore Demo";
+        exploreButton.onclick = () => switchView(signedIn ? "games" : "demo");
+    }
+    const demoView = document.getElementById("view-demo");
+    if (signedIn && (demoView?.style.display === "block" || window.location.hash === "#demo")) {
+        switchView("home", false);
+        history.replaceState({ view: "home" }, "", "#home");
+    }
+    if (!signedIn && menu) {
+        const activeView = Array.from(document.querySelectorAll("[id^='view-']")).find(view => view.style.display === "block");
+        if (activeView && !["view-home", "view-about", "view-profile", "view-demo"].includes(activeView.id)) {
+            switchView("home", false);
+            history.replaceState({ view: "home" }, "", "#home");
+        }
+    }
+}
+
 function switchView(viewName, pushState = true) {
-    // All studio sections require an authenticated account. The profile view
-    // remains the sole entry point for sign-in, registration and recovery.
-    if (!GLOBAL_USER && viewName !== "profile") {
+    // Signed-out visitors may explore Home, About, Sign in and the visual Demo only.
+    if (!GLOBAL_USER && !["home", "about", "profile", "demo"].includes(viewName)) {
         viewName = "profile";
         const notice = document.getElementById("authMessage");
         if (notice) {
@@ -3655,6 +3807,7 @@ function switchView(viewName, pushState = true) {
             notice.textContent = "Sign in to your K210209 Studios account to access the website.";
         }
     }
+    if (GLOBAL_USER && viewName === "demo") viewName = "home";
     if (viewName === "admin" && (!GLOBAL_USER || !isMasterAdmin(GLOBAL_USER.id))) {
         viewName = "profile";
         const notice = document.getElementById("authMessage");
@@ -3664,7 +3817,8 @@ function switchView(viewName, pushState = true) {
         }
     }
     document.getElementById("view-home").style.display = "none";
-    document.getElementById("view-about").style.display = "none"; 
+    document.getElementById("view-about").style.display = "none";
+    document.getElementById("view-demo").style.display = "none";
     document.getElementById("view-games").style.display = "none";
     document.getElementById("view-apps").style.display = "none"; 
     document.getElementById("view-news").style.display = "none"; 
@@ -3743,7 +3897,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (window.location.hash.includes("access_token")) return; // Let Supabase handle auth hashes
     
     const hash = window.location.hash.substring(1);
-    const validViews = ['home', 'about', 'news', 'games', 'apps', 'devlog', 'contact', 'profile', 'rules', 'forum', 'admin'];
+    const validViews = ['home', 'about', 'demo', 'news', 'games', 'apps', 'devlog', 'contact', 'profile', 'rules', 'forum', 'admin'];
     
     if (hash && validViews.includes(hash)) {
         switchView(hash, false);
@@ -4209,6 +4363,7 @@ async function updateAuthUI(user) {
         window.adminRoleByUserId = {}; CURRENT_USER_ROLE = null; CURRENT_USER_ROLE_CHECKED_FOR = null;
     }
     GLOBAL_USER = user || null;
+    syncDemoExperience(GLOBAL_USER);
     // Account status is a mandatory security gate. If it cannot be verified,
     // keep the page blocked rather than silently allowing a restricted session.
     if (user && await checkGlobalBan()) return;
