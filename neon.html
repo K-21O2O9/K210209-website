@@ -138,6 +138,22 @@
             mix-blend-mode: overlay;
         }
 
+        /* Always-available fullscreen control */
+        #fullscreen-btn {
+            position: fixed; top: max(14px, env(safe-area-inset-top));
+            right: max(14px, env(safe-area-inset-right)); z-index: 130;
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 112px; padding: 10px 14px; margin: 0;
+            border: 1px solid rgba(0, 243, 255, 0.55);
+            border-radius: 9px; background: rgba(1, 8, 14, 0.82);
+            color: var(--neon-blue); font: 700 0.72rem 'Orbitron', sans-serif;
+            letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+            pointer-events: auto; backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        #fullscreen-btn:hover { background: rgba(0, 243, 255, 0.18); }
+        #fullscreen-btn::before { display: none; }
+
         /* In-game Pause Button */
         #pause-btn {
             display: none; position: absolute; top: 30px; right: 40px; z-index: 100;
@@ -175,7 +191,7 @@
         .hud-label { font-size: clamp(.48rem, 1.5vw, .6rem); letter-spacing: clamp(1px, .35vw, 3px); }
         .hud-value { font-size: clamp(1rem, 4vw, 2.2rem); overflow-wrap: anywhere; }
         #hp-container { top: max(76px, calc(env(safe-area-inset-top) + 64px)); left: max(14px, env(safe-area-inset-left)); width: min(42vw, 280px); }
-        #pause-btn { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); padding: 10px 12px; font-size: clamp(.65rem, 1.8vw, .85rem); letter-spacing: 1px; }
+        #pause-btn { top: max(58px, calc(env(safe-area-inset-top) + 48px)); right: max(12px, env(safe-area-inset-right)); padding: 10px 12px; font-size: clamp(.65rem, 1.8vw, .85rem); letter-spacing: 1px; }
         #overdrive-bar-container { bottom: max(18px, env(safe-area-inset-bottom)); width: min(68vw, 500px); }
         #overdrive-text { bottom: max(32px, calc(env(safe-area-inset-bottom) + 18px)); font-size: clamp(.58rem, 1.8vw, .85rem); letter-spacing: clamp(1px, .5vw, 4px); white-space: nowrap; }
         /* Portrait play is supported; no rotation-blocking overlay. */
@@ -206,6 +222,7 @@
 <canvas id="gameCanvas"></canvas>
 
 <div id="ui-layer">
+    <button id="fullscreen-btn" type="button" aria-label="Enter fullscreen" title="Toggle fullscreen">⛶ Fullscreen</button>
     <div id="hud" style="display:none;">
         <div class="hud-stat"><span class="hud-label">SYSTEM SCORE</span> <span class="hud-value" id="score">0</span></div>
         <div class="hud-stat" style="text-align: center;"><span class="hud-label">ACTIVE WEAPON</span> <span class="hud-value" style="color:var(--neon-green); text-shadow: 0 0 15px rgba(0, 255, 85, 0.6);" id="weapon-name">Blaster</span></div>
@@ -277,6 +294,7 @@ const startBtn = document.getElementById('start-btn');
 const resumeBtn = document.getElementById('resume-btn');
 const restartBtn = document.getElementById('restart-btn');
 const pauseBtn = document.getElementById('pause-btn');
+const fullscreenBtn = document.getElementById('fullscreen-btn');
 const hud = document.getElementById('hud');
 const hpContainer = document.getElementById('hp-container');
 const scoreEl = document.getElementById('score');
@@ -1444,6 +1462,34 @@ function enterGameFullscreen() {
 ['pointerdown', 'touchstart', 'keydown'].forEach(type => {
     window.addEventListener(type, enterGameFullscreen, { once: true, passive: type !== 'keydown' });
 });
+function isGameFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function updateFullscreenButton() {
+    const active = isGameFullscreen();
+    fullscreenBtn.innerHTML = active ? '⛶ Exit Fullscreen' : '⛶ Fullscreen';
+    fullscreenBtn.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+    fullscreenBtn.title = active ? 'Exit fullscreen' : 'Enter fullscreen';
+}
+fullscreenBtn.addEventListener('click', async () => {
+    const root = document.documentElement;
+    try {
+        if (isGameFullscreen()) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) await exit.call(document);
+        } else {
+            const request = root.requestFullscreen || root.webkitRequestFullscreen;
+            if (request) await request.call(root);
+        }
+    } catch (error) {
+        // Fullscreen can be unavailable in embedded browsers or restricted contexts.
+    }
+    updateFullscreenButton();
+});
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+updateFullscreenButton();
+
 document.addEventListener('fullscreenchange', resize);
 document.addEventListener('webkitfullscreenchange', resize);
 startBtn.addEventListener('click', initGame);
