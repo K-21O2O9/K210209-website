@@ -738,7 +738,7 @@ class Player {
 
     activateOverdrive() {
         if (this.overdriveMeter >= this.overdriveMax) {
-            this.overdriveMeter = 0; this.overdriveActive = true; this.overdriveTimer = 4;
+            this.overdriveMeter = 0; this.overdriveActive = true; this.overdriveTimer = this.overdriveDuration || 4;
             cameraShake += 25; triggerFlash();
             addFloatingText(this.x, this.y, "OVERDRIVE INITIATED!", "#00ff55", 2);
         }
@@ -981,6 +981,7 @@ class Enemy {
                 else if (this.enemyType === 'spinner') dmg = 35;
                 else if (this.enemyType === 'blackhole') dmg = 65;
                 
+                if(player.shield>0){const absorbed=Math.min(player.shield,dmg);player.shield-=absorbed;dmg-=absorbed;}
                 player.hp -= dmg;
                 this.hp = 0;
                 updateHPBar();
@@ -1137,7 +1138,8 @@ class Gem {
     update(dt) {
         this.life -= dt;
         let dSq = (player.x-this.x)*(player.x-this.x) + (player.y-this.y)*(player.y-this.y);
-        if (dSq < 30000) { 
+        const magnetRange = player.magnetRange || Math.sqrt(30000);
+        if (dSq < magnetRange * magnetRange) { 
             let angle = Math.atan2(player.y - this.y, player.x - this.x);
             this.x += Math.cos(angle) * 700 * dt; this.y += Math.sin(angle) * 700 * dt;
         }
@@ -1446,7 +1448,7 @@ function loop(timestamp) {
                     let dx = e.x - en.x; let dy = e.y - en.y;
                     let radSum = en.radius + e.radius;
                     if (dx*dx + dy*dy < radSum*radSum) {
-                        en.hp -= 20;
+                        en.hp -= (e.damage || 20);
                         createParticles(e.x, e.y, 2, e.config.color, 0.4);
                         if (!e.piercing) e.markedForDeletion = true;
                         en.x += e.vx * 0.015; en.y += e.vy * 0.015; 
@@ -1584,7 +1586,7 @@ function nsUnlockAchievement(id,label,reward){
  if(NS.achievements.includes(id))return;NS.achievements.push(id);NS.credits+=reward;NS.save();addFloatingText(player?player.x:CW/2,player?player.y-40:CH/2,label+' UNLOCKED','#ffd36e',1.1);
 }
 class NSBoss{
- constructor(){this.type='enemy';this.enemyType='boss';this.x=player.x+Math.sign(Math.random()-.5)*CW*.35;this.y=player.y-CH*.3;this.radius=43;this.hp=1250+Math.floor(difficultyTime*2);this.maxHp=this.hp;this.speed=62;this.color='#ff35d9';this.phase=1;this.timer=0;this.attack=0;this.angle=0;this.markedForDeletion=false;this.name='THE VOID ENGINE';NS.boss=this;nsBossHud.style.display='block';nsBossName.textContent=this.name;}
+ constructor(){this.type='enemy';this.enemyType='boss';this.x=player.x+Math.sign(Math.random()-.5)*CW*.35;this.y=player.y-CH*.3;this.radius=43;this.hp=1250+Math.floor(difficultyTime*2);this.maxHp=this.hp;this.speed=62;this.color='#ff35d9';this.phase=1;this.timer=0;this.attack=0;this.angle=0;this.markedForDeletion=false;this.name='THE VOID ENGINE';this.contactTimer=0;NS.boss=this;nsBossHud.style.display='block';nsBossName.textContent=this.name;}
  update(dt){
   this.timer+=dt;this.angle+=dt*.7;const dx=player.x-this.x,dy=player.y-this.y,d=Math.hypot(dx,dy)||1;
   this.x+=dx/d*this.speed*dt;this.y+=dy/d*this.speed*dt;
@@ -1599,8 +1601,8 @@ class NSBoss{
 }
 const nsHostile=[];
 class NSElite{
- constructor(kind){this.type='enemy';this.enemyType='elite';this.kind=kind;this.x=rand(30,CW-30);this.y=rand(30,CH-30);this.radius=19;this.hp=95;this.maxHp=95;this.speed=kind==='charger'?205:92;this.color=kind==='charger'?'#ff9c40':'#b47aff';this.markedForDeletion=false;this.timer=0;this.attack=1.6;this.value=kind==='charger'?28:34;}
- update(dt){this.timer+=dt;const a=Math.atan2(player.y-this.y,player.x-this.x);this.x+=Math.cos(a)*this.speed*dt;this.y+=Math.sin(a)*this.speed*dt;this.attack-=dt;if(this.kind==='summoner'&&this.attack<=0){this.attack=4.5;entities.push(new Enemy('grunt'));}if(this.x<0||this.x>CW)this.x=Math.max(0,Math.min(CW,this.x));if(this.y<0||this.y>CH)this.y=Math.max(0,Math.min(CH,this.y));const d=dist(this.x,this.y,player.x,player.y);if(d<this.radius+player.radius&&!player.isDashing&&this.hitCd<=0){player.hp-=this.kind==='charger'?24:14;this.hitCd=1;this.hp=0;updateHPBar();if(player.hp<=0)die();}}
+ constructor(kind){this.type='enemy';this.enemyType='elite';this.kind=kind;this.x=rand(30,CW-30);this.y=rand(30,CH-30);this.radius=19;this.hp=95;this.maxHp=95;this.speed=kind==='charger'?205:92;this.color=kind==='charger'?'#ff9c40':'#b47aff';this.markedForDeletion=false;this.timer=0;this.attack=1.6;this.hitCd=0;this.value=kind==='charger'?28:34;}
+ update(dt){if(this.hp<=0){this.markedForDeletion=true;gems.push(new Gem(this.x,this.y));score+=this.value*multiplier;scoreEl.innerText=score;NS.credits+=2;spawnDeathFragments(this.x,this.y,this.color,8,this.radius);createParticles(this.x,this.y,8,this.color,.5,120);return;}this.timer+=dt;const a=Math.atan2(player.y-this.y,player.x-this.x);this.x+=Math.cos(a)*this.speed*dt;this.y+=Math.sin(a)*this.speed*dt;this.attack-=dt;if(this.kind==='summoner'&&this.attack<=0){this.attack=4.5;entities.push(new Enemy('grunt'));}if(this.x<0||this.x>CW)this.x=Math.max(0,Math.min(CW,this.x));if(this.y<0||this.y>CH)this.y=Math.max(0,Math.min(CH,this.y));const d=dist(this.x,this.y,player.x,player.y);if(d<this.radius+player.radius&&!player.isDashing&&this.hitCd<=0){player.hp-=this.kind==='charger'?24:14;this.hitCd=1;this.hp=0;updateHPBar();if(player.hp<=0)die();}}
  draw(c){c.save();c.translate(this.x,this.y);c.rotate(this.timer);c.shadowBlur=16;c.shadowColor=this.color;c.strokeStyle=this.color;c.fillStyle='rgba(30,12,42,.85)';c.lineWidth=3;c.beginPath();c.moveTo(0,-this.radius);c.lineTo(this.radius,0);c.lineTo(0,this.radius);c.lineTo(-this.radius,0);c.closePath();c.fill();c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(0,0,4,0,Math.PI*2);c.fill();c.restore();}
 }
 let nsBossSpawned=false,nsEliteTimer=12;
@@ -1628,15 +1630,20 @@ Gem.prototype.update=function(dt){const before=gemsCollected;nsGemUpdate.call(th
 const nsEnemyUpdate=Enemy.prototype.update;
 Enemy.prototype.update=function(dt){const before=this.hp;nsEnemyUpdate.call(this,dt);if(before>0&&this.hp<=0&&!this.nsRewarded){this.nsRewarded=true;NS.runKills++;NS.credits+=1;if(kills>=25)nsUnlockAchievement('kills_25','HUNTER',15);}};
 const nsOriginalLoop=loop;
+let nsPreviousFrame=0;
+const nsCreateParticles=createParticles;
+createParticles=function(x,y,count,color,lifeScale=1,speedBase=200){if(NS.settings.reducedMotion)count=Math.min(count,3);return nsCreateParticles(x,y,count,color,lifeScale,speedBase);};
 loop=function(timestamp){
  if(gameState!=='playing')return;
+ const nsDt=nsPreviousFrame?Math.min(.05,(timestamp-nsPreviousFrame)/1000):.016;nsPreviousFrame=timestamp;
  NS.runTime=difficultyTime;
+ if(!NS.settings.screenShake)cameraShake=0;
  if(!nsBossSpawned&&difficultyTime>=NS.bossAt){nsBossSpawned=true;entities.push(new NSBoss());addFloatingText(CW/2,CH*.25,'WARNING · VOID ENGINE','#ff55df',2);triggerFlash();}
  nsEliteTimer-=Math.min(.05,(timestamp-lastTime)/1000||0);
  if(nsEliteTimer<=0&&difficultyTime>25){nsEliteTimer=rand(17,25);if(entities.filter(e=>e.enemyType==='elite').length<2)entities.push(new NSElite(Math.random()<.5?'charger':'summoner'));}
  nsOriginalLoop(timestamp);
  if(gameState!=='playing')return;
- for(let i=nsHostile.length-1;i>=0;i--){const b=nsHostile[i];b.x+=b.vx*.016;b.y+=b.vy*.016;b.life-=.016;if(dist(b.x,b.y,player.x,player.y)<b.r+player.radius&&!player.isDashing){let damage=b.damage;if(player.shield>0){const absorbed=Math.min(player.shield,damage);player.shield-=absorbed;damage-=absorbed;}player.hp-=damage;b.life=0;updateHPBar();createParticles(player.x,player.y,5,'#ff4bdd',.5,100);if(player.hp<=0)die();}if(b.life<=0||b.x<-40||b.x>CW+40||b.y<-40||b.y>CH+40)nsHostile.splice(i,1);else{ctx.save();ctx.fillStyle=b.color;ctx.shadowColor=b.color;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();ctx.restore();}}
+ for(let i=nsHostile.length-1;i>=0;i--){const b=nsHostile[i];b.x+=b.vx*nsDt;b.y+=b.vy*nsDt;b.life-=nsDt;if(dist(b.x,b.y,player.x,player.y)<b.r+player.radius&&!player.isDashing){let damage=b.damage;if(player.shield>0){const absorbed=Math.min(player.shield,damage);player.shield-=absorbed;damage-=absorbed;}player.hp-=damage;b.life=0;updateHPBar();createParticles(player.x,player.y,5,'#ff4bdd',.5,100);if(player.hp<=0)die();}if(b.life<=0||b.x<-40||b.x>CW+40||b.y<-40||b.y>CH+40)nsHostile.splice(i,1);else{ctx.save();ctx.fillStyle=b.color;ctx.shadowColor=b.color;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();ctx.restore();}}
 };
 document.getElementById('start-btn').insertAdjacentHTML('afterend','<div class="ns-menu-actions"><button id="ns-hangar-btn" type="button">HANGAR</button><button id="ns-arsenal-btn" type="button">ARSENAL</button><button id="ns-records-btn" type="button">RECORDS</button><button id="ns-settings-btn" type="button">SETTINGS</button><button id="ns-daily-btn" type="button">DAILY RUN</button><button id="ns-help-btn" type="button">HOW TO PLAY</button></div><div class="ns-sub">Made by K210209♤ Studios · Local progression · No purchases</div>');
 document.getElementById('ns-hangar-btn').addEventListener('click',nsShowHangar);
