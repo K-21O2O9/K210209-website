@@ -324,7 +324,7 @@ let multiplier = 1;
 let gemsCollected = 0;
 let kills = 0;
 let difficultyTime = 0;
-let gameSpeedMultiplier = 2.2; 
+let gameSpeedMultiplier = 1.0; 
 
 // Collections & Pooling
 let entities = [];
@@ -345,11 +345,11 @@ const input = {
 
 // --- HULL PROPERTIES ---
 const HULL_PROPERTIES = {
-    arrow: { hp: 100, speedBase: 500, fireRateMult: 1.0, overdriveMult: 1.0 }, 
-    stealth: { hp: 50, speedBase: 650, fireRateMult: 1.0, overdriveMult: 1.0 }, 
-    starburst: { hp: 100, speedBase: 500, fireRateMult: 0.65, overdriveMult: 1.0 }, 
-    quantum: { hp: 80, speedBase: 550, fireRateMult: 1.0, overdriveMult: 1.6 }, 
-    tank: { hp: 250, speedBase: 350, fireRateMult: 1.1, overdriveMult: 0.8 } 
+    arrow: { hp: 100, speedBase: 310, fireRateMult: 1.0, overdriveMult: 1.0 }, 
+    stealth: { hp: 50, speedBase: 390, fireRateMult: 1.0, overdriveMult: 1.0 }, 
+    starburst: { hp: 100, speedBase: 310, fireRateMult: 0.65, overdriveMult: 1.0 }, 
+    quantum: { hp: 80, speedBase: 340, fireRateMult: 1.0, overdriveMult: 1.6 }, 
+    tank: { hp: 250, speedBase: 240, fireRateMult: 1.1, overdriveMult: 0.8 } 
 };
 
 // --- WEAPONS (10 Types) ---
@@ -524,7 +524,7 @@ class Grid {
         }
     }
 }
-const bgGrid = new Grid(55); 
+const bgGrid = new Grid(78); 
 
 // --- GEOMETRIC VECTOR DEATH FRAGMENTS ---
 class VectorFragment {
@@ -621,7 +621,7 @@ class Player {
         
         let len = Math.hypot(ax, ay); if (len > 0) { ax /= len; ay /= len; }
         
-        let moveSpeed = this.isDashing ? this.speed * 4 : this.speed;
+        let moveSpeed = this.isDashing ? this.speed * 2.6 : this.speed;
         this.x += ax * moveSpeed * dt; this.y += ay * moveSpeed * dt;
         
         this.x = Math.max(this.radius, Math.min(CW - this.radius, this.x));
@@ -806,26 +806,26 @@ class Enemy {
 
         switch(type) {
             case 'wanderer': // Small irregular asymmetrical polygon, bright cyan
-                this.hp = 10; this.speed = rand(95, 135); this.radius = 11; 
+                this.hp = 10; this.speed = rand(70, 95); this.radius = 11; 
                 this.color = '#00f3ff';
                 this.targetAngle = rand(0, Math.PI*2);
                 break;
             case 'grunt': // Solid sharp geometric triangle/wedge, bright green
-                this.hp = 15; this.speed = rand(180, 220); this.radius = 14; 
+                this.hp = 15; this.speed = rand(105, 135); this.radius = 14; 
                 this.color = '#00ff55'; 
                 break;
             case 'weaver': // Thin elongated stretched diamond, yellow
-                this.hp = 15; this.speed = 320; this.radius = 13; 
+                this.hp = 15; this.speed = 175; this.radius = 13; 
                 this.color = '#ffff00'; 
                 this.angleOffset = rand(0, Math.PI); 
                 break;
             case 'spinner': // Multi-pointed rotating geometric cross/star, orange
-                this.hp = 30; this.speed = 400; this.radius = 16; 
+                this.hp = 30; this.speed = 205; this.radius = 16; 
                 this.color = '#ff8800'; 
                 this.burstTimer = 0;
                 break;
             case 'blackhole': // Clean concentric geometric anomaly, magenta/pink
-                this.hp = 150; this.speed = 10; this.radius = 26; 
+                this.hp = 150; this.speed = 7; this.radius = 26; 
                 this.color = '#ff00ea'; 
                 break;
         }
@@ -889,7 +889,7 @@ class Enemy {
         } else if (this.enemyType === 'spinner') {
             this.burstTimer -= dt;
             if (this.burstTimer <= 0) { this.burstTimer = rand(1, 2.5); this.targetAngle = angle + rand(-0.5, 0.5); }
-            let s = this.speed * (this.burstTimer < 0.5 ? 1.5 : 0.2);
+            let s = this.speed * (this.burstTimer < 0.5 ? 1.2 : 0.25);
             this.x += Math.cos(this.targetAngle) * s * dt; this.y += Math.sin(this.targetAngle) * s * dt;
             this.animAngle += 7.0 * dt;
         } else {
@@ -907,7 +907,7 @@ class Enemy {
         if (this.enemyType === 'blackhole') {
             let distToPlayer = dist(this.x, this.y, player.x, player.y);
             if(distToPlayer < 450) {
-                let pull = 2200 / (distToPlayer + 10);
+                let pull = 900 / (distToPlayer + 10);
                 player.x -= Math.cos(angle) * pull * dt; player.y -= Math.sin(angle) * pull * dt;
                 
                 if(Math.random() < 0.20) ThunderEngine.drawBolt(ctx, this.x, this.y, player.x, player.y, '#ff00ea', 2);
@@ -1314,7 +1314,7 @@ function resize() {
     const height = Math.max(1, Math.floor(window.visualViewport ? window.visualViewport.height : window.innerHeight));
     const shortLandscapeScreen = width > height && Math.min(width, height) <= 500;
     // Pull the camera back on compact landscape screens so more of the arena is visible.
-    renderScale = shortLandscapeScreen ? 0.78 : (Math.min(width, height) <= 700 ? 0.88 : 1);
+    renderScale = shortLandscapeScreen ? 0.66 : (Math.min(width, height) <= 700 ? 0.78 : 0.9);
     canvas.width = width;
     canvas.height = height;
     CW = canvas.width / renderScale;
@@ -1390,7 +1390,7 @@ function loop(timestamp) {
     player.draw(ctx);
     
     spawnTimer -= dt;
-    let currentSpawnRate = Math.max(0.08, 0.6 - (difficultyTime / 45));
+    let currentSpawnRate = Math.max(0.75, 1.65 - (difficultyTime / 180));
     if (spawnTimer <= 0) { spawnEnemy(); spawnTimer = currentSpawnRate; }
 
     for(let i = entities.length - 1; i >= 0; i--) {
