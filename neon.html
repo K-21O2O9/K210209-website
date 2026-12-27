@@ -681,7 +681,7 @@ class Player {
         else if (input.mouse.down) this.angle = Math.atan2(input.mouse.y - this.y, input.mouse.x - this.x);
 
         this.fireTimer -= dt;
-        if ((input.right.active || input.mouse.down || input.keys[' ']) && this.fireTimer <= 0 && !this.isDashing) {
+        if (((typeof NS!=='undefined' && NS.settings.autoFire && input.right.active) || input.mouse.down || input.keys[' ']) && this.fireTimer <= 0 && !this.isDashing) {
             this.fire(); this.fireTimer = this.weapon.fireRate * this.fireRateMult;
         }
 
@@ -1507,9 +1507,9 @@ const NS = {
   credits:0, bestScore:0, bestTime:0, totalRuns:0, totalKills:0, unlockedHulls:['arrow','stealth','starburst','quantum','tank'],
   unlockedWeapons:[0,1,2,3,4,5,6,7,8,9], upgrades:{}, abilityCooldown:0, abilityMax:18,
   settings:{reducedMotion:false,screenShake:true,autoFire:true}, achievements:[],
-  getSave(){return {version:this.version,credits:this.credits,bestScore:this.bestScore,bestTime:this.bestTime,totalRuns:this.totalRuns,totalKills:this.totalKills,unlockedHulls:this.unlockedHulls,unlockedWeapons:this.unlockedWeapons,achievements:this.achievements,settings:this.settings};},
+  getSave(){return {version:this.version,selectedSkin:selectedSkin,startWeapon:this.startWeapon||0,credits:this.credits,bestScore:this.bestScore,bestTime:this.bestTime,totalRuns:this.totalRuns,totalKills:this.totalKills,unlockedHulls:this.unlockedHulls,unlockedWeapons:this.unlockedWeapons,achievements:this.achievements,settings:this.settings};},
   save(){try{localStorage.setItem('neonSingularitySave',JSON.stringify(this.getSave()));}catch(e){}},
-  load(){try{const d=JSON.parse(localStorage.getItem('neonSingularitySave')||'null');if(!d||typeof d!=='object')return;this.credits=Math.max(0,Number(d.credits)||0);this.bestScore=Math.max(0,Number(d.bestScore)||0);this.bestTime=Math.max(0,Number(d.bestTime)||0);this.totalRuns=Math.max(0,Number(d.totalRuns)||0);this.totalKills=Math.max(0,Number(d.totalKills)||0);this.unlockedHulls=Array.isArray(d.unlockedHulls)?d.unlockedHulls.filter(x=>HULL_PROPERTIES[x]):this.unlockedHulls;this.unlockedWeapons=Array.isArray(d.unlockedWeapons)?d.unlockedWeapons.filter(x=>Number.isInteger(x)&&WEAPONS[x]):this.unlockedWeapons;this.achievements=Array.isArray(d.achievements)?d.achievements:[];this.settings={...this.settings,...(d.settings||{})};}catch(e){}}
+  load(){try{const d=JSON.parse(localStorage.getItem('neonSingularitySave')||'null');if(!d||typeof d!=='object')return;if(d.selectedSkin&&HULL_PROPERTIES[d.selectedSkin])selectedSkin=d.selectedSkin;this.startWeapon=Number.isInteger(d.startWeapon)&&WEAPONS[d.startWeapon]?d.startWeapon:0;this.credits=Math.max(0,Number(d.credits)||0);this.bestScore=Math.max(0,Number(d.bestScore)||0);this.bestTime=Math.max(0,Number(d.bestTime)||0);this.totalRuns=Math.max(0,Number(d.totalRuns)||0);this.totalKills=Math.max(0,Number(d.totalKills)||0);this.unlockedHulls=Array.isArray(d.unlockedHulls)?d.unlockedHulls.filter(x=>HULL_PROPERTIES[x]):this.unlockedHulls;this.unlockedWeapons=Array.isArray(d.unlockedWeapons)?d.unlockedWeapons.filter(x=>Number.isInteger(x)&&WEAPONS[x]):this.unlockedWeapons;this.achievements=Array.isArray(d.achievements)?d.achievements:[];this.settings={...this.settings,...(d.settings||{})};}catch(e){}}
 };
 NS.load();
 const nsPanel=document.getElementById('ns-panel-overlay'),nsPanelTitle=document.getElementById('ns-panel-title'),nsPanelCopy=document.getElementById('ns-panel-copy'),nsPanelContent=document.getElementById('ns-panel-content');
@@ -1541,8 +1541,8 @@ function nsShowSettings(){
 }
 document.getElementById('ns-panel-content').addEventListener('click',e=>{
  const b=e.target.closest('[data-ns-action]');if(!b)return;const a=b.dataset.nsAction;
- if(a.startsWith('hull:')){selectedSkin=a.split(':')[1];document.querySelectorAll('.skin-btn').forEach(x=>x.classList.toggle('selected',x.dataset.skin===selectedSkin));nsShowHangar();}
- if(a.startsWith('weapon:')){NS.startWeapon=Number(a.split(':')[1]);nsShowArsenal();}
+ if(a.startsWith('hull:')){selectedSkin=a.split(':')[1];NS.save();document.querySelectorAll('.skin-btn').forEach(x=>x.classList.toggle('selected',x.dataset.skin===selectedSkin));nsShowHangar();}
+ if(a.startsWith('weapon:')){NS.startWeapon=Number(a.split(':')[1]);NS.save();nsShowArsenal();}
 });
 document.getElementById('ns-panel-content').addEventListener('change',e=>{
  const k=e.target.dataset.nsSetting;if(!k)return;NS.settings[k]=e.target.checked;NS.save();
@@ -1592,7 +1592,7 @@ class NSBoss{
   this.x+=dx/d*this.speed*dt;this.y+=dy/d*this.speed*dt;
   this.phase=this.hp<this.maxHp*.48?2:1;
   this.attack-=dt;if(this.attack<=0){this.attack=this.phase===1?2.1:1.25;const count=this.phase===1?12:18;for(let i=0;i<count;i++){const a=this.angle+i*Math.PI*2/count;nsHostile.push({x:this.x,y:this.y,vx:Math.cos(a)*(this.phase===1?170:220),vy:Math.sin(a)*(this.phase===1?170:220),life:5,r:5,damage:12,color:'#ff4bdd'});}if(this.phase===2){const a=Math.atan2(dy,dx);for(let j=-1;j<=1;j++)nsHostile.push({x:this.x,y:this.y,vx:Math.cos(a+j*.16)*290,vy:Math.sin(a+j*.16)*290,life:4,r:7,damage:18,color:'#ffb2f4'});}}
-  if(d<this.radius+player.radius&&!player.isDashing&&this.contactTimer<=0){player.hp-=18;this.contactTimer=.9;updateHPBar();if(player.hp<=0)die();}
+  if(d<this.radius+player.radius&&!player.isDashing&&this.contactTimer<=0){let hit=18;if(player.shield>0){const absorbed=Math.min(player.shield,hit);player.shield-=absorbed;hit-=absorbed;}player.hp-=hit;this.contactTimer=.9;updateHPBar();if(player.hp<=0)die();}
   this.contactTimer=Math.max(0,(this.contactTimer||0)-dt);
   nsBossFill.style.width=Math.max(0,this.hp/this.maxHp*100)+'%';
   if(this.hp<=0){this.markedForDeletion=true;NS.boss=null;nsBossHud.style.display='none';score+=2500;NS.credits+=35;for(let i=0;i<7;i++)gems.push(new Gem(this.x+rand(-45,45),this.y+rand(-45,45)));addFloatingText(this.x,this.y,'BOSS DESTROYED +35 CREDITS','#ffd36e',1.8);nsUnlockAchievement('first_boss','VOID BREAKER',50);NS.save();cameraShake=NS.settings.screenShake?24:0;triggerFlash();}
@@ -1602,7 +1602,7 @@ class NSBoss{
 const nsHostile=[];
 class NSElite{
  constructor(kind){this.type='enemy';this.enemyType='elite';this.kind=kind;this.x=rand(30,CW-30);this.y=rand(30,CH-30);this.radius=19;this.hp=95;this.maxHp=95;this.speed=kind==='charger'?205:92;this.color=kind==='charger'?'#ff9c40':'#b47aff';this.markedForDeletion=false;this.timer=0;this.attack=1.6;this.hitCd=0;this.value=kind==='charger'?28:34;}
- update(dt){if(this.hp<=0){this.markedForDeletion=true;gems.push(new Gem(this.x,this.y));score+=this.value*multiplier;scoreEl.innerText=score;NS.credits+=2;spawnDeathFragments(this.x,this.y,this.color,8,this.radius);createParticles(this.x,this.y,8,this.color,.5,120);return;}this.timer+=dt;const a=Math.atan2(player.y-this.y,player.x-this.x);this.x+=Math.cos(a)*this.speed*dt;this.y+=Math.sin(a)*this.speed*dt;this.attack-=dt;if(this.kind==='summoner'&&this.attack<=0){this.attack=4.5;entities.push(new Enemy('grunt'));}if(this.x<0||this.x>CW)this.x=Math.max(0,Math.min(CW,this.x));if(this.y<0||this.y>CH)this.y=Math.max(0,Math.min(CH,this.y));const d=dist(this.x,this.y,player.x,player.y);if(d<this.radius+player.radius&&!player.isDashing&&this.hitCd<=0){player.hp-=this.kind==='charger'?24:14;this.hitCd=1;this.hp=0;updateHPBar();if(player.hp<=0)die();}}
+ update(dt){if(this.hp<=0){this.markedForDeletion=true;gems.push(new Gem(this.x,this.y));score+=this.value*multiplier;scoreEl.innerText=score;NS.credits+=2;spawnDeathFragments(this.x,this.y,this.color,8,this.radius);createParticles(this.x,this.y,8,this.color,.5,120);return;}this.timer+=dt;const a=Math.atan2(player.y-this.y,player.x-this.x);this.x+=Math.cos(a)*this.speed*dt;this.y+=Math.sin(a)*this.speed*dt;this.attack-=dt;if(this.kind==='summoner'&&this.attack<=0){this.attack=4.5;entities.push(new Enemy('grunt'));}if(this.x<0||this.x>CW)this.x=Math.max(0,Math.min(CW,this.x));if(this.y<0||this.y>CH)this.y=Math.max(0,Math.min(CH,this.y));const d=dist(this.x,this.y,player.x,player.y);if(d<this.radius+player.radius&&!player.isDashing&&this.hitCd<=0){let hit=this.kind==='charger'?24:14;if(player.shield>0){const absorbed=Math.min(player.shield,hit);player.shield-=absorbed;hit-=absorbed;}player.hp-=hit;this.hitCd=1;this.hp=0;updateHPBar();if(player.hp<=0)die();}}
  draw(c){c.save();c.translate(this.x,this.y);c.rotate(this.timer);c.shadowBlur=16;c.shadowColor=this.color;c.strokeStyle=this.color;c.fillStyle='rgba(30,12,42,.85)';c.lineWidth=3;c.beginPath();c.moveTo(0,-this.radius);c.lineTo(this.radius,0);c.lineTo(0,this.radius);c.lineTo(-this.radius,0);c.closePath();c.fill();c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(0,0,4,0,Math.PI*2);c.fill();c.restore();}
 }
 let nsBossSpawned=false,nsEliteTimer=12;
