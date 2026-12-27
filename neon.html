@@ -194,8 +194,19 @@
         #pause-btn { top: max(58px, calc(env(safe-area-inset-top) + 48px)); right: max(12px, env(safe-area-inset-right)); padding: 10px 12px; font-size: clamp(.65rem, 1.8vw, .85rem); letter-spacing: 1px; }
         #overdrive-bar-container { bottom: max(18px, env(safe-area-inset-bottom)); width: min(68vw, 500px); }
         #overdrive-text { bottom: max(32px, calc(env(safe-area-inset-bottom) + 18px)); font-size: clamp(.58rem, 1.8vw, .85rem); letter-spacing: clamp(1px, .5vw, 4px); white-space: nowrap; }
-        /* Portrait play is supported; no rotation-blocking overlay. */
-        #orientation-warning { display: none !important; }
+        /* Landscape-first play: show a clear rotation prompt when device lock is unavailable. */
+        #orientation-warning {
+            display: none; position: fixed; inset: 0; z-index: 1200;
+            padding: 28px; box-sizing: border-box;
+            background: radial-gradient(circle at center, #101a24, #010102 72%);
+            color: #fff; text-align: center; align-items: center; justify-content: center;
+            flex-direction: column; gap: 14px; font: 800 clamp(1rem, 4vw, 1.5rem) 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+        }
+        #orientation-warning::before { content: '↻'; color: var(--neon-blue); font-size: clamp(3rem, 14vw, 6rem); text-shadow: 0 0 28px var(--neon-blue); }
+        #orientation-warning::after { content: 'Rotate your device to landscape to play'; color: #aab6c4; font: 500 .85rem 'Inter', sans-serif; letter-spacing: 1px; }
+        @media (orientation: portrait) { #orientation-warning { display: flex; } }
+        @media (orientation: landscape) { #orientation-warning { display: none; } }
         @media (max-width: 600px) {
             #hud { right: 88px; }
             #hud .hud-stat:nth-child(2) { display: none; }
@@ -1227,8 +1238,8 @@ function setupInputs() {
 
 function updateMouse(e) {
     const rect = canvas.getBoundingClientRect();
-    input.mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
-    input.mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    input.mouse.x = (e.clientX - rect.left) / renderScale;
+    input.mouse.y = (e.clientY - rect.top) / renderScale;
 }
 
 function handleTouch(e) {
@@ -1237,7 +1248,9 @@ function handleTouch(e) {
 
     for (let i = 0; i < e.changedTouches.length; i++) {
         let t = e.changedTouches[i];
-        let hw = window.innerWidth / 2;
+        let touchX = t.clientX / renderScale;
+        let touchY = t.clientY / renderScale;
+        let hw = CW / 2;
         
         if (t.clientX < hw) {
             if (!input.left.active) {
@@ -1247,14 +1260,14 @@ function handleTouch(e) {
                     else if (player.dashTimer <= 0) { player.dashTimer = 0.5; player.isDashing = true; }
                 }
                 input.left.lastTap = now;
-                input.left.active = true; input.left.id = t.identifier; input.left.base = {x: t.clientX, y: t.clientY};
+                input.left.active = true; input.left.id = t.identifier; input.left.base = {x: touchX, y: touchY};
             }
-            if (input.left.id === t.identifier) { input.left.current = {x: t.clientX, y: t.clientY}; updateJoystickDir(input.left); }
+            if (input.left.id === t.identifier) { input.left.current = {x: touchX, y: touchY}; updateJoystickDir(input.left); }
         } else {
             if (!input.right.active) {
-                input.right.active = true; input.right.id = t.identifier; input.right.base = {x: t.clientX, y: t.clientY};
+                input.right.active = true; input.right.id = t.identifier; input.right.base = {x: touchX, y: touchY};
             }
-            if (input.right.id === t.identifier) { input.right.current = {x: t.clientX, y: t.clientY}; updateJoystickDir(input.right); }
+            if (input.right.id === t.identifier) { input.right.current = {x: touchX, y: touchY}; updateJoystickDir(input.right); }
         }
     }
 }
@@ -1295,13 +1308,18 @@ function drawJoysticks() {
 }
 
 // --- FULLSCREEN ARENA SIZING ---
+let renderScale = 1;
 function resize() {
-    const width = Math.max(1, document.documentElement.clientWidth || window.innerWidth);
-    const height = Math.max(1, window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    const width = Math.max(1, Math.floor(document.documentElement.clientWidth || window.innerWidth));
+    const height = Math.max(1, Math.floor(window.visualViewport ? window.visualViewport.height : window.innerHeight));
+    const shortLandscapeScreen = width > height && Math.min(width, height) <= 500;
+    // Pull the camera back on compact landscape screens so more of the arena is visible.
+    renderScale = shortLandscapeScreen ? 0.78 : (Math.min(width, height) <= 700 ? 0.88 : 1);
     canvas.width = width;
     canvas.height = height;
-    CW = canvas.width;
-    CH = canvas.height;
+    CW = canvas.width / renderScale;
+    CH = canvas.height / renderScale;
+    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
     bgGrid.resize();
 }
 
@@ -1444,16 +1462,18 @@ setupInputs(); resize();
 // Browsers require a user gesture before granting fullscreen. Enter it on the
 // first intentional interaction, then keep the game fitted to the visible viewport.
 let fullscreenRequested = false;
-function enterGameFullscreen() {
+async function enterGameFullscreen() {
     if (fullscreenRequested) return;
     const root = document.documentElement;
     const request = root.requestFullscreen || root.webkitRequestFullscreen;
     if (!request) return;
     fullscreenRequested = true;
     try {
-        const result = request.call(root);
-        if (result && typeof result.catch === 'function') {
-            result.catch(() => { fullscreenRequested = false; });
+        await request.call(root);
+        if (screen.orientation && screen.orientation.lock) {
+            try { await screen.orientation.lock('landscape'); } catch (_) {
+                // Orientation locking is browser/device dependent; the on-screen prompt remains.
+            }
         }
     } catch (_) {
         fullscreenRequested = false;
@@ -1480,6 +1500,11 @@ fullscreenBtn.addEventListener('click', async () => {
         } else {
             const request = root.requestFullscreen || root.webkitRequestFullscreen;
             if (request) await request.call(root);
+        }
+        if (isGameFullscreen() && screen.orientation && screen.orientation.lock) {
+            try { await screen.orientation.lock('landscape'); } catch (_) {
+                // Some browsers only allow orientation lock in installed/PWA contexts.
+            }
         }
     } catch (error) {
         // Fullscreen can be unavailable in embedded browsers or restricted contexts.
