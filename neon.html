@@ -1252,7 +1252,7 @@ function handleTouch(e) {
         let touchY = t.clientY / renderScale;
         let hw = CW / 2;
         
-        if (t.clientX < hw) {
+        if (t.clientX < window.innerWidth / 2) {
             if (!input.left.active) {
                 let now = Date.now();
                 if (now - input.left.lastTap < 250) {
