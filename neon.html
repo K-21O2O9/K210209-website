@@ -220,7 +220,45 @@
             #overdrive-text { bottom: 23px; }
         }
 
-    </style>
+    
+/* NEON SINGULARITY — integrated premium hybrid expansion */
+:root{--ns-cyan:#00eaff;--ns-pink:#ff36d7;--ns-violet:#9b6cff;--ns-panel:rgba(5,9,18,.96)}
+button:focus{outline:none}button:focus-visible{outline:2px solid var(--neon-blue);outline-offset:3px}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ns-menu-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.ns-menu-actions button{margin:0;padding:12px 8px;font:700 .72rem 'Orbitron',sans-serif;letter-spacing:1px;border-radius:9px}
+.ns-overlay{position:fixed;inset:0;z-index:240;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);pointer-events:auto}
+.ns-panel{width:min(760px,94vw);max-height:min(88dvh,760px);overflow:auto;border:1px solid rgba(0,243,255,.28);border-radius:18px;padding:clamp(18px,4vw,32px);box-sizing:border-box;background:linear-gradient(145deg,rgba(12,19,34,.98),rgba(3,5,12,.98));box-shadow:0 25px 90px #000;color:#f4f7ff}
+.ns-panel h2{font:800 clamp(1.1rem,3vw,1.6rem) 'Orbitron',sans-serif;letter-spacing:2px;color:#eafaff;margin:0 0 8px}
+.ns-sub{color:#98a8bd;font-size:.86rem;line-height:1.55}
+.ns-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:18px 0}
+.ns-card{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px;background:rgba(255,255,255,.035);text-align:left;min-width:0}
+.ns-card strong{display:block;color:#fff;font:700 .82rem 'Orbitron',sans-serif;margin-bottom:7px}
+.ns-card p{color:#9eacc0;font-size:.78rem;line-height:1.45;margin:0 0 10px}
+.ns-card button,.ns-panel button,.ns-upgrade-card{margin:0;width:100%;padding:11px 12px;font-size:.72rem;letter-spacing:1px}
+.ns-card .ns-stat{color:#65efff;font-size:.75rem}
+.ns-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.ns-actions button{flex:1;min-width:120px}
+.ns-upgrade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.ns-upgrade-card{min-height:164px;text-align:left;border:1px solid rgba(0,243,255,.28);background:linear-gradient(150deg,rgba(0,243,255,.09),rgba(255,0,234,.06));border-radius:13px;display:flex;flex-direction:column;gap:9px;justify-content:flex-start}
+.ns-upgrade-card strong{font:700 .82rem 'Orbitron',sans-serif;color:#fff}
+.ns-upgrade-card span{font:500 .76rem 'Inter',sans-serif;line-height:1.45;color:#aebbd0;letter-spacing:0;text-transform:none}
+.ns-upgrade-card em{font:700 .62rem 'Orbitron',sans-serif;color:#67f3ff;font-style:normal;letter-spacing:1px}
+#ns-run-hud{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:min(34vw,300px);height:6px;border-radius:8px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.12);overflow:hidden;display:none;z-index:30;pointer-events:none}
+#ns-run-xp{height:100%;width:0;background:linear-gradient(90deg,#00eaff,#b76bff);box-shadow:0 0 14px #00eaff;transition:width .2s}
+#ns-level-label{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 9px);left:50%;transform:translateX(-50%);font:700 .58rem 'Orbitron',sans-serif;color:#b8eaff;letter-spacing:1px;display:none;z-index:30;pointer-events:none;white-space:nowrap}
+#ns-boss-hud{position:absolute;left:50%;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 18px);transform:translateX(-50%);width:min(62vw,520px);display:none;z-index:35;pointer-events:none}
+#ns-boss-name{text-align:center;color:#ff8be9;font:800 .68rem 'Orbitron',sans-serif;letter-spacing:2px;margin-bottom:6px;text-shadow:0 0 12px #ff00ea}
+#ns-boss-track{height:9px;border:1px solid rgba(255,0,234,.55);background:#180817;border-radius:8px;overflow:hidden}
+#ns-boss-fill{height:100%;width:100%;background:linear-gradient(90deg,#ff005d,#ff6de7);box-shadow:0 0 15px #ff00ea}
+#ns-mobile-ability{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(26px,env(safe-area-inset-bottom));z-index:90;display:none;width:66px;height:66px;border-radius:50%;padding:5px;font-size:.55rem;letter-spacing:.5px;border:1px solid #a879ff;color:#e1cfff;background:rgba(55,22,90,.55);pointer-events:auto}
+.ns-settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#dce8f5;font-size:.85rem}
+.ns-settings-row input{accent-color:#00eaff;width:20px;height:20px}
+.ns-pill{display:inline-block;border:1px solid rgba(0,243,255,.3);border-radius:99px;padding:4px 8px;color:#76efff;font:700 .58rem 'Orbitron',sans-serif;letter-spacing:1px}
+@media(max-width:650px){.ns-upgrade-grid{grid-template-columns:1fr}.ns-upgrade-card{min-height:0}.ns-menu-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.ns-panel{max-height:84dvh}#ns-run-hud{width:28vw;top:8px}#ns-level-label{top:17px;font-size:.5rem}#ns-boss-hud{width:70vw}}
+@media(orientation:portrait){#ns-mobile-ability{display:none!important}}
+
+</style>
 </head>
 <body>
 
@@ -286,6 +324,12 @@
         <h2 id="final-score" style="color: white; font-size: 2em; letter-spacing: 2px;">Score: 0</h2>
         <button id="restart-btn" style="border-color: #ff0055; color: #ff0055;">Reboot Sequence</button>
     </div>
+
+<div id="ns-run-hud"><div id="ns-run-xp"></div></div><div id="ns-level-label">LEVEL 1 · 0 / 5 XP</div>
+<div id="ns-boss-hud"><div id="ns-boss-name">SINGULARITY CORE</div><div id="ns-boss-track"><div id="ns-boss-fill"></div></div></div>
+<button id="ns-mobile-ability" type="button">NOVA<br>READY</button>
+<div class="ns-overlay" id="ns-panel-overlay"><section class="ns-panel" role="dialog" aria-modal="true" aria-labelledby="ns-panel-title"><h2 id="ns-panel-title">HANGAR</h2><div class="ns-sub" id="ns-panel-copy"></div><div id="ns-panel-content"></div><div class="ns-actions"><button id="ns-panel-close" type="button">CLOSE</button></div></section></div>
+<div class="ns-overlay" id="ns-upgrade-overlay"><section class="ns-panel" role="dialog" aria-modal="true"><span class="ns-pill">SYSTEM EVOLUTION</span><h2 style="margin-top:12px">CHOOSE AN UPGRADE</h2><div class="ns-sub">Time is suspended. Choose one enhancement to shape this run.</div><div class="ns-upgrade-grid" id="ns-upgrade-options"></div></section></div>
 </div>
 
 <script>
@@ -1453,6 +1497,160 @@ function loop(timestamp) {
     drawJoysticks();
     requestAnimationFrame(loop);
 }
+
+
+/* === HYBRID ROGUELITE SYSTEMS === */
+const NS = {
+  version:3, level:1, xp:0, xpNext:5, runKills:0, runTime:0, boss:null, bossAt:75,
+  credits:0, bestScore:0, bestTime:0, totalRuns:0, totalKills:0, unlockedHulls:['arrow','stealth','starburst','quantum','tank'],
+  unlockedWeapons:[0,1,2,3,4,5,6,7,8,9], upgrades:{}, abilityCooldown:0, abilityMax:18,
+  settings:{reducedMotion:false,screenShake:true,autoFire:true}, achievements:[],
+  getSave(){return {version:this.version,credits:this.credits,bestScore:this.bestScore,bestTime:this.bestTime,totalRuns:this.totalRuns,totalKills:this.totalKills,unlockedHulls:this.unlockedHulls,unlockedWeapons:this.unlockedWeapons,achievements:this.achievements,settings:this.settings};},
+  save(){try{localStorage.setItem('neonSingularitySave',JSON.stringify(this.getSave()));}catch(e){}},
+  load(){try{const d=JSON.parse(localStorage.getItem('neonSingularitySave')||'null');if(!d||typeof d!=='object')return;this.credits=Math.max(0,Number(d.credits)||0);this.bestScore=Math.max(0,Number(d.bestScore)||0);this.bestTime=Math.max(0,Number(d.bestTime)||0);this.totalRuns=Math.max(0,Number(d.totalRuns)||0);this.totalKills=Math.max(0,Number(d.totalKills)||0);this.unlockedHulls=Array.isArray(d.unlockedHulls)?d.unlockedHulls.filter(x=>HULL_PROPERTIES[x]):this.unlockedHulls;this.unlockedWeapons=Array.isArray(d.unlockedWeapons)?d.unlockedWeapons.filter(x=>Number.isInteger(x)&&WEAPONS[x]):this.unlockedWeapons;this.achievements=Array.isArray(d.achievements)?d.achievements:[];this.settings={...this.settings,...(d.settings||{})};}catch(e){}}
+};
+NS.load();
+const nsPanel=document.getElementById('ns-panel-overlay'),nsPanelTitle=document.getElementById('ns-panel-title'),nsPanelCopy=document.getElementById('ns-panel-copy'),nsPanelContent=document.getElementById('ns-panel-content');
+const nsUpgrade=document.getElementById('ns-upgrade-overlay'),nsUpgradeOptions=document.getElementById('ns-upgrade-options');
+const nsRunHud=document.getElementById('ns-run-hud'),nsRunXP=document.getElementById('ns-run-xp'),nsLevelLabel=document.getElementById('ns-level-label');
+const nsBossHud=document.getElementById('ns-boss-hud'),nsBossFill=document.getElementById('ns-boss-fill'),nsBossName=document.getElementById('ns-boss-name');
+function nsOpenPanel(title,copy,html){nsPanelTitle.textContent=title;nsPanelCopy.textContent=copy;nsPanelContent.innerHTML=html;nsPanel.style.display='flex';}
+function nsClosePanel(){nsPanel.style.display='none';}
+document.getElementById('ns-panel-close').addEventListener('click',nsClosePanel);
+nsPanel.addEventListener('click',e=>{if(e.target===nsPanel)nsClosePanel();});
+function nsButton(label,action,disabled=false){return '<button type="button" data-ns-action="'+action+'" '+(disabled?'disabled':'')+'>'+label+'</button>';}
+function nsShowHangar(){
+ const hulls=Object.keys(HULL_PROPERTIES);
+ nsOpenPanel('HANGAR','Configure your combat hull. Every frame has a distinct role and trade-off.',
+ '<div class="ns-cards">'+hulls.map(k=>{const p=HULL_PROPERTIES[k],locked=!NS.unlockedHulls.includes(k);return '<article class="ns-card"><strong>'+k.toUpperCase()+'</strong><p>'+p.hp+' hull integrity · '+p.speedBase+' mobility</p><div class="ns-stat">'+(k===selectedSkin?'CURRENTLY SELECTED':locked?'LOCKED':'AVAILABLE')+'</div>'+nsButton(locked?'LOCKED':k===selectedSkin?'SELECTED':'SELECT HULL','hull:'+k,locked||k===selectedSkin)+'</article>';}).join('')+'</div>');
+}
+function nsShowArsenal(){
+ nsOpenPanel('ARSENAL','Choose an unlocked starting weapon. Discover the full arsenal through progression.',
+ '<div class="ns-cards">'+WEAPONS.map((w,i)=>{const locked=!NS.unlockedWeapons.includes(i);return '<article class="ns-card"><strong style="color:'+w.color+'">'+w.name.toUpperCase()+'</strong><p>'+w.count+' projectile pattern · '+w.type.replace('_',' ')+'</p><div class="ns-stat">'+(i===0?'STARTER WEAPON':locked?'LOCKED':'UNLOCKED')+'</div>'+nsButton(locked?'LOCKED':i===NS.startWeapon?'EQUIPPED':'EQUIP','weapon:'+i,locked||i===NS.startWeapon)+'</article>';}).join('')+'</div>');
+}
+NS.startWeapon=0;
+function nsShowRecords(){
+ const rows=[['BEST SCORE',NS.bestScore.toLocaleString()],['BEST SURVIVAL',Math.floor(NS.bestTime)+'s'],['TOTAL RUNS',NS.totalRuns],['TOTAL ELIMINATIONS',NS.totalKills],['CREDITS',NS.credits],['ACHIEVEMENTS',NS.achievements.length]];
+ nsOpenPanel('PILOT RECORDS','Your permanent career statistics are stored locally on this device.','<div class="ns-cards">'+rows.map(r=>'<article class="ns-card"><div class="ns-sub">'+r[0]+'</div><strong>'+r[1]+'</strong></article>').join('')+'</div><p class="ns-sub">Progress is local to this browser. Clearing site data removes local progress.</p>');
+}
+function nsShowSettings(){
+ nsOpenPanel('SYSTEM SETTINGS','Adjust effects and audio-friendly gameplay preferences.',
+ '<label class="ns-settings-row">Reduced visual effects <input type="checkbox" data-ns-setting="reducedMotion" '+(NS.settings.reducedMotion?'checked':'')+'></label><label class="ns-settings-row">Screen shake <input type="checkbox" data-ns-setting="screenShake" '+(NS.settings.screenShake?'checked':'')+'></label><label class="ns-settings-row">Auto-fire while aiming <input type="checkbox" data-ns-setting="autoFire" '+(NS.settings.autoFire?'checked':'')+'></label><p class="ns-sub">Keyboard: WASD move · mouse aim/fire · Shift dash · E Nova pulse. Touch: left stick move, right stick aim/fire, Nova button activates ability.</p>');
+}
+document.getElementById('ns-panel-content').addEventListener('click',e=>{
+ const b=e.target.closest('[data-ns-action]');if(!b)return;const a=b.dataset.nsAction;
+ if(a.startsWith('hull:')){selectedSkin=a.split(':')[1];document.querySelectorAll('.skin-btn').forEach(x=>x.classList.toggle('selected',x.dataset.skin===selectedSkin));nsShowHangar();}
+ if(a.startsWith('weapon:')){NS.startWeapon=Number(a.split(':')[1]);nsShowArsenal();}
+});
+document.getElementById('ns-panel-content').addEventListener('change',e=>{
+ const k=e.target.dataset.nsSetting;if(!k)return;NS.settings[k]=e.target.checked;NS.save();
+});
+function nsUpdateProgress(){nsRunHud.style.display=gameState==='playing'?'block':'none';nsLevelLabel.style.display=gameState==='playing'?'block':'none';nsRunXP.style.width=(NS.xp/NS.xpNext*100)+'%';nsLevelLabel.textContent='LEVEL '+NS.level+' · '+NS.xp+' / '+NS.xpNext+' XP';}
+const NS_UPGRADES=[
+ {id:'damage',name:'Overclocked Rounds',desc:'+18% weapon damage. Your shots hit harder.',rarity:'COMMON',apply:p=>p.damageMult=(p.damageMult||1)*1.18},
+ {id:'fire',name:'Rapid Conduit',desc:'Fire 14% faster.',rarity:'COMMON',apply:p=>p.fireRateMult*=.86},
+ {id:'hull',name:'Reinforced Plating',desc:'+25 maximum hull and restore 25 integrity.',rarity:'COMMON',apply:p=>{p.maxHp+=25;p.hp=Math.min(p.maxHp,p.hp+25);}},
+ {id:'speed',name:'Vector Thrusters',desc:'+12% movement speed.',rarity:'COMMON',apply:p=>p.speed*=1.12},
+ {id:'shield',name:'Adaptive Shield',desc:'Gain a regenerating 35-point overshield.',rarity:'RARE',apply:p=>p.shieldMax=(p.shieldMax||0)+35},
+ {id:'pierce',name:'Phase Penetrator',desc:'Shots pass through one additional target.',rarity:'RARE',apply:p=>p.pierceBonus=(p.pierceBonus||0)+1},
+ {id:'magnet',name:'Gravitic Collector',desc:'Energy pickups attract from a much wider radius.',rarity:'RARE',apply:p=>p.magnetRange=(p.magnetRange||Math.sqrt(30000))*1.45},
+ {id:'drone',name:'Sentinel Drone',desc:'A drone periodically fires at the nearest enemy.',rarity:'EPIC',apply:p=>p.droneCount=(p.droneCount||0)+1},
+ {id:'nova',name:'Nova Capacitor',desc:'Nova pulse cooldown reduced by 20%.',rarity:'EPIC',apply:p=>NS.abilityMax=Math.max(8,NS.abilityMax*.8)},
+ {id:'critical',name:'Singularity Precision',desc:'+12% critical chance; critical hits deal double damage.',rarity:'EPIC',apply:p=>p.critChance=Math.min(.6,(p.critChance||0)+.12)},
+ {id:'regen',name:'Nanite Restoration',desc:'Restore 2 hull integrity every second.',rarity:'RARE',apply:p=>p.regen=(p.regen||0)+2},
+ {id:'overdrive',name:'Overdrive Matrix',desc:'Overdrive lasts 35% longer.',rarity:'RARE',apply:p=>p.overdriveDuration=(p.overdriveDuration||4)*1.35}
+];
+function nsOfferUpgrade(){
+ if(gameState!=='playing')return;
+ gameState='upgrade';nsUpgrade.style.display='flex';
+ const pool=NS_UPGRADES.filter(u=>(NS.upgrades[u.id]||0)<5);
+ const picks=[];while(picks.length<3&&pool.length){const idx=Math.floor(Math.random()*pool.length);picks.push(pool.splice(idx,1)[0]);}
+ nsUpgradeOptions.innerHTML=picks.map((u,i)=>'<button class="ns-upgrade-card" type="button" data-upgrade="'+u.id+'"><em>'+u.rarity+'</em><strong>'+u.name+'</strong><span>'+u.desc+'</span></button>').join('');
+ nsUpgradeOptions.querySelectorAll('[data-upgrade]').forEach(b=>b.addEventListener('click',()=>nsChooseUpgrade(b.dataset.upgrade)));
+}
+function nsChooseUpgrade(id){
+ const u=NS_UPGRADES.find(x=>x.id===id);if(!u||!player)return;
+ u.apply(player);NS.upgrades[id]=(NS.upgrades[id]||0)+1;
+ nsUpgrade.style.display='none';gameState='playing';lastTime=performance.now();updateHPBar();nsUpdateProgress();
+ addFloatingText(player.x,player.y-36,u.name.toUpperCase(),'#73efff',1.15);
+ requestAnimationFrame(loop);
+}
+function nsGrantXP(amount){
+ if(gameState!=='playing')return;NS.xp+=amount;
+ while(NS.xp>=NS.xpNext){NS.xp-=NS.xpNext;NS.level++;NS.xpNext=Math.min(18,5+Math.floor(NS.level*.8));nsUpdateProgress();nsOfferUpgrade();return;}
+ nsUpdateProgress();
+}
+function nsUnlockAchievement(id,label,reward){
+ if(NS.achievements.includes(id))return;NS.achievements.push(id);NS.credits+=reward;NS.save();addFloatingText(player?player.x:CW/2,player?player.y-40:CH/2,label+' UNLOCKED','#ffd36e',1.1);
+}
+class NSBoss{
+ constructor(){this.type='enemy';this.enemyType='boss';this.x=player.x+Math.sign(Math.random()-.5)*CW*.35;this.y=player.y-CH*.3;this.radius=43;this.hp=1250+Math.floor(difficultyTime*2);this.maxHp=this.hp;this.speed=62;this.color='#ff35d9';this.phase=1;this.timer=0;this.attack=0;this.angle=0;this.markedForDeletion=false;this.name='THE VOID ENGINE';NS.boss=this;nsBossHud.style.display='block';nsBossName.textContent=this.name;}
+ update(dt){
+  this.timer+=dt;this.angle+=dt*.7;const dx=player.x-this.x,dy=player.y-this.y,d=Math.hypot(dx,dy)||1;
+  this.x+=dx/d*this.speed*dt;this.y+=dy/d*this.speed*dt;
+  this.phase=this.hp<this.maxHp*.48?2:1;
+  this.attack-=dt;if(this.attack<=0){this.attack=this.phase===1?2.1:1.25;const count=this.phase===1?12:18;for(let i=0;i<count;i++){const a=this.angle+i*Math.PI*2/count;nsHostile.push({x:this.x,y:this.y,vx:Math.cos(a)*(this.phase===1?170:220),vy:Math.sin(a)*(this.phase===1?170:220),life:5,r:5,damage:12,color:'#ff4bdd'});}if(this.phase===2){const a=Math.atan2(dy,dx);for(let j=-1;j<=1;j++)nsHostile.push({x:this.x,y:this.y,vx:Math.cos(a+j*.16)*290,vy:Math.sin(a+j*.16)*290,life:4,r:7,damage:18,color:'#ffb2f4'});}}
+  if(d<this.radius+player.radius&&!player.isDashing&&this.contactTimer<=0){player.hp-=18;this.contactTimer=.9;updateHPBar();if(player.hp<=0)die();}
+  this.contactTimer=Math.max(0,(this.contactTimer||0)-dt);
+  nsBossFill.style.width=Math.max(0,this.hp/this.maxHp*100)+'%';
+  if(this.hp<=0){this.markedForDeletion=true;NS.boss=null;nsBossHud.style.display='none';score+=2500;NS.credits+=35;for(let i=0;i<7;i++)gems.push(new Gem(this.x+rand(-45,45),this.y+rand(-45,45)));addFloatingText(this.x,this.y,'BOSS DESTROYED +35 CREDITS','#ffd36e',1.8);nsUnlockAchievement('first_boss','VOID BREAKER',50);NS.save();cameraShake=NS.settings.screenShake?24:0;triggerFlash();}
+ }
+ draw(c){c.save();c.translate(this.x,this.y);c.rotate(this.angle);c.shadowBlur=24;c.shadowColor=this.color;c.strokeStyle=this.color;c.lineWidth=4;c.fillStyle='rgba(50,4,45,.9)';c.beginPath();for(let i=0;i<12;i++){const a=i*Math.PI/6,r=i%2?this.radius*.72:this.radius;c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();c.stroke();c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(0,0,this.radius*.42,0,Math.PI*2);c.stroke();c.restore();}
+}
+const nsHostile=[];
+class NSElite{
+ constructor(kind){this.type='enemy';this.enemyType='elite';this.kind=kind;this.x=rand(30,CW-30);this.y=rand(30,CH-30);this.radius=19;this.hp=95;this.maxHp=95;this.speed=kind==='charger'?205:92;this.color=kind==='charger'?'#ff9c40':'#b47aff';this.markedForDeletion=false;this.timer=0;this.attack=1.6;this.value=kind==='charger'?28:34;}
+ update(dt){this.timer+=dt;const a=Math.atan2(player.y-this.y,player.x-this.x);this.x+=Math.cos(a)*this.speed*dt;this.y+=Math.sin(a)*this.speed*dt;this.attack-=dt;if(this.kind==='summoner'&&this.attack<=0){this.attack=4.5;entities.push(new Enemy('grunt'));}if(this.x<0||this.x>CW)this.x=Math.max(0,Math.min(CW,this.x));if(this.y<0||this.y>CH)this.y=Math.max(0,Math.min(CH,this.y));const d=dist(this.x,this.y,player.x,player.y);if(d<this.radius+player.radius&&!player.isDashing&&this.hitCd<=0){player.hp-=this.kind==='charger'?24:14;this.hitCd=1;this.hp=0;updateHPBar();if(player.hp<=0)die();}}
+ draw(c){c.save();c.translate(this.x,this.y);c.rotate(this.timer);c.shadowBlur=16;c.shadowColor=this.color;c.strokeStyle=this.color;c.fillStyle='rgba(30,12,42,.85)';c.lineWidth=3;c.beginPath();c.moveTo(0,-this.radius);c.lineTo(this.radius,0);c.lineTo(0,this.radius);c.lineTo(-this.radius,0);c.closePath();c.fill();c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(0,0,4,0,Math.PI*2);c.fill();c.restore();}
+}
+let nsBossSpawned=false,nsEliteTimer=12;
+function nsUseAbility(){
+ if(gameState!=='playing'||!player||NS.abilityCooldown>0)return;
+ NS.abilityCooldown=NS.abilityMax;const radius=235;
+ createParticles(player.x,player.y,NS.settings.reducedMotion?8:34,'#a879ff',1.1,360);cameraShake=NS.settings.screenShake?13:0;
+ entities.forEach(e=>{if(e.type==='enemy'&&dist(player.x,player.y,e.x,e.y)<radius){e.hp-=NS.boss===e?95:75;const a=Math.atan2(e.y-player.y,e.x-player.x);e.x+=Math.cos(a)*55;e.y+=Math.sin(a)*55;}});
+ nsHostile.length=0;addFloatingText(player.x,player.y-45,'NOVA PULSE','#c9a3ff',1.5);
+}
+document.getElementById('ns-mobile-ability').addEventListener('click',nsUseAbility);
+window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat)nsUseAbility();});
+function nsPatchPlayer(p){
+ p.damageMult=1;p.shieldMax=0;p.shield=0;p.magnetRange=Math.sqrt(30000);p.critChance=.04;p.regen=0;p.droneCount=0;p.pierceBonus=0;p.overdriveDuration=4;
+ if(NS.startWeapon!==undefined&&WEAPONS[NS.startWeapon]){p.weaponIndex=NS.startWeapon;p.weapon=WEAPONS[p.weaponIndex];}
+ const oldFire=p.fire.bind(p);p.fire=function(){const before=entities.length;oldFire();for(let i=before;i<entities.length;i++){const b=entities[i];if(b.type==='bullet'){b.damage=(b.damage||20)*this.damageMult;if(Math.random()<this.critChance)b.damage*=2;if(this.pierceBonus)b.piercing=true;}}};
+ const oldUpdate=p.update.bind(p);p.update=function(dt){oldUpdate(dt);if(this.regen>0&&this.hp<this.maxHp){this.hp=Math.min(this.maxHp,this.hp+this.regen*dt);updateHPBar();}if(this.shieldMax>0){this.shield=Math.min(this.shieldMax,this.shield+dt*1.1);}if(this.droneCount&&Math.random()<dt*.9){let target=entities.find(e=>e.type==='enemy'&&!e.markedForDeletion);if(target){target.hp-=this.droneCount*7;createParticles(target.x,target.y,2,'#9b6cff',.3,70);}}NS.abilityCooldown=Math.max(0,NS.abilityCooldown-dt);const ab=document.getElementById('ns-mobile-ability');ab.textContent=NS.abilityCooldown>0?'NOVA '+Math.ceil(NS.abilityCooldown)+'s':'NOVA READY';};
+}
+const nsOriginalInit=initGame;
+initGame=function(){NS.level=1;NS.xp=0;NS.xpNext=5;NS.runKills=0;NS.runTime=0;NS.boss=null;NS.upgrades={};NS.abilityCooldown=0;NS.abilityMax=18;nsHostile.length=0;nsBossSpawned=false;nsEliteTimer=12;nsBossHud.style.display='none';nsUpgrade.style.display='none';nsRunHud.style.display='block';nsLevelLabel.style.display='block';nsOriginalInit();nsPatchPlayer(player);NS.totalRuns++;NS.save();nsUpdateProgress();};
+const nsOriginalDie=die;
+die=function(){if(gameState==='gameover')return;NS.bestScore=Math.max(NS.bestScore,score);NS.bestTime=Math.max(NS.bestTime,difficultyTime);NS.totalKills+=kills;NS.credits+=Math.max(1,Math.floor(score/500));if(score>=10000)nsUnlockAchievement('score_10k','HIGH ROLLER',30);if(difficultyTime>=180)nsUnlockAchievement('survivor_3m','LASTING SIGNAL',30);NS.save();nsOriginalDie();nsRunHud.style.display='none';nsLevelLabel.style.display='none';nsBossHud.style.display='none';const el=document.getElementById('final-score');el.innerText+='\nLEVEL '+NS.level+' · '+Math.floor(difficultyTime)+'s survived · '+NS.credits+' credits';};
+const nsGemUpdate=Gem.prototype.update;
+Gem.prototype.update=function(dt){const before=gemsCollected;nsGemUpdate.call(this,dt);if(gemsCollected>before)nsGrantXP(1);};
+const nsEnemyUpdate=Enemy.prototype.update;
+Enemy.prototype.update=function(dt){const before=this.hp;nsEnemyUpdate.call(this,dt);if(before>0&&this.hp<=0&&!this.nsRewarded){this.nsRewarded=true;NS.runKills++;NS.credits+=1;if(kills>=25)nsUnlockAchievement('kills_25','HUNTER',15);}};
+const nsOriginalLoop=loop;
+loop=function(timestamp){
+ if(gameState!=='playing')return;
+ NS.runTime=difficultyTime;
+ if(!nsBossSpawned&&difficultyTime>=NS.bossAt){nsBossSpawned=true;entities.push(new NSBoss());addFloatingText(CW/2,CH*.25,'WARNING · VOID ENGINE','#ff55df',2);triggerFlash();}
+ nsEliteTimer-=Math.min(.05,(timestamp-lastTime)/1000||0);
+ if(nsEliteTimer<=0&&difficultyTime>25){nsEliteTimer=rand(17,25);if(entities.filter(e=>e.enemyType==='elite').length<2)entities.push(new NSElite(Math.random()<.5?'charger':'summoner'));}
+ nsOriginalLoop(timestamp);
+ if(gameState!=='playing')return;
+ for(let i=nsHostile.length-1;i>=0;i--){const b=nsHostile[i];b.x+=b.vx*.016;b.y+=b.vy*.016;b.life-=.016;if(dist(b.x,b.y,player.x,player.y)<b.r+player.radius&&!player.isDashing){let damage=b.damage;if(player.shield>0){const absorbed=Math.min(player.shield,damage);player.shield-=absorbed;damage-=absorbed;}player.hp-=damage;b.life=0;updateHPBar();createParticles(player.x,player.y,5,'#ff4bdd',.5,100);if(player.hp<=0)die();}if(b.life<=0||b.x<-40||b.x>CW+40||b.y<-40||b.y>CH+40)nsHostile.splice(i,1);else{ctx.save();ctx.fillStyle=b.color;ctx.shadowColor=b.color;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();ctx.restore();}}
+};
+document.getElementById('start-btn').insertAdjacentHTML('afterend','<div class="ns-menu-actions"><button id="ns-hangar-btn" type="button">HANGAR</button><button id="ns-arsenal-btn" type="button">ARSENAL</button><button id="ns-records-btn" type="button">RECORDS</button><button id="ns-settings-btn" type="button">SETTINGS</button><button id="ns-daily-btn" type="button">DAILY RUN</button><button id="ns-help-btn" type="button">HOW TO PLAY</button></div><div class="ns-sub">Made by K210209♤ Studios · Local progression · No purchases</div>');
+document.getElementById('ns-hangar-btn').addEventListener('click',nsShowHangar);
+document.getElementById('ns-arsenal-btn').addEventListener('click',nsShowArsenal);
+document.getElementById('ns-records-btn').addEventListener('click',nsShowRecords);
+document.getElementById('ns-settings-btn').addEventListener('click',nsShowSettings);
+document.getElementById('ns-daily-btn').addEventListener('click',()=>{selectedPattern='spread';nsOpenPanel('DAILY PROTOCOL','Daily run modifier: spread fire is active. Survive, defeat the Void Engine and beat your personal record.','<p class="ns-sub">This local challenge rotates by calendar day and does not require an account.</p>'+nsButton('BEGIN DAILY RUN','daily') );});
+document.getElementById('ns-help-btn').addEventListener('click',()=>nsOpenPanel('PILOT MANUAL','A quick field guide to Neon Singularity.','<div class="ns-cards"><article class="ns-card"><strong>MOVEMENT</strong><p>WASD or left touch stick. Keep moving to avoid contact damage.</p></article><article class="ns-card"><strong>AIM & FIRE</strong><p>Mouse hold or right touch stick. Aim deliberately and keep pressure on threats.</p></article><article class="ns-card"><strong>DASH</strong><p>Shift, Space or double-tap the movement side. Use it to escape danger.</p></article><article class="ns-card"><strong>NOVA</strong><p>Press E or tap Nova. It damages and pushes nearby enemies, and clears hostile shots.</p></article><article class="ns-card"><strong>UPGRADES</strong><p>Collect energy gems to level up. Choose one of three upgrades whenever the system pauses.</p></article><article class="ns-card"><strong>OBJECTIVE</strong><p>Survive, build a powerful combination, and defeat the Void Engine after the opening phase.</p></article></div>'));
+nsPanelContent.addEventListener('click',e=>{const b=e.target.closest('[data-ns-action="daily"]');if(b){nsClosePanel();initGame();}});
+const nsOriginalSpawn=spawnEnemy;
+spawnEnemy=function(){if(entities.filter(e=>e.type==='enemy'&&!e.markedForDeletion).length>=42)return;nsOriginalSpawn();};
+const nsOriginalResize=resize;
+resize=function(){nsOriginalResize();const ab=document.getElementById('ns-mobile-ability');ab.style.display=window.innerWidth>window.innerHeight?'block':'none';};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameState==='playing'){gameState='paused';hud.style.display='none';hpContainer.style.display='none';pauseBtn.style.display='none';mainMenu.style.display='flex';resumeBtn.style.display='block';startBtn.innerText='Restart Link';}});
 
 // Bootstrap
 window.addEventListener('resize', resize);
