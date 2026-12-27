@@ -1530,7 +1530,7 @@ function nsShowArsenal(){
  nsOpenPanel('ARSENAL','Choose an unlocked starting weapon. Discover the full arsenal through progression.',
  '<div class="ns-cards">'+WEAPONS.map((w,i)=>{const locked=!NS.unlockedWeapons.includes(i);return '<article class="ns-card"><strong style="color:'+w.color+'">'+w.name.toUpperCase()+'</strong><p>'+w.count+' projectile pattern · '+w.type.replace('_',' ')+'</p><div class="ns-stat">'+(i===0?'STARTER WEAPON':locked?'LOCKED':'UNLOCKED')+'</div>'+nsButton(locked?'LOCKED':i===NS.startWeapon?'EQUIPPED':'EQUIP','weapon:'+i,locked||i===NS.startWeapon)+'</article>';}).join('')+'</div>');
 }
-NS.startWeapon=0;
+if(NS.startWeapon===undefined)NS.startWeapon=0;
 function nsShowRecords(){
  const rows=[['BEST SCORE',NS.bestScore.toLocaleString()],['BEST SURVIVAL',Math.floor(NS.bestTime)+'s'],['TOTAL RUNS',NS.totalRuns],['TOTAL ELIMINATIONS',NS.totalKills],['CREDITS',NS.credits],['ACHIEVEMENTS',NS.achievements.length]];
  nsOpenPanel('PILOT RECORDS','Your permanent career statistics are stored locally on this device.','<div class="ns-cards">'+rows.map(r=>'<article class="ns-card"><div class="ns-sub">'+r[0]+'</div><strong>'+r[1]+'</strong></article>').join('')+'</div><p class="ns-sub">Progress is local to this browser. Clearing site data removes local progress.</p>');
