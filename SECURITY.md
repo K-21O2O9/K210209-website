@@ -21,11 +21,11 @@ Only test systems you own or have explicit permission to assess. Do not:
 - persist access, install malware, or disrupt service;
 - publicly disclose exploit details before a reasonable opportunity to investigate and remediate.
 
-If testing unexpectedly exposes personal data or credentials, stop immediately and report the issue privately.
+If testing unexpectedly exposes personal data or credentials, stop immediately and report the issue privately. If you are unsure whether a proposed test is within scope, ask for written permission before proceeding.
 
 ## Handling
 
-Reports will be reviewed in good faith and handled confidentially where reasonably possible. This policy does not promise a bug bounty, response deadline, or legal safe harbour. Do not assume permission to test is granted merely because a repository or website is public.
+Reports will be reviewed in good faith and handled confidentially where reasonably possible. The maintainer may ask for clarification, investigate the report, and coordinate public disclosure after a fix or mitigation is available. This policy does not promise a bug bounty, response deadline, or legal safe harbour. Do not assume permission to test is granted merely because a repository or website is public.
 
 ## Scope
 
