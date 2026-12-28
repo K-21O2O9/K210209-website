@@ -35,6 +35,10 @@ const databaseHardening = await read("supabase/migrations/20261213125145_securit
 
 assert.match(headers, /Strict-Transport-Security/);
 assert.match(headers, /X-Content-Type-Options: nosniff/);
+assert.match(headers, /Referrer-Policy: strict-origin-when-cross-origin/);
+assert.match(headers, /Permissions-Policy:/);
+assert.match(headers, /Cross-Origin-Resource-Policy: same-site/);
+assert.match(headers, /Origin-Agent-Cluster: \\?1/);
 assert.match(headers, /object-src 'none'/);
 assert.doesNotMatch(headers, /unsafe-eval/);
 
@@ -71,6 +75,11 @@ assert.match(index, /function switchView\(viewName, pushState = true\)/);
 assert.ok(index.includes('if (!GLOBAL_USER && !["home", "about", "profile", "demo"].includes(viewName))'));
 assert.ok(index.includes('if (GLOBAL_USER && viewName === "demo") viewName = "home";'));
 assert.match(index, /function syncDemoExperience\(user\)/);
+assert.match(index, /function sanitizeTutorialHTML\(sourceHTML\)/);
+assert.match(index, /sanitizeTutorialHTML\(tutorialHTML\)/);
+assert.match(index, /parsed\.querySelectorAll\("script, iframe, object, embed, base, meta, link, form, input, button, style, svg, math"\)/);
+assert.doesNotMatch(index, /window\.GLOBAL_USER/);
+assert.match(index, /const allowed=!!currentUser/);
 assert.ok(index.includes('Explore Demo'));
 assert.match(index, /collectLocalGameState\(/);
 assert.match(index, /encodeGameState\(/);
@@ -90,6 +99,12 @@ let counter = 0;
 
 for (const file of htmlFiles) {
   const html = await readFile(file, "utf8");
+  const imageTags = [...html.matchAll(/<img\b[^>]*>/gi)].map(match => match[0]);
+  for (const tag of imageTags) assert.match(tag, /\balt\s*=/i, `Image without alt text in ${relative(root, file)}: ${tag}`);
+  const newTabLinks = [...html.matchAll(/<a\b[^>]*\btarget\s*=\s*["']_blank["'][^>]*>/gi)].map(match => match[0]);
+  for (const tag of newTabLinks) assert.match(tag, /\brel\s*=\s*["'][^"']*(?:noopener|noreferrer)/i, `Unsafe new-tab link in ${relative(root, file)}: ${tag}`);
+  const frames = [...html.matchAll(/<iframe\b[^>]*>/gi)].map(match => match[0]);
+  for (const tag of frames) assert.match(tag, /\btitle\s*=/i, `Iframe without title in ${relative(root, file)}: ${tag}`);
   const scripts = html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi);
   for (const match of scripts) {
     const attrs = match[1] || "";
@@ -109,4 +124,4 @@ for (const file of htmlFiles) {
 
 const workerCheck = spawnSync(process.execPath, ["--check", join(root, "workers/k210209-game-isolation.js")], { encoding: "utf8" });
 assert.equal(workerCheck.status, 0, `Game isolation Worker syntax error: ${workerCheck.stderr || workerCheck.stdout}`);
-console.log(`Security audit passed. Checked ${htmlFiles.length} HTML documents, ${checkedScripts} inline scripts, and the isolation Worker.`);
+console.log(`Security audit passed. Checked ${htmlFiles.length} HTML documents, ${checkedScripts} inline scripts, image alt text, iframe titles, external-link isolation, security headers, and the isolation Worker.`);
