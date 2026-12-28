@@ -38,7 +38,7 @@ assert.match(headers, /X-Content-Type-Options: nosniff/);
 assert.match(headers, /Referrer-Policy: strict-origin-when-cross-origin/);
 assert.match(headers, /Permissions-Policy:/);
 assert.match(headers, /Cross-Origin-Resource-Policy: same-site/);
-assert.match(headers, /Origin-Agent-Cluster: \\?1/);
+assert.match(headers, /Origin-Agent-Cluster: \?1/);
 assert.match(headers, /object-src 'none'/);
 assert.doesNotMatch(headers, /unsafe-eval/);
 
