@@ -24,6 +24,7 @@
 
 <!-- Swapped Inter for Pixelify Sans -->
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 
 <style>
@@ -5705,7 +5706,7 @@ footer .footer-links a,
         const accessHidden=(link.hasAttribute("data-signed-out-only")&&!!window.GLOBAL_USER)||(link.hasAttribute("data-auth-only")&&!window.GLOBAL_USER);
         const match=!q||link.textContent.toLowerCase().includes(q);
         link.hidden=accessHidden||!match;
-        if(!link.hidden)count++;
+        if(!link.hidden&&getComputedStyle(link).display!=="none")count++;
       });
       const legal=section.querySelector("#menuLegalGroup");
       if(legal){const allowed=!!window.GLOBAL_USER;legal.hidden=!allowed||!!q&&!legal.textContent.toLowerCase().includes(q);if(!legal.hidden)count++;}
