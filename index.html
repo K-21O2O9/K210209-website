@@ -2213,6 +2213,22 @@ nav.studio-nav-scrolled{background:rgba(5,5,5,.94);border-bottom-color:rgba(164,
  .studio-reveal{opacity:1!important;transform:none!important}
 }
 </style>
+
+<style id="studio-menu-reclassification-v1">
+.side-menu .studio-menu-section{display:flex;flex-direction:column;gap:3px;margin:0 4px 12px;padding:0 0 11px;border-bottom:1px solid rgba(255,255,255,.065)}
+.side-menu .studio-menu-section:last-child{border-bottom:0;margin-bottom:0}
+.side-menu .studio-menu-section-title{padding:12px 12px 6px;color:#858585;font-size:.65rem;font-weight:800;letter-spacing:.18em;line-height:1.3;text-transform:uppercase;pointer-events:none}
+.side-menu .studio-menu-section>a{display:flex;align-items:center;min-height:43px;margin:0;padding:10px 13px;border:1px solid transparent;border-radius:10px;color:#d5d5d5;font-size:.91rem;font-weight:600;line-height:1.35;text-decoration:none;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.side-menu .studio-menu-section>a:hover{color:#fff;background:linear-gradient(90deg,rgba(164,23,32,.2),rgba(255,255,255,.025));border-color:rgba(225,58,67,.2);transform:translateX(2px)}
+.side-menu .studio-menu-section>a[aria-current="page"]{color:#fff;background:linear-gradient(90deg,rgba(164,23,32,.25),rgba(255,255,255,.035));border-color:rgba(225,58,67,.3);box-shadow:inset 3px 0 0 #e13a43}
+.side-menu .studio-menu-section #menuAccountLink,.side-menu .studio-menu-section #menuDemoLink{color:#ff858b}
+.side-menu .studio-menu-section #menuAdminLink{color:#ffc36a}
+.side-menu .studio-menu-section #menuLegalGroup{margin:3px 8px 0!important;padding:10px 12px 0!important;border-top:1px solid rgba(255,255,255,.08)!important}
+.side-menu .studio-menu-section #menuLegalGroup>div{margin-bottom:5px!important}
+.side-menu .studio-menu-section #menuLegalGroup>a{display:block;padding:9px 0!important;font-size:.83rem!important;line-height:1.45}
+.side-menu .studio-menu-section[hidden],.side-menu [data-signed-out-only][hidden]{display:none!important}
+@media(max-width:650px){.side-menu .studio-menu-section{margin-bottom:9px;padding-bottom:8px}.side-menu .studio-menu-section-title{padding:10px 11px 5px;font-size:.62rem}.side-menu .studio-menu-section>a{min-height:41px;padding:9px 11px;font-size:.88rem}}
+</style>
 </head>
 
 <body>
@@ -5713,6 +5729,99 @@ footer .footer-links a,
     const onScroll=()=>nav.classList.toggle("studio-nav-scrolled",window.scrollY>12);
     window.addEventListener("scroll",onScroll,{passive:true});onScroll();
   }
+})();
+</script>
+
+<script id="studio-menu-reclassification-v1">
+(function(){
+  const menu=document.getElementById("sideMenu");
+  if(!menu)return;
+  const definitions=[
+    {id:"start",title:"Start",items:["menuHomeLink"]},
+    {id:"explore",title:"Explore",match:["games","apps","beta"]},
+    {id:"studio",title:"Studio",match:["news","devlog"]},
+    {id:"community",title:"Community",match:["forum","contact"]},
+    {id:"resources",title:"Guides & policies",match:["rules"],items:["menuLegalGroup"]},
+    {id:"account",title:"Account",items:["menuAccountLink","menuAdminLink"]},
+    {id:"about",title:"About",items:["menuAboutLink"]},
+    {id:"preview",title:"Preview",items:["menuDemoLink"]}
+  ];
+  const getView=el=>{const m=(el.getAttribute("onclick")||"").match(/switchView\(['"]([^'"]+)/);return m?m[1]:null;};
+  function rebuild(){
+    const sections={};
+    definitions.forEach(def=>{
+      let section=menu.querySelector('[data-studio-section="'+def.id+'"]');
+      if(!section){section=document.createElement("div");section.className="studio-menu-section";section.dataset.studioSection=def.id;const heading=document.createElement("div");heading.className="studio-menu-section-title";heading.textContent=def.title;section.appendChild(heading);}
+      sections[def.id]=section;
+    });
+    const nodes=[...menu.querySelectorAll(":scope > a:not(.close-btn),:scope > #menuLegalGroup")];
+    nodes.forEach(node=>{
+      let target=null;
+      for(const def of definitions){const view=getView(node);if((def.items||[]).includes(node.id)||(view&&def.match&&def.match.includes(view))){target=sections[def.id];break;}}
+      if(target)target.appendChild(node);
+    });
+    const search=menu.querySelector(".studio-menu-search"),brand=menu.querySelector(".studio-menu-brand"),close=menu.querySelector(".close-btn");
+    let anchor=search||brand||close;
+    definitions.forEach(def=>{const section=sections[def.id];if(anchor&&anchor.parentNode===menu)anchor.after(section);else menu.appendChild(section);anchor=section;});
+    menu.querySelectorAll(".studio-menu-label").forEach(el=>el.remove());
+    updateSectionVisibility();
+  }
+  function updateSectionVisibility(){
+    menu.querySelectorAll(".studio-menu-section").forEach(section=>{
+      const visible=[...section.querySelectorAll("a,[data-auth-only]")].some(el=>!el.hidden&&getComputedStyle(el).display!=="none");
+      section.hidden=!visible;
+    });
+  }
+  function applyAccess(user){
+    const signedIn=!!user;
+    menu.querySelectorAll("[data-signed-out-only]").forEach(el=>{
+      el.hidden=signedIn;el.setAttribute("aria-hidden",signedIn?"true":"false");
+      if(signedIn){el.style.setProperty("display","none","important");el.setAttribute("tabindex","-1");}
+      else{el.style.removeProperty("display");el.removeAttribute("tabindex");}
+    });
+    menu.querySelectorAll("[data-auth-only]").forEach(el=>{
+      if(el.id==="menuAdminLink")return;
+      el.hidden=!signedIn;el.setAttribute("aria-hidden",signedIn?"false":"true");
+      if(!signedIn)el.style.setProperty("display","none","important");else el.style.removeProperty("display");
+    });
+    const account=menu.querySelector("#menuAccountLink");if(account)account.textContent=signedIn?"Profile":"Sign in";
+    updateSectionVisibility();
+    const demoView=document.getElementById("view-demo");
+    if(signedIn&&demoView&&getComputedStyle(demoView).display!=="none"){
+      if(typeof window.switchView==="function")window.switchView("home",false);
+      if(location.hash==="#demo")history.replaceState({view:"home"},"","#home");
+    }
+  }
+  const originalSync=window.syncDemoExperience;
+  if(typeof originalSync==="function"&&!originalSync.__studioMenuWrapped){
+    const wrapped=function(user){const result=originalSync.apply(this,arguments);rebuild();applyAccess(user);return result;};
+    wrapped.__studioMenuWrapped=true;window.syncDemoExperience=wrapped;
+  }
+  rebuild();
+  applyAccess(typeof GLOBAL_USER!=="undefined"?GLOBAL_USER:null);
+  const search=menu.querySelector("#studioMenuSearch");
+  if(search)search.addEventListener("input",()=>{
+    const q=search.value.trim().toLowerCase();
+    menu.querySelectorAll(".studio-menu-section").forEach(section=>{
+      let any=false;
+      section.querySelectorAll("a").forEach(link=>{
+        const matches=!q||link.textContent.toLowerCase().includes(q);
+        const accessHidden=link.hasAttribute("data-signed-out-only")&&typeof GLOBAL_USER!=="undefined"&&!!GLOBAL_USER;
+        const authHidden=link.hasAttribute("data-auth-only")&&(typeof GLOBAL_USER==="undefined"||!GLOBAL_USER);
+        link.hidden=!matches||accessHidden||authHidden;
+        if(matches&&!accessHidden&&!authHidden)any=true;
+      });
+      section.hidden=!any;
+    });
+  });
+  function guardDemoRoute(){
+    if(typeof GLOBAL_USER!=="undefined"&&GLOBAL_USER&&location.hash==="#demo"){
+      history.replaceState({view:"home"},"","#home");
+      const demo=document.getElementById("view-demo");if(demo)demo.style.display="none";
+      const home=document.getElementById("view-home");if(home)home.style.display="block";
+    }
+  }
+  window.addEventListener("hashchange",guardDemoRoute);window.addEventListener("pageshow",guardDemoRoute);guardDemoRoute();
 })();
 </script>
 </body>
