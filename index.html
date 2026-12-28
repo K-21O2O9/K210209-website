@@ -5667,7 +5667,7 @@ footer .footer-links a,
   };
   window.closeMenu=function(){
     menu.classList.remove("is-open");backdrop.classList.remove("is-visible");document.body.classList.remove("studio-menu-open");
-    if(trigger)trigger.setAttribute("aria-expanded","false");
+    if(trigger){trigger.setAttribute("aria-expanded","false");if(menu.contains(document.activeElement))trigger.focus({preventScroll:true});}
   };
   document.addEventListener("keydown",e=>{
     if(!menu.classList.contains("is-open"))return;
@@ -5679,7 +5679,6 @@ footer .footer-links a,
       else if(!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus();}
     }
   });
-  const map={home:"menuHomeLink",profile:"menuAccountLink",about:"menuAboutLink",demo:"menuDemoLink",news:null,devlog:null,games:null,apps:null,beta:null,rules:null,forum:null,admin:"menuAdminLink",contact:null};
   function markActive(view){
     menu.querySelectorAll("a[aria-current]").forEach(a=>a.removeAttribute("aria-current"));
     const candidates=[...menu.querySelectorAll("a[onclick*=\"switchView('\"]")];
@@ -5688,7 +5687,7 @@ footer .footer-links a,
   }
   const originalSwitch=window.switchView;
   if(typeof originalSwitch==="function"&&!originalSwitch.__studioWrapped){
-    const wrapped=function(view,pushState){const result=originalSwitch.apply(this,arguments);markActive(view);window.setTimeout(()=>refreshStudioMotion(document.getElementById("view-"+view)),40);return result;};
+    const wrapped=function(view,pushState){const result=originalSwitch.apply(this,arguments);const active=document.querySelector('[id^="view-"][style*="display: block"]')||document.getElementById("view-"+view);const activeName=active&&active.id.startsWith("view-")?active.id.slice(5):view;markActive(activeName);if(active){active.classList.remove("studio-view-enter");void active.offsetWidth;active.classList.add("studio-view-enter");}window.setTimeout(()=>refreshStudioMotion(active),40);return result;};
     wrapped.__studioWrapped=true;window.switchView=wrapped;
   }
   let revealObserver=null;
