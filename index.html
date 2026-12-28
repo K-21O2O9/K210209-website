@@ -23,6 +23,8 @@
 <title>K210209 Studios | Indie Games, Browser Games & Free Tools</title>
 
 <!-- Swapped Inter for Pixelify Sans -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -2377,7 +2379,7 @@ input,textarea,select,button{
                 <div class="studio-center-node" style="width: 100%; max-width: 360px; margin: 0 auto;">
                     <div class="studio-name-top">K210209♤</div>
                     <div class="studio-image-wrapper">
-                        <img src="file_00000000c80481f4940bf222778e869d.png.file_00000000c80481f4940bf222778e869d.png" alt="K210209♤ Studios" style="width: 100%; border-radius: 14px; box-shadow: 0 5px 20px rgba(0,0,0,0.6);">
+                        <img src="file_00000000c80481f4940bf222778e869d.png.file_00000000c80481f4940bf222778e869d.png" alt="K210209♤ Studios" loading="lazy" decoding="async" style="width: 100%; border-radius: 14px; box-shadow: 0 5px 20px rgba(0,0,0,0.6);">
                     </div>
                 </div>
             </div>
@@ -2514,6 +2516,7 @@ input,textarea,select,button{
                                 src="https://www.youtube-nocookie.com/embed/NuTBvwFGUCc?rel=0"
                                 title="SONIKO official gameplay preview"
                                 loading="lazy"
+                                referrerpolicy="strict-origin-when-cross-origin"
                                 allow="autoplay; fullscreen"
                                 allowfullscreen
                                 referrerpolicy="strict-origin-when-cross-origin"
@@ -3145,7 +3148,7 @@ input,textarea,select,button{
                     
                     <div style="text-align: center; margin: 30px 0; color: #666; font-size: 0.9rem; font-weight: 600; letter-spacing: 1px;">— OR —</div>
                     <button class="btn btn-secondary" onclick="signInWithGoogle()" style="width: 100%; display:flex; justify-content:center; align-items:center; gap:12px; font-size:1.05rem; padding: 14px 20px; background: #0a0a0a;">
-                        <img src="https://www.google.com/favicon.ico" alt="Google Logo" style="width:22px; border-radius:50%; background:white; padding:2px;" />
+                        <img src="https://www.google.com/favicon.ico" alt="Google Logo" loading="lazy" decoding="async" style="width:22px; border-radius:50%; background:white; padding:2px;" />
                         Sign in with Google
                     </button>
                 </div>
@@ -3153,7 +3156,7 @@ input,textarea,select,button{
 
             <div id="loggedInState" style="display:none;">
                 <div class="profile-card">
-                    <img id="userAvatar" src="" alt="Player Avatar" />
+                    <img id="userAvatar" src="" alt="Player Avatar" loading="lazy" decoding="async" />
                     <div class="profile-info">
                         <h3 id="userName">Player Name</h3>
                         <p id="userEmail">player@email.com</p>
@@ -4083,9 +4086,42 @@ function switchNewsTab(tab) {
 // =========================================
 
 function setModalContent(title, subtitle, bodyHTML) {
-    document.getElementById("modalTitle").innerHTML = title;
-    document.getElementById("modalSubtitle").innerHTML = subtitle;
-    document.getElementById("guideBody").innerHTML = bodyHTML;
+    const titleNode = document.getElementById("modalTitle");
+    const subtitleNode = document.getElementById("modalSubtitle");
+    const bodyNode = document.getElementById("guideBody");
+    if (titleNode) titleNode.textContent = String(title ?? "");
+    if (subtitleNode) subtitleNode.textContent = String(subtitle ?? "");
+    if (bodyNode) bodyNode.innerHTML = bodyHTML;
+}
+
+// Treat the fetched tutorial as untrusted markup before inserting it into the live page.
+function sanitizeTutorialHTML(sourceHTML) {
+    const parsed = new DOMParser().parseFromString(String(sourceHTML || ""), "text/html");
+    parsed.querySelectorAll("script, iframe, object, embed, base, meta, link, form, input, button, style, svg, math")
+        .forEach(node => node.remove());
+
+    const safeProtocols = /^(https?:|mailto:|tel:|\/|#|\?|\.|$)/i;
+    parsed.body.querySelectorAll("*").forEach(node => {
+        [...node.attributes].forEach(attribute => {
+            const name = attribute.name.toLowerCase();
+            const value = attribute.value.trim();
+            if (name.startsWith("on") || name === "srcdoc" || name === "formaction" || name === "action") {
+                node.removeAttribute(attribute.name);
+                return;
+            }
+            if (["href", "src", "xlink:href"].includes(name) && !safeProtocols.test(value)) {
+                node.removeAttribute(attribute.name);
+                return;
+            }
+            if (name === "style" && /(url\s*\(|expression\s*\(|@import)/i.test(value)) {
+                node.removeAttribute(attribute.name);
+            }
+        });
+        if (node.tagName === "A" && node.getAttribute("target") === "_blank") {
+            node.setAttribute("rel", "noopener noreferrer");
+        }
+    });
+    return parsed.body.innerHTML;
 }
 
 function openSonikoGuide() {
@@ -4129,11 +4165,8 @@ async function openGuide() {
     try {
         const response = await fetch('./Scoundreltutorial.html');
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        let tutorialHTML = await response.text();
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = tutorialHTML;
-        let bodyContent = tempDiv.querySelector('body');
-        let finalContent = bodyContent ? bodyContent.innerHTML : tutorialHTML;
+        const tutorialHTML = await response.text();
+        const finalContent = sanitizeTutorialHTML(tutorialHTML);
         
         const styledContent = `<div class="scoundrel-tutorial-wrapper">${finalContent}<hr style="border-color:rgba(255,0,0,0.2); margin:24px 0 8px 0;"><div style="font-size:0.85rem; color:#999; text-align:center;">📜 K210209♤ Studios · Scoundrel deep dive</div></div>`;
         setModalContent("Scoundrel · Dungeon Crawler Guide", "K210209♤ STUDIOS | Official Tutorial", styledContent);
@@ -5081,7 +5114,7 @@ function appendMessageToUI(msg) {
     }
     const bubble = document.createElement('div');
     bubble.className = `message-bubble ${isOwn ? 'own-message' : ''}`; bubble.id = `msg-${msg.id}`; 
-    bubble.innerHTML = `<img src="${escapeHTML(safeAvatarUrl(msg.avatar_url))}" alt="avatar" class="message-avatar" onerror="this.src='https://www.gravatar.com/avatar/?d=mp'" /><div class="message-content-wrapper"><div class="message-header"><span class="message-author">${escapeHTML(msg.user_name)}</span><span class="message-time">${time}</span></div><div class="message-text">${escapeHTML(msg.content)}</div>${adminControls}</div>`;
+    bubble.innerHTML = `<img src="${escapeHTML(safeAvatarUrl(msg.avatar_url))}" alt="avatar" class="message-avatar" loading="lazy" decoding="async" onerror="this.src='https://www.gravatar.com/avatar/?d=mp'" /><div class="message-content-wrapper"><div class="message-header"><span class="message-author">${escapeHTML(msg.user_name)}</span><span class="message-time">${time}</span></div><div class="message-text">${escapeHTML(msg.content)}</div>${adminControls}</div>`;
     chatBox.appendChild(bubble);
 }
 
@@ -5724,15 +5757,15 @@ footer .footer-links a,
     const q=(query||"").trim().toLowerCase();
     menu.querySelectorAll(".studio-menu-section").forEach(section=>{
       let count=0;
+      const currentUser=(typeof GLOBAL_USER!=="undefined"?GLOBAL_USER:null);
       section.querySelectorAll("a").forEach(link=>{
-        const currentUser=(typeof GLOBAL_USER!=="undefined"?GLOBAL_USER:null);
         const accessHidden=(link.hasAttribute("data-signed-out-only")&&!!currentUser)||(link.hasAttribute("data-auth-only")&&!currentUser);
         const match=!q||link.textContent.toLowerCase().includes(q);
         link.hidden=accessHidden||!match;
         if(!link.hidden&&getComputedStyle(link).display!=="none")count++;
       });
       const legal=section.querySelector("#menuLegalGroup");
-      if(legal){const allowed=!!window.GLOBAL_USER;legal.hidden=!allowed||!!q&&!legal.textContent.toLowerCase().includes(q);if(!legal.hidden)count++;}
+      if(legal){const allowed=!!currentUser;legal.hidden=!allowed||!!q&&!legal.textContent.toLowerCase().includes(q);if(!legal.hidden)count++;}
       section.hidden=count===0;
       const heading=section.querySelector(".studio-menu-section-title");
       if(heading)heading.hidden=!!q;
