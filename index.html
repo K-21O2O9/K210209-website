@@ -2214,20 +2214,36 @@ nav.studio-nav-scrolled{background:rgba(5,5,5,.94);border-bottom-color:rgba(164,
 }
 </style>
 
-<style id="studio-menu-reclassification-v1">
-.side-menu .studio-menu-section{display:flex;flex-direction:column;gap:3px;margin:0 4px 12px;padding:0 0 11px;border-bottom:1px solid rgba(255,255,255,.065)}
-.side-menu .studio-menu-section:last-child{border-bottom:0;margin-bottom:0}
-.side-menu .studio-menu-section-title{padding:12px 12px 6px;color:#858585;font-size:.65rem;font-weight:800;letter-spacing:.18em;line-height:1.3;text-transform:uppercase;pointer-events:none}
-.side-menu .studio-menu-section>a{display:flex;align-items:center;min-height:43px;margin:0;padding:10px 13px;border:1px solid transparent;border-radius:10px;color:#d5d5d5;font-size:.91rem;font-weight:600;line-height:1.35;text-decoration:none;transition:background .2s,border-color .2s,color .2s,transform .2s}
-.side-menu .studio-menu-section>a:hover{color:#fff;background:linear-gradient(90deg,rgba(164,23,32,.2),rgba(255,255,255,.025));border-color:rgba(225,58,67,.2);transform:translateX(2px)}
-.side-menu .studio-menu-section>a[aria-current="page"]{color:#fff;background:linear-gradient(90deg,rgba(164,23,32,.25),rgba(255,255,255,.035));border-color:rgba(225,58,67,.3);box-shadow:inset 3px 0 0 #e13a43}
-.side-menu .studio-menu-section #menuAccountLink,.side-menu .studio-menu-section #menuDemoLink{color:#ff858b}
+<style id="studio-menu-reclassification-v2">
+.side-menu{width:min(360px,88vw);max-width:100vw;padding:0 18px 28px;overflow-x:hidden;overflow-y:auto;background:linear-gradient(180deg,#111 0%,#090909 100%);border-right:1px solid rgba(164,23,32,.32)}
+.side-menu:not(.is-open){width:0;padding-left:0;padding-right:0;border-right:0}
+.side-menu .close-btn{top:15px;right:18px;width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#171717;font-size:1.8rem;line-height:1;color:#ddd}
+.studio-menu-brand{padding:27px 52px 19px 4px;border-bottom:1px solid rgba(255,255,255,.09)}
+.studio-menu-brand strong{display:block;font-family:Inter,Arial,sans-serif;font-size:1.04rem;letter-spacing:.02em;color:#fff}
+.studio-menu-brand strong span{color:#e14a52}
+.studio-menu-brand small{display:block;margin-top:6px;color:#858585;font:500 .72rem/1.4 Inter,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.studio-menu-search{display:flex;align-items:center;gap:10px;margin:16px 0 18px;padding:0 13px;height:44px;border:1px solid rgba(255,255,255,.11);border-radius:11px;background:#151515;color:#888}
+.studio-menu-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:500 .88rem Inter,Arial,sans-serif}
+.studio-menu-search:focus-within{border-color:rgba(225,58,67,.65);box-shadow:0 0 0 2px rgba(164,23,32,.14)}
+.studio-menu-section{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.studio-menu-section:last-child{border-bottom:0}
+.studio-menu-section-title{padding:0 10px 8px;color:#777;font:700 .65rem/1.3 Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.side-menu .studio-menu-section>a{display:flex;align-items:center;min-height:42px;margin:2px 0;padding:10px 12px;border:1px solid transparent;border-radius:9px;color:#d5d5d5;font:600 .9rem/1.3 Inter,Arial,sans-serif;letter-spacing:0;text-decoration:none;transition:background .18s,border-color .18s,color .18s}
+.side-menu .studio-menu-section>a:hover{padding-left:12px;color:#fff;background:rgba(164,23,32,.15);border-color:rgba(225,58,67,.2)}
+.side-menu .studio-menu-section>a[aria-current=page]{color:#fff;background:rgba(164,23,32,.2);border-color:rgba(225,58,67,.3);box-shadow:inset 3px 0 #c8323b}
+.side-menu .studio-menu-section #menuAccountLink{color:#ff9297}
+.side-menu .studio-menu-section #menuDemoLink{color:#ff9297}
 .side-menu .studio-menu-section #menuAdminLink{color:#ffc36a}
-.side-menu .studio-menu-section #menuLegalGroup{margin:3px 8px 0!important;padding:10px 12px 0!important;border-top:1px solid rgba(255,255,255,.08)!important}
-.side-menu .studio-menu-section #menuLegalGroup>div{margin-bottom:5px!important}
-.side-menu .studio-menu-section #menuLegalGroup>a{display:block;padding:9px 0!important;font-size:.83rem!important;line-height:1.45}
-.side-menu .studio-menu-section[hidden],.side-menu [data-signed-out-only][hidden]{display:none!important}
-@media(max-width:650px){.side-menu .studio-menu-section{margin-bottom:9px;padding-bottom:8px}.side-menu .studio-menu-section-title{padding:10px 11px 5px;font-size:.62rem}.side-menu .studio-menu-section>a{min-height:41px;padding:9px 11px;font-size:.88rem}}
+.side-menu #menuLegalGroup{margin:6px 8px 0!important;padding:10px 4px 0!important;border-top:1px solid rgba(255,255,255,.08)!important}
+.side-menu #menuLegalGroup>div{margin-bottom:5px!important;color:#777!important;font:700 .64rem Inter,Arial,sans-serif!important;letter-spacing:.14em!important}
+.side-menu #menuLegalGroup>a{display:block;padding:8px 0!important;color:#e8797f!important;font:600 .82rem/1.4 Inter,Arial,sans-serif!important}
+.studio-menu-section[hidden],.side-menu [hidden]{display:none!important}
+.studio-menu-backdrop{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.66);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.studio-menu-backdrop.is-visible{opacity:1;visibility:visible}
+.side-menu.is-open{width:min(360px,88vw);padding:0 18px 28px}
+body.studio-menu-open{overflow:hidden}
+@media(max-width:520px){.side-menu.is-open{width:min(340px,90vw)}.studio-menu-brand{padding-top:24px}.studio-menu-section{margin-bottom:11px;padding-bottom:9px}.side-menu .studio-menu-section>a{min-height:40px;font-size:.86rem}}
+@media(prefers-reduced-motion:reduce){.studio-menu-backdrop,.side-menu,.side-menu .studio-menu-section>a{transition:none!important}}
 </style>
 </head>
 
@@ -2238,28 +2254,59 @@ nav.studio-nav-scrolled{background:rgba(5,5,5,.94);border-bottom-color:rgba(164,
 <div class="bg-glow2"></div>
 
 <!-- Sandwich Side Menu -->
-<div id="sideMenu" class="side-menu">
-    <a href="javascript:void(0)" class="close-btn" onclick="closeMenu()">&times;</a>
+<div id="sideMenu" class="side-menu" aria-label="Main navigation">
+  <a href="javascript:void(0)" class="close-btn" onclick="closeMenu()" aria-label="Close navigation">&times;</a>
+  <div class="studio-menu-brand"><strong>K210209♤ <span>Studios</span></strong><small>Independent games &amp; creative tools</small></div>
+  <label class="studio-menu-search"><span aria-hidden="true">⌕</span><input type="search" id="studioMenuSearch" placeholder="Search sections…" autocomplete="off" aria-label="Search navigation"></label>
+
+  <div class="studio-menu-section" data-studio-section="start">
+    <div class="studio-menu-section-title">Start</div>
     <a href="javascript:void(0)" id="menuHomeLink" onclick="switchView('home')">Home</a>
-    <a href="javascript:void(0)" id="menuAccountLink" onclick="switchView('profile')" style="color: #ff3b3b;">Sign in</a>
-    <a href="javascript:void(0)" id="menuAboutLink" onclick="switchView('about')">About</a>
-    <a href="javascript:void(0)" id="menuDemoLink" data-signed-out-only onclick="switchView('demo')" style="color:#ff7777;">Demo</a>
-    <a href="javascript:void(0)" data-auth-only onclick="switchView('news')">News</a>
-    <a href="javascript:void(0)" data-auth-only onclick="switchView('devlog')">Dev Log</a>
+  </div>
+
+  <div class="studio-menu-section" data-studio-section="explore">
+    <div class="studio-menu-section-title">Explore</div>
     <a href="javascript:void(0)" data-auth-only onclick="switchView('games')">Games</a>
-    <a href="javascript:void(0)" data-auth-only onclick="switchView('apps')">Apps</a> 
-    <a href="javascript:void(0)" data-auth-only onclick="switchView('beta')">Beta</a>
-    <a href="javascript:void(0)" data-auth-only onclick="switchView('rules')">Rules</a>
-    <a href="javascript:void(0)" data-auth-only onclick="switchView('forum')">Customer Care</a>
-    
-    <!-- Hidden Admin Section in Menu -->
-    <a href="javascript:void(0)" id="menuAdminLink" data-auth-only onclick="switchView('admin')" style="display:none; color:#f59e0b;">Admin Panel</a>
-    
-    <a href="javascript:void(0)" data-auth-only onclick="switchView('contact')">Contact Info</a>
-    <div data-auth-only id="menuLegalGroup" style="margin:18px 28px 24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);">
-        <div style="font-size:.72rem;letter-spacing:2px;color:#888;font-weight:800;margin-bottom:8px;">LEGAL &amp; POLICIES</div>
-        <a href="legal.html" style="padding:12px 0;font-size:1.05rem;color:#ff5555;letter-spacing:.3px;">Licences, Terms &amp; Privacy ↗</a>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('apps')">Apps &amp; tools</a>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('beta')">Beta projects</a>
+  </div>
+
+  <div class="studio-menu-section" data-studio-section="studio">
+    <div class="studio-menu-section-title">Studio</div>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('news')">News</a>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('devlog')">Development log</a>
+  </div>
+
+  <div class="studio-menu-section" data-studio-section="community">
+    <div class="studio-menu-section-title">Community</div>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('forum')">Customer care</a>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('contact')">Contact</a>
+  </div>
+
+  <div class="studio-menu-section" data-studio-section="information">
+    <div class="studio-menu-section-title">Information</div>
+    <a href="javascript:void(0)" data-auth-only onclick="switchView('rules')">Community rules</a>
+    <div data-auth-only id="menuLegalGroup">
+      <div>Legal &amp; policies</div>
+      <a href="legal.html">Licences, terms &amp; privacy ↗</a>
     </div>
+  </div>
+
+  <div class="studio-menu-section" data-studio-section="account">
+    <div class="studio-menu-section-title">Account</div>
+    <a href="javascript:void(0)" id="menuAccountLink" onclick="switchView('profile')">Sign in</a>
+    <a href="javascript:void(0)" id="menuAdminLink" data-auth-only onclick="switchView('admin')" style="display:none;color:#f59e0b">Admin panel</a>
+  </div>
+
+  <div class="studio-menu-section" data-studio-section="about">
+    <div class="studio-menu-section-title">About</div>
+    <a href="javascript:void(0)" id="menuAboutLink" onclick="switchView('about')">About the studio</a>
+  </div>
+
+  <div class="studio-menu-section" data-studio-section="preview" data-signed-out-only>
+    <div class="studio-menu-section-title">Preview</div>
+    <a href="javascript:void(0)" id="menuDemoLink" data-signed-out-only onclick="switchView('demo')">Explore the demo</a>
+  </div>
 </div>
 
 <!-- Sticky Navbar -->
@@ -5629,199 +5676,109 @@ footer .footer-links a,
 </script>
 
 
-<script id="studio-navigation-motion-controller">
+<script id="studio-navigation-controller-v2">
 (function(){
   const menu=document.getElementById("sideMenu");
-  const nav=document.querySelector("body>nav, body nav");
   if(!menu)return;
   const trigger=document.querySelector(".menu-icon");
-  if(trigger){trigger.setAttribute("role","button");trigger.setAttribute("tabindex","0");trigger.setAttribute("aria-label","Open navigation menu");trigger.setAttribute("aria-controls","sideMenu");trigger.setAttribute("aria-expanded","false");trigger.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openMenu();}});}
   let backdrop=document.querySelector(".studio-menu-backdrop");
   if(!backdrop){backdrop=document.createElement("div");backdrop.className="studio-menu-backdrop";backdrop.setAttribute("aria-hidden","true");document.body.insertBefore(backdrop,menu);}
-  backdrop.addEventListener("click",closeMenu);
   const close=menu.querySelector(".close-btn");
-  if(close)close.setAttribute("aria-label","Close navigation menu");
-  if(!menu.querySelector(".studio-menu-brand")){
-    const brand=document.createElement("div");brand.className="studio-menu-brand";brand.innerHTML="<strong>K210209♤ Studios</strong><span>Explore the studio</span>";
-    menu.insertBefore(brand,close?close.nextSibling:menu.firstChild);
-  }
-  if(!menu.querySelector(".studio-menu-search")){
-    const wrap=document.createElement("label");wrap.className="studio-menu-search";wrap.innerHTML='<span aria-hidden="true">⌕</span><input type="search" id="studioMenuSearch" placeholder="Find a section…" autocomplete="off" aria-label="Search navigation">';
-    const brand=menu.querySelector(".studio-menu-brand");brand.insertAdjacentElement("afterend",wrap);
-    wrap.querySelector("input").addEventListener("input",e=>{
-      const q=e.target.value.trim().toLowerCase();
-      menu.querySelectorAll(":scope > a:not(.close-btn)").forEach(link=>{link.style.display=(!q||link.textContent.toLowerCase().includes(q))?"flex":"none";});
-      const legal=menu.querySelector("#menuLegalGroup");if(legal)legal.style.display=(!q||legal.textContent.toLowerCase().includes(q))?"block":"none";
-      menu.querySelectorAll(".studio-menu-label").forEach(label=>label.style.display=q?"none":"block");
-    });
-  }
-  const addLabel=(beforeId,text)=>{
-    const target=document.getElementById(beforeId);
-    if(target&&!menu.querySelector('[data-menu-label="'+beforeId+'"]')){
-      const label=document.createElement("div");label.className="studio-menu-label";label.dataset.menuLabel=beforeId;label.textContent=text;target.before(label);
-    }
-  };
-  addLabel("menuHomeLink","Start here");
-  const news=menu.querySelector('a[onclick*="switchView(\'news\')"]');if(news&&!menu.querySelector('[data-menu-label="studio"]')){const l=document.createElement("div");l.className="studio-menu-label";l.dataset.menuLabel="studio";l.textContent="Studio";news.before(l);}
-  addLabel("menuRulesLink","Help & information");
-  function refreshLabels(){
-    menu.querySelectorAll(".studio-menu-label").forEach(label=>{
-      let node=label.nextElementSibling,visible=false;
-      while(node&&!node.classList.contains("studio-menu-label")){
-        if(node.matches("a")&&getComputedStyle(node).display!=="none"){visible=true;break;}
-        node=node.nextElementSibling;
-      }
-      label.style.display=visible?"block":"none";
-    });
-  }
+  if(trigger){trigger.setAttribute("role","button");trigger.setAttribute("tabindex","0");trigger.setAttribute("aria-label","Open navigation");trigger.setAttribute("aria-controls","sideMenu");trigger.setAttribute("aria-expanded","false");trigger.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();window.openMenu();}});}
+  function visibleLinks(){return [...menu.querySelectorAll("a[href],input")].filter(el=>!el.hidden&&getComputedStyle(el).display!=="none"&&el.offsetParent!==null);}
   window.openMenu=function(){
     menu.classList.add("is-open");backdrop.classList.add("is-visible");document.body.classList.add("studio-menu-open");
     if(trigger)trigger.setAttribute("aria-expanded","true");
-    const search=menu.querySelector("#studioMenuSearch");if(search){search.value="";search.dispatchEvent(new Event("input"));search.focus({preventScroll:true});}
-    refreshLabels();
-    if(close)close.focus({preventScroll:true});
+    const search=menu.querySelector("#studioMenuSearch");if(search){search.value="";filterMenu("");search.focus({preventScroll:true});}
   };
   window.closeMenu=function(){
     menu.classList.remove("is-open");backdrop.classList.remove("is-visible");document.body.classList.remove("studio-menu-open");
-    if(trigger){trigger.setAttribute("aria-expanded","false");if(menu.contains(document.activeElement))trigger.focus({preventScroll:true});}
+    if(trigger){trigger.setAttribute("aria-expanded","false");trigger.focus({preventScroll:true});}
   };
-  document.addEventListener("keydown",e=>{
-    if(!menu.classList.contains("is-open"))return;
-    if(e.key==="Escape"){e.preventDefault();closeMenu();if(trigger)trigger.focus();}
-    if(e.key==="Tab"){
-      const items=[...menu.querySelectorAll('a[href],button,input,[tabindex]:not([tabindex="-1"])')].filter(el=>getComputedStyle(el).display!=="none"&&el.offsetParent!==null);
-      if(!items.length)return;
-      if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items[items.length-1].focus();}
-      else if(!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus();}
-    }
-  });
-  function markActive(view){
-    menu.querySelectorAll("a[aria-current]").forEach(a=>a.removeAttribute("aria-current"));
-    const candidates=[...menu.querySelectorAll("a[onclick*=\"switchView('\"]")];
-    const active=candidates.find(a=>a.getAttribute("onclick").includes("switchView('"+view+"'"));
-    if(active)active.setAttribute("aria-current","page");
-  }
-  const originalSwitch=window.switchView;
-  if(typeof originalSwitch==="function"&&!originalSwitch.__studioWrapped){
-    const wrapped=function(view,pushState){const result=originalSwitch.apply(this,arguments);const active=document.querySelector('[id^="view-"][style*="display: block"]')||document.getElementById("view-"+view);const activeName=active&&active.id.startsWith("view-")?active.id.slice(5):view;markActive(activeName);if(active){active.classList.remove("studio-view-enter");void active.offsetWidth;active.classList.add("studio-view-enter");}window.setTimeout(()=>refreshStudioMotion(active),40);return result;};
-    wrapped.__studioWrapped=true;window.switchView=wrapped;
-  }
-  let revealObserver=null;
-  function refreshStudioMotion(root){
-    if(!root)return;
-    const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const selectors=".hero-content,.about-layout,.game-card,.app-category,.app-library-nav,.news-tabs,.devlog-entry,.footer-certificate-grid";
-    const targets=[];
-    if(root.matches&&root.matches(selectors))targets.push(root);
-    targets.push(...root.querySelectorAll(selectors));
-    if(reduce){targets.forEach(el=>el.classList.add("is-visible"));return;}
-    if(!("IntersectionObserver"in window)){targets.forEach(el=>el.classList.add("is-visible"));return;}
-    if(!revealObserver)revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");revealObserver.unobserve(entry.target);}}),{threshold:.08,rootMargin:"0px 0px -35px 0px"});
-    targets.forEach(el=>{if(!el.classList.contains("studio-reveal")){el.classList.add("studio-reveal");revealObserver.observe(el);}});
-  }
-  window.refreshStudioMotion=refreshStudioMotion;
-  document.addEventListener("DOMContentLoaded",()=>{
-    const active=document.querySelector('[id^="view-"][style*="display: block"],[id^="view-"]:not([style*="display: none"])');
-    if(active){active.classList.add("studio-view-enter");refreshStudioMotion(active);}
-    refreshLabels();
-  });
-  if(nav){
-    const onScroll=()=>nav.classList.toggle("studio-nav-scrolled",window.scrollY>12);
-    window.addEventListener("scroll",onScroll,{passive:true});onScroll();
-  }
-})();
-</script>
-
-<script id="studio-menu-reclassification-v1">
-(function(){
-  const menu=document.getElementById("sideMenu");
-  if(!menu)return;
-  const definitions=[
-    {id:"start",title:"Start",items:["menuHomeLink"]},
-    {id:"explore",title:"Explore",match:["games","apps","beta"]},
-    {id:"studio",title:"Studio",match:["news","devlog"]},
-    {id:"community",title:"Community",match:["forum","contact"]},
-    {id:"resources",title:"Guides & policies",match:["rules"],items:["menuLegalGroup"]},
-    {id:"account",title:"Account",items:["menuAccountLink","menuAdminLink"]},
-    {id:"about",title:"About",items:["menuAboutLink"]},
-    {id:"preview",title:"Preview",items:["menuDemoLink"]}
-  ];
-  const getView=el=>{const m=(el.getAttribute("onclick")||"").match(/switchView\(['"]([^'"]+)/);return m?m[1]:null;};
-  function rebuild(){
-    const sections={};
-    definitions.forEach(def=>{
-      let section=menu.querySelector('[data-studio-section="'+def.id+'"]');
-      if(!section){section=document.createElement("div");section.className="studio-menu-section";section.dataset.studioSection=def.id;const heading=document.createElement("div");heading.className="studio-menu-section-title";heading.textContent=def.title;section.appendChild(heading);}
-      sections[def.id]=section;
-    });
-    const nodes=[...menu.querySelectorAll(":scope > a:not(.close-btn),:scope > #menuLegalGroup")];
-    nodes.forEach(node=>{
-      let target=null;
-      for(const def of definitions){const view=getView(node);if((def.items||[]).includes(node.id)||(view&&def.match&&def.match.includes(view))){target=sections[def.id];break;}}
-      if(target)target.appendChild(node);
-    });
-    const search=menu.querySelector(".studio-menu-search"),brand=menu.querySelector(".studio-menu-brand"),close=menu.querySelector(".close-btn");
-    let anchor=search||brand||close;
-    definitions.forEach(def=>{const section=sections[def.id];if(anchor&&anchor.parentNode===menu)anchor.after(section);else menu.appendChild(section);anchor=section;});
-    menu.querySelectorAll(".studio-menu-label").forEach(el=>el.remove());
-    updateSectionVisibility();
-  }
-  function updateSectionVisibility(){
+  backdrop.addEventListener("click",window.closeMenu);
+  if(close)close.addEventListener("click",e=>{e.preventDefault();window.closeMenu();});
+  function filterMenu(query){
+    const q=(query||"").trim().toLowerCase();
     menu.querySelectorAll(".studio-menu-section").forEach(section=>{
-      const visible=[...section.querySelectorAll("a,[data-auth-only]")].some(el=>!el.hidden&&getComputedStyle(el).display!=="none");
-      section.hidden=!visible;
+      let count=0;
+      section.querySelectorAll("a").forEach(link=>{
+        const accessHidden=(link.hasAttribute("data-signed-out-only")&&!!window.GLOBAL_USER)||(link.hasAttribute("data-auth-only")&&!window.GLOBAL_USER);
+        const match=!q||link.textContent.toLowerCase().includes(q);
+        link.hidden=accessHidden||!match;
+        if(!link.hidden)count++;
+      });
+      const legal=section.querySelector("#menuLegalGroup");
+      if(legal){const allowed=!!window.GLOBAL_USER;legal.hidden=!allowed||!!q&&!legal.textContent.toLowerCase().includes(q);if(!legal.hidden)count++;}
+      section.hidden=count===0;
+      const heading=section.querySelector(".studio-menu-section-title");
+      if(heading)heading.hidden=!!q;
     });
   }
+  const search=menu.querySelector("#studioMenuSearch");
+  if(search)search.addEventListener("input",()=>filterMenu(search.value));
   function applyAccess(user){
     const signedIn=!!user;
-    menu.querySelectorAll("[data-signed-out-only]").forEach(el=>{
-      el.hidden=signedIn;el.setAttribute("aria-hidden",signedIn?"true":"false");
-      if(signedIn){el.style.setProperty("display","none","important");el.setAttribute("tabindex","-1");}
-      else{el.style.removeProperty("display");el.removeAttribute("tabindex");}
-    });
     menu.querySelectorAll("[data-auth-only]").forEach(el=>{
       if(el.id==="menuAdminLink")return;
       el.hidden=!signedIn;el.setAttribute("aria-hidden",signedIn?"false":"true");
-      if(!signedIn)el.style.setProperty("display","none","important");else el.style.removeProperty("display");
     });
-    const account=menu.querySelector("#menuAccountLink");if(account)account.textContent=signedIn?"Profile":"Sign in";
-    updateSectionVisibility();
-    const demoView=document.getElementById("view-demo");
-    if(signedIn&&demoView&&getComputedStyle(demoView).display!=="none"){
+    menu.querySelectorAll("[data-signed-out-only]").forEach(el=>{
+      el.hidden=signedIn;el.setAttribute("aria-hidden",signedIn?"true":"false");
+    });
+    const account=menu.querySelector("#menuAccountLink");
+    if(account)account.textContent=signedIn?"My account":"Sign in";
+    filterMenu(search?search.value:"");
+    const demo=document.getElementById("view-demo");
+    if(signedIn&&demo&&getComputedStyle(demo).display!=="none"){
       if(typeof window.switchView==="function")window.switchView("home",false);
       if(location.hash==="#demo")history.replaceState({view:"home"},"","#home");
     }
   }
   const originalSync=window.syncDemoExperience;
   if(typeof originalSync==="function"&&!originalSync.__studioMenuWrapped){
-    const wrapped=function(user){const result=originalSync.apply(this,arguments);rebuild();applyAccess(user);return result;};
+    const wrapped=function(user){const result=originalSync.apply(this,arguments);applyAccess(user);return result;};
     wrapped.__studioMenuWrapped=true;window.syncDemoExperience=wrapped;
   }
-  rebuild();
   applyAccess(typeof GLOBAL_USER!=="undefined"?GLOBAL_USER:null);
-  const search=menu.querySelector("#studioMenuSearch");
-  if(search)search.addEventListener("input",()=>{
-    const q=search.value.trim().toLowerCase();
-    menu.querySelectorAll(".studio-menu-section").forEach(section=>{
-      let any=false;
-      section.querySelectorAll("a").forEach(link=>{
-        const matches=!q||link.textContent.toLowerCase().includes(q);
-        const accessHidden=link.hasAttribute("data-signed-out-only")&&typeof GLOBAL_USER!=="undefined"&&!!GLOBAL_USER;
-        const authHidden=link.hasAttribute("data-auth-only")&&(typeof GLOBAL_USER==="undefined"||!GLOBAL_USER);
-        link.hidden=!matches||accessHidden||authHidden;
-        if(matches&&!accessHidden&&!authHidden)any=true;
-      });
-      section.hidden=!any;
-    });
-  });
-  function guardDemoRoute(){
+  function markActive(view){
+    menu.querySelectorAll('a[aria-current="page"]').forEach(a=>a.removeAttribute("aria-current"));
+    const active=[...menu.querySelectorAll("a[onclick]")].find(a=>(a.getAttribute("onclick")||"").includes("switchView('"+view+"'"));
+    if(active)active.setAttribute("aria-current","page");
+  }
+  const originalSwitch=window.switchView;
+  if(typeof originalSwitch==="function"&&!originalSwitch.__studioWrapped){
+    const wrapped=function(view){
+      const requested=view;
+      if(typeof GLOBAL_USER!=="undefined"&&GLOBAL_USER&&requested==="demo")view="home";
+      const result=originalSwitch.apply(this,[view,...Array.prototype.slice.call(arguments,1)]);
+      markActive(view);
+      if(menu.classList.contains("is-open"))window.closeMenu();
+      return result;
+    };
+    wrapped.__studioWrapped=true;window.switchView=wrapped;
+  }
+  function guardDemo(){
     if(typeof GLOBAL_USER!=="undefined"&&GLOBAL_USER&&location.hash==="#demo"){
       history.replaceState({view:"home"},"","#home");
-      const demo=document.getElementById("view-demo");if(demo)demo.style.display="none";
-      const home=document.getElementById("view-home");if(home)home.style.display="block";
+      if(typeof window.switchView==="function")window.switchView("home",false);
     }
   }
-  window.addEventListener("hashchange",guardDemoRoute);window.addEventListener("pageshow",guardDemoRoute);guardDemoRoute();
+  window.addEventListener("hashchange",guardDemo);
+  window.addEventListener("pageshow",guardDemo);
+  document.addEventListener("keydown",e=>{
+    if(!menu.classList.contains("is-open"))return;
+    if(e.key==="Escape"){e.preventDefault();window.closeMenu();return;}
+    if(e.key==="Tab"){
+      const items=visibleLinks();
+      if(!items.length)return;
+      if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items[items.length-1].focus();}
+      else if(!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus();}
+    }
+  });
+  document.addEventListener("DOMContentLoaded",()=>{
+    const current=document.querySelector('[id^="view-"][style*="display: block"]');
+    if(current)markActive(current.id.slice(5));
+  });
 })();
 </script>
 </body>
