@@ -2246,6 +2246,28 @@ body.studio-menu-open{overflow:hidden}
 @media(max-width:520px){.side-menu.is-open{width:min(340px,90vw)}.studio-menu-brand{padding-top:24px}.studio-menu-section{margin-bottom:11px;padding-bottom:9px}.side-menu .studio-menu-section>a{min-height:40px;font-size:.86rem}}
 @media(prefers-reduced-motion:reduce){.studio-menu-backdrop,.side-menu,.side-menu .studio-menu-section>a{transition:none!important}}
 </style>
+<style id="studio-global-typography-and-menu-access">
+/* One consistent site-wide typeface. Keep all text controls and nested components aligned. */
+html,body,body *,body *::before,body *::after{
+  font-family:'Pixelify Sans',sans-serif!important;
+}
+input,textarea,select,button{
+  font-family:inherit!important;
+}
+/* Access state is controlled by the authenticated session, not stale display rules. */
+#sideMenu .studio-menu-section>a[hidden],
+#sideMenu .studio-menu-section[hidden],
+#sideMenu [data-auth-only][hidden],
+#sideMenu [data-signed-out-only][hidden]{
+  display:none!important;
+}
+#sideMenu .studio-menu-section>a:not([hidden]){
+  display:flex;
+}
+#sideMenu #menuLegalGroup:not([hidden]){
+  display:block!important;
+}
+</style>
 </head>
 
 <body>
@@ -5703,7 +5725,8 @@ footer .footer-links a,
     menu.querySelectorAll(".studio-menu-section").forEach(section=>{
       let count=0;
       section.querySelectorAll("a").forEach(link=>{
-        const accessHidden=(link.hasAttribute("data-signed-out-only")&&!!window.GLOBAL_USER)||(link.hasAttribute("data-auth-only")&&!window.GLOBAL_USER);
+        const currentUser=(typeof GLOBAL_USER!=="undefined"?GLOBAL_USER:null);
+        const accessHidden=(link.hasAttribute("data-signed-out-only")&&!!currentUser)||(link.hasAttribute("data-auth-only")&&!currentUser);
         const match=!q||link.textContent.toLowerCase().includes(q);
         link.hidden=accessHidden||!match;
         if(!link.hidden&&getComputedStyle(link).display!=="none")count++;
