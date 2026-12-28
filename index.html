@@ -3845,7 +3845,7 @@ function syncDemoExperience(user) {
     const demoLink = document.getElementById("menuDemoLink");
     if (accountLink) {
         accountLink.textContent = signedIn ? "Profile" : "Sign in";
-        if (menu && aboutLink) menu.insertBefore(accountLink, signedIn ? aboutLink : demoLink);
+        // Navigation sections own account-link placement; do not move it out of its section.
     }
     const exploreButton = document.getElementById("homeExploreButton");
     if (exploreButton) {
